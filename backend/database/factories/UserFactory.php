@@ -30,6 +30,10 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'business_id' => \App\Models\Business::factory(),
+            'role' => \App\Enums\UserRole::Owner,
+            'is_active' => true,
+            'must_change_pin' => false,
         ];
     }
 
@@ -40,6 +44,15 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
+        ]);
+    }
+
+    public function cashier(): static
+    {
+        return $this->state(fn () => [
+            'role' => \App\Enums\UserRole::Cashier,
+            'pin' => '123456',
+            'must_change_pin' => true,
         ]);
     }
 }
