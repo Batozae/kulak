@@ -2,32 +2,28 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Services\AuthService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Resources\UserResource;
-use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    public function __construct(private AuthService $auth) {}
+
     public function login(LoginRequest $request): JsonResponse
     {
-        $user = User::where('email', $request->email)->first();
-
-        if (! $user || ! $user->is_active || ! Hash::check($request->password, $user->password)) {
-            throw ValidationException::withMessages([
-                'email' => ['Email atau password salah.'],
-            ]);
-        }
-
-        $token = $user->createToken($request->input('device_name', 'mobile'))->plainTextToken;
+        $result = $this->auth->login(
+            $request->email,
+            $request->password,
+            $request->input('device_name', 'mobile'),
+        );
 
         return response()->json([
-            'token' => $token,
-            'user' => new UserResource($user->load('business')),
+            'token' => $result['token'],
+            'user' => new UserResource($result['user']),
         ]);
     }
 
