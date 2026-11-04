@@ -2,31 +2,30 @@
 
 Format: ID | Tanggal | Keputusan | Alasan | Status (FINAL / USULAN)
 Keputusan yang berubah: tambah entri baru dengan "Menggantikan D-xxx".
-
 D-001 | 2026-11-02 | Aplikasi yang dibuat adalah POS (nama kerja sebelumnya TapTab). | Topik belum diambil mahasiswa lain; kode AI diperbolehkan; cocok untuk menilai kompleksitas alur. | FINAL
-
 D-002 | 2026-11-02 | Backend memakai Laravel (bukan Express), dengan Laragon + MySQL. | Transaksi database dan locking lebih rapi, banyak fitur bawaan (migration, seeder, Form Request, Policy, Sanctum, Scheduler, testing). Pengguna telah memasang dan memverifikasi Laravel. | FINAL
-
 D-003 | 2026-11-02 | Nama final aplikasi: Kulak. | Laci sudah dipakai tiga aplikasi di Play Store; TapTab dinilai ambigu; Kulak ("kulakan") berhubungan dengan fitur restok. Cek bentrok nama belum dilakukan. | FINAL (cek bentrok pending)
-
 D-004 | 2026-11-02 | Pembeda tunggal: prediksi restok berbasis laju penjualan. Stok opname, shift, void, audit log hanya kelengkapan alur. | Hasil riset: peringatan stok di Qasir berbasis ambang tetap, tren historis tanpa proyeksi; Majoo sudah punya stok opname dan laporan void. | FINAL
-
 D-005 | 2026-11-02 | Ruang lingkup di luar scope: katalog online, pesanan online, pengaturan meja. | Pengguna menyatakan tidak penting dan di luar scope. | FINAL
-
 D-006 | 2026-11-02 | Batasan lain: satu outlet, tanpa mode offline, tanpa printer fisik, tanpa payment gateway (QRIS manual), tanpa utang-piutang, tanpa PPOB/e-wallet/pendanaan. | Mengendalikan scope proyek 7 minggu individu. | USULAN
-
 D-007 | 2026-11-02 | Tanpa Firebase/BaaS termasuk FCM; notifikasi dalam aplikasi. | Aturan dosen melarang BaaS; status FCM belum jelas. | USULAN (tanyakan dosen)
-
 D-008 | 2026-11-02 | Registrasi: pemilik mendaftar dengan OTP sederhana; kasir dibuat pemilik dan login PIN (wajib ganti PIN pertama); skema DB memakai businesses + business_id agar bisa diperluas. OTP via email, bukan WhatsApp Business. | Pengguna memutuskan memakai OTP sederhana; saluran email, PIN kasir, dan skema DB adalah rekomendasi Claude. WhatsApp Business API berisiko biaya dan waktu. | OTP: FINAL; sisanya USULAN
-
 D-009 | 2026-11-02 | Stok memakai buku besar stock_movements; modal dengan rata-rata tertimbang (bukan FIFO). | Jejak audit, dasar data prediksi, lebih sederhana dari FIFO. | USULAN (dikunci di Fase 2)
-
 D-010 | 2026-11-02 | Evaluasi: baseline mencakup aturan ambang tetap, naif, dan rata-rata sederhana; split kronologis; metrik MAE/WAPE + jumlah kejadian stok habis + selisih waktu peringatan; data simulasi dinyatakan sebagai keterbatasan. | Ambang tetap meniru aplikasi komersial; menghindari kelemahan evaluasi pada data buatan sendiri. | USULAN (dikunci di Fase 4)
-
 D-011 | 2026-11-02 | Pengerjaan dibagi ke fase dengan berkas konteks .md; Fase 3 dan 5 berselang-seling per modul; artikel dua tahap (A awal, B setelah evaluasi). | Mengurangi drift antar sesi dan menunda risiko integrasi. | FINAL
-
 D-012 | 2026-11-02 | Kode dibuat dengan bantuan Claude dan Antigravity; pengguna tetap terlibat di logika alur. | Diizinkan dosen; pertanyaan dosen tentang alur harus bisa dijawab. | FINAL
-
 D-013 | 2026-11-02 | Flutter SDK dan repo GitHub dikerjakan di Fase 1, bukan Fase 0. | Pengguna menunda. | FINAL
-
 D-014 | 2026-11-02 | Database proyek asli bernama khusus (usulan: kulak) dan APP_TIMEZONE=Asia/Jakarta. | Hindari tercampur proyek uji; laporan harian dan rekonsiliasi shift butuh waktu lokal. | USULAN
+D-015 | 2026-11-04 | State management Flutter: Riverpod. | Boilerplate lebih ringan untuk proyek solo. | FINAL
+D-016 | 2026-11-04 | Clean Architecture penuh hanya di modul inti (auth, transaksi, shift, stok, prediksi, PO, approval); CRUD sederhana memakai versi ringkas dengan penamaan sama. Menggantikan butir arsitektur Flutter di Master Context bagian 9. | Penilaian menekankan fitur/alur, bukan kemurnian arsitektur; hemat waktu. | FINAL
+D-017 | 2026-11-04 | Monorepo kulak/ berisi backend/, mobile/, docs/. | Satu tautan untuk dosen, riwayat commit satu tempat. | FINAL
+D-018 | 2026-11-04 | Target utama pengembangan dan demo: Chrome (Flutter web); uji HP fisik/emulator opsional bila waktu ada. Base URL via --dart-define. | Dosen mengizinkan demo Chrome; Android toolchain belum siap. | FINAL
+D-019 | 2026-11-04 | Tambah fitur: A1 Purchase Order dari saran restok, A2 approval workflow umum (menggantikan void_requests), A3 transaksi tertahan + pembayaran campuran, A4 kas masuk/keluar dalam shift, A5 analitik inventori. | Dosen menilai kompleksitas alur; A1 menutup loop pembeda. | FINAL
+D-020 | 2026-11-04 | A6: laporan kinerja + estimasi upah/komisi kasir dari durasi shift, versi terbatas (tanpa slip, potongan, pajak, pembayaran). | Memanfaatkan data shift; menghindari penggajian penuh. | FINAL (aturan rinci di Fase 2)
+D-021 | 2026-11-04 | Urutan pemotongan bila jadwal mepet: A5 -> A6 -> A4 -> A3; A1 dan A2 dipertahankan. Feature freeze paling lambat awal minggu ke-5. | Menjaga pembeda dan alur inti. | USULAN (deadline dosen belum diketahui)
+D-022 | 2026-11-04 | Token disimpan di shared_preferences. | Dukungan web flutter_secure_storage belum diverifikasi. Keterbatasan dicatat di artikel. | USULAN
+D-023 | 2026-11-04 | Format respons API: login {token,user}, endpoint lain {data}. | Kondisi aktual hasil Hari 2; perlu didokumentasikan. | USULAN (tinjau di Fase 2)
+D-024 | 2026-11-04 | Isolasi data: business_id selalu dari user terautentikasi, tidak dari klien. Uang disimpan integer rupiah. | Mencegah akses lintas bisnis; menghindari galat float. | USULAN (dikunci di Fase 2)
+D-025 | 2026-11-04 | Antigravity hanya menulis kode dan memberi laporan singkat berformat tetap; prompt per tahap dibuat Claude; git dijalankan pengguna. | Hemat token, riwayat commit terkendali. | Kode-only: FINAL; git oleh pengguna: USULAN
+D-026 | 2026-11-04 | Test otomatis hanya untuk area berisiko tinggi (checkout, rekonsiliasi shift, void/refund, penerimaan PO, isolasi bisnis, prediksi); pengguna melakukan smoke test manual per modul. | Menjaga alur kerja tidak terhambat. | FINAL
+D-027 | 2026-11-04 | Test memakai MySQL database kulak_test, bukan SQLite. | Perilaku locking harus sama dengan produksi. | FINAL
