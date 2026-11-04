@@ -1,0 +1,4 @@
+{
+  "files.watcherExclude": { "**/backend/vendor/**": true },
+  "search.exclude": { "**/backend/vendor": true, "**/mobile/build": true }
+}
