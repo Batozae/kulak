@@ -1,30 +1,31 @@
 # STATUS
 
-Diperbarui: 2026-11-04 | Fase aktif: transisi Fase 1 -> Fase 2
+Diperbarui: 2026-11-06 | Fase aktif: transisi Fase 2 -> Fase 3
 
 ## Selesai
 
-- Fase 0 dan Fase 1 (lihat 01_FOUNDATION.md).
-- Topik terkirim ke dosen; proyek uji dihapus; nama Kulak dicek.
-- Penambahan fitur A1-A6 disetujui (lihat DECISIONS_LOG D-019 sampai D-021).
+- Fase 0, 1 (01_FOUNDATION.md) dan Fase 2 (02_SYSTEM_DESIGN.md; D-028 s.d. D-045).
 
 ## Sedang berjalan
 
 -
 
-## Belum dimulai (Fase 2: perancangan sistem)
+## Belum dimulai (Fase 3 back-end, berselang-seling dengan Fase 5 per modul)
 
-- Use case, ERD, kontrak API, diagram status (PO, approval, shift, transaksi tertahan), wireframe.
-- Menyelesaikan keputusan terbuka di bawah.
+- Urutan modul: Akun (+ penyesuaian Fase 1) -> Produk/Katalog -> Shift/Kas -> Transaksi -> Stok + Faktur pembelian -> Void/Refund + Approval -> Notifikasi/Audit -> Prediksi (Fase 4) -> Laporan -> Pegawai (komisi, absensi) -> pelanggan, barcode, kunci layar.
+
+## Pekerjaan Fase 1 yang harus disesuaikan (di modul Akun)
+
+- users: email nullable, tambah username; login kasir terpisah; PIN ter-hash (pemilik juga punya PIN).
+- Respons login -> {data:{token,user}}; perbarui 14 test dan Flutter; /businesses/{id} -> /business.
+- Verifikasi APP_TIMEZONE=Asia/Jakarta di .env.
 
 ## Pertanyaan terbuka
 
-- Jawaban dosen: tanggal pasti, deadline akhir, JISEBI/JSI, FCM (belum tercatat di berkas).
-- Pengenal login kasir (username, atau pilih dari daftar).
-- A6: komisi dari omzet atau laba; upah per jam saja atau boleh tetap; void setelah shift tutup masuk periode asal atau berikutnya; aturan koreksi shift lupa tutup.
-- Format kontrak API: pertahankan `{token,user}` vs `{data}` atau seragamkan.
+- Dukungan kamera barcode di Flutter web: perlu verifikasi saat modul dikerjakan (scanner USB aman).
+- Tanggal pasti dan deadline: diurus pengguna (D-035).
+- Batas maksimum durasi shift untuk upah (N jam): tentukan di modul Shift.
 
 ## Langkah berikutnya
 
-1. Mulai sesi Fase 2 dengan melampirkan 00_MASTER_CONTEXT.md (versi baru), STATUS.md, DECISIONS_LOG.md, 01_FOUNDATION.md.
-2. Akhiri Fase 2 dengan 02_SYSTEM_DESIGN.md, STATUS, entri DECISIONS_LOG, dan prompt Antigravity pertama.
+1. Sesi Fase 3: modul Akun (prompt Antigravity code-only dari Claude).

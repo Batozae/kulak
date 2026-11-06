@@ -11,6 +11,7 @@ Kamu hanya MENULIS KODE sesuai prompt tugas. Jangan menjelaskan panjang, jangan 
 - Jangan menjalankan git (add/commit/push). Jangan menyentuh `.env`.
 - Jangan memasang paket baru tanpa mencantumkannya di laporan. Paket Flutter harus mendukung platform Web.
 - Jangan menjalankan `migrate:fresh` atau perintah destruktif pada database `kulak`. Test memakai `kulak_test`.
+- Jangan menjalankan perintah test, migrate, serve, atau git. Hanya tulis dan ubah file kode.
 
 ## Arsitektur
 
