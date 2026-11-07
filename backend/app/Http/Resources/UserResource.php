@@ -7,23 +7,18 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class UserResource extends JsonResource
 {
-    /**
-     * Transform the resource into an array.
-     *
-     * @return array<string, mixed>
-     */
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
-            'name' => $this->name,
-            'email' => $this->email,
-            'role' => $this->role->value,
+            'id'              => $this->id,
+            'business_id'     => $this->business_id,
+            'role'            => $this->role->value,
+            'name'            => $this->name,
+            'email'           => $this->email,
+            'username'        => $this->username,
+            'is_active'       => $this->is_active,
             'must_change_pin' => $this->must_change_pin,
-            'business' => $this->whenLoaded('business', fn () => [
-            'id' => $this->business->id,
-            'name' => $this->business->name,
-            ]),
+            'has_pin'         => $this->pin !== null,
         ];
     }
 }

@@ -2,44 +2,35 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserRole;
+use App\Models\Business;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
-/**
- * @extends Factory<User>
- */
+/** @extends Factory<User> */
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
     protected static ?string $password;
 
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
+            'name'            => fake()->name(),
+            'email'           => fake()->unique()->safeEmail(),
+            'username'        => null,
             'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
-            'remember_token' => Str::random(10),
-            'business_id' => \App\Models\Business::factory(),
-            'role' => \App\Enums\UserRole::Owner,
-            'is_active' => true,
+            'password'        => static::$password ??= Hash::make('password'),
+            'remember_token'  => Str::random(10),
+            'business_id'     => Business::factory(),
+            'role'            => UserRole::Owner,
+            'is_active'       => true,
             'must_change_pin' => false,
+            'pin'             => null,
         ];
     }
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
     public function unverified(): static
     {
         return $this->state(fn (array $attributes) => [
@@ -50,9 +41,16 @@ class UserFactory extends Factory
     public function cashier(): static
     {
         return $this->state(fn () => [
-            'role' => \App\Enums\UserRole::Cashier,
-            'pin' => '123456',
+            'role'            => UserRole::Cashier,
+            'email'           => null,
+            'username'        => fake()->unique()->userName(),
+            'pin'             => Hash::make('123456'),
             'must_change_pin' => true,
         ]);
+    }
+
+    public function inactive(): static
+    {
+        return $this->state(fn () => ['is_active' => false]);
     }
 }

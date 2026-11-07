@@ -5,24 +5,24 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Business\UpdateBusinessRequest;
 use App\Http\Resources\BusinessResource;
-use App\Models\Business;
-use Illuminate\Support\Facades\Gate;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class BusinessController extends Controller
 {
-    public function show(Business $business): BusinessResource
+    public function show(Request $request): JsonResponse
     {
-        Gate::authorize('view', $business);
-
-        return new BusinessResource($business);
+        return response()->json([
+            'data' => new BusinessResource($request->user()->business),
+        ]);
     }
 
-    public function update(UpdateBusinessRequest $request, Business $business): BusinessResource
+    public function update(UpdateBusinessRequest $request): JsonResponse
     {
-        Gate::authorize('update', $business);
+        $request->user()->business->update($request->validated());
 
-        $business->update($request->validated());
-
-        return new BusinessResource($business);
+        return response()->json([
+            'data' => new BusinessResource($request->user()->business->fresh()),
+        ]);
     }
 }
