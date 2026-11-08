@@ -8,7 +8,9 @@ use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\MediaController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\PromoController;
+use App\Http\Controllers\Api\ShiftController;
 use App\Http\Controllers\Api\SupplierController;
+use App\Http\Middleware\CashierMiddleware;
 use App\Http\Middleware\OwnerMiddleware;
 use App\Http\Middleware\PinChangedMiddleware;
 use Illuminate\Support\Facades\Route;
@@ -92,5 +94,23 @@ Route::middleware('auth:sanctum')->group(function () {
         // Product Images (owner only)
         Route::post('/products/{id}/image', [ProductController::class, 'uploadImage'])->middleware(OwnerMiddleware::class);
         Route::delete('/products/{id}/image', [ProductController::class, 'deleteImage'])->middleware(OwnerMiddleware::class);
+
+        // ─── Shift & Kas ────────────────────────────────────────────────────────
+        // Kasir saja (owner -> 403)
+        Route::middleware(CashierMiddleware::class)->group(function () {
+            Route::post('/shifts/open', [ShiftController::class, 'open']);
+            Route::get('/shifts/current', [ShiftController::class, 'current']);
+            Route::post('/shifts/current/close', [ShiftController::class, 'closeCurrent']);
+            Route::post('/cash-movements', [ShiftController::class, 'storeMovement']);
+        });
+
+        // Owner saja
+        Route::post('/shifts/{id}/force-close', [ShiftController::class, 'forceClose'])
+            ->middleware(OwnerMiddleware::class);
+
+        // Owner + Kasir
+        Route::get('/shifts', [ShiftController::class, 'index']);
+        Route::get('/shifts/{id}', [ShiftController::class, 'show']);
+        Route::get('/shifts/{id}/cash', [ShiftController::class, 'cashMovements']);
     });
 });

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\CashierMiddleware;
 use App\Http\Middleware\OwnerMiddleware;
 use App\Http\Middleware\PinChangedMiddleware;
 use Illuminate\Foundation\Application;
@@ -18,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'pin.changed' => PinChangedMiddleware::class,
             'owner'       => OwnerMiddleware::class,
+            'cashier'     => CashierMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
