@@ -3,6 +3,12 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BusinessController;
 use App\Http\Controllers\Api\CashierController;
+use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\CustomerController;
+use App\Http\Controllers\Api\MediaController;
+use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\PromoController;
+use App\Http\Controllers\Api\SupplierController;
 use App\Http\Middleware\OwnerMiddleware;
 use App\Http\Middleware\PinChangedMiddleware;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +24,9 @@ Route::post('/login', [AuthController::class, 'login'])
     ->middleware(\Illuminate\Routing\Middleware\ThrottleRequests::class.':5,1');
 Route::post('/login/cashier', [AuthController::class, 'loginCashier'])
     ->middleware(\Illuminate\Routing\Middleware\ThrottleRequests::class.':5,1');
+
+// Media publik (tanpa auth, di dalam /api agar kena CORS)
+Route::get('/media/products/{business_id}/{filename}', [MediaController::class, 'showProductImage']);
 
 // ─── Auth ─────────────────────────────────────────────────────────────────────
 Route::middleware('auth:sanctum')->group(function () {
@@ -49,5 +58,39 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/cashiers/{id}/pay-setting', [CashierController::class, 'getPaySetting']);
             Route::put('/cashiers/{id}/pay-setting', [CashierController::class, 'updatePaySetting']);
         });
+
+        // ─── Katalog ───────────────────────────────────────────────────────────
+        // Categories
+        Route::get('/categories', [CategoryController::class, 'index']);
+        Route::post('/categories', [CategoryController::class, 'store'])->middleware(OwnerMiddleware::class);
+        Route::put('/categories/{id}', [CategoryController::class, 'update'])->middleware(OwnerMiddleware::class);
+        Route::delete('/categories/{id}', [CategoryController::class, 'destroy'])->middleware(OwnerMiddleware::class);
+
+        // Suppliers
+        Route::get('/suppliers', [SupplierController::class, 'index']);
+        Route::post('/suppliers', [SupplierController::class, 'store'])->middleware(OwnerMiddleware::class);
+        Route::put('/suppliers/{id}', [SupplierController::class, 'update'])->middleware(OwnerMiddleware::class);
+        Route::delete('/suppliers/{id}', [SupplierController::class, 'destroy'])->middleware(OwnerMiddleware::class);
+
+        // Customers
+        Route::get('/customers', [CustomerController::class, 'index']);
+        Route::post('/customers', [CustomerController::class, 'store']);
+        Route::put('/customers/{id}', [CustomerController::class, 'update'])->middleware(OwnerMiddleware::class);
+
+        // Promos
+        Route::get('/promos', [PromoController::class, 'index']);
+        Route::post('/promos', [PromoController::class, 'store'])->middleware(OwnerMiddleware::class);
+        Route::put('/promos/{id}', [PromoController::class, 'update'])->middleware(OwnerMiddleware::class);
+        Route::delete('/promos/{id}', [PromoController::class, 'destroy'])->middleware(OwnerMiddleware::class);
+
+        // Products
+        Route::get('/products', [ProductController::class, 'index']);
+        Route::post('/products', [ProductController::class, 'store'])->middleware(OwnerMiddleware::class);
+        Route::put('/products/{id}', [ProductController::class, 'update'])->middleware(OwnerMiddleware::class);
+        Route::delete('/products/{id}', [ProductController::class, 'destroy'])->middleware(OwnerMiddleware::class);
+
+        // Product Images (owner only)
+        Route::post('/products/{id}/image', [ProductController::class, 'uploadImage'])->middleware(OwnerMiddleware::class);
+        Route::delete('/products/{id}/image', [ProductController::class, 'deleteImage'])->middleware(OwnerMiddleware::class);
     });
 });
