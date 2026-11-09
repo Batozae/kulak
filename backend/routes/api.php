@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\MediaController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\PromoController;
+use App\Http\Controllers\Api\SaleController;
 use App\Http\Controllers\Api\ShiftController;
 use App\Http\Controllers\Api\SupplierController;
 use App\Http\Middleware\CashierMiddleware;
@@ -112,5 +113,18 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/shifts', [ShiftController::class, 'index']);
         Route::get('/shifts/{id}', [ShiftController::class, 'show']);
         Route::get('/shifts/{id}/cash', [ShiftController::class, 'cashMovements']);
+
+        // ─── Transaksi (Bagian A) ───────────────────────────────────────────────
+        // Kasir saja (owner -> 403)
+        Route::middleware(CashierMiddleware::class)->group(function () {
+            Route::post('/sales', [SaleController::class, 'store']);
+            Route::post('/sales/{id}/pay', [SaleController::class, 'pay']);
+            Route::post('/sales/{id}/cancel', [SaleController::class, 'cancel']);
+        });
+
+        // Owner + Kasir
+        Route::get('/sales', [SaleController::class, 'index']);
+        Route::get('/sales/{id}', [SaleController::class, 'show']);
+        Route::get('/sales/{id}/receipt', [SaleController::class, 'receipt']);
     });
 });

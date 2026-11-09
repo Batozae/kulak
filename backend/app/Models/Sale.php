@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Sale extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'business_id',
+        'shift_id',
+        'cashier_id',
+        'customer_id',
+        'promo_id',
+        'invoice_no',
+        'status',
+        'subtotal',
+        'discount_total',
+        'total',
+        'cost_total',
+        'paid_total',
+        'change_amount',
+        'completed_at',
+        'idempotency_key',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'subtotal'       => 'integer',
+            'discount_total' => 'integer',
+            'total'          => 'integer',
+            'cost_total'     => 'integer',
+            'paid_total'     => 'integer',
+            'change_amount'  => 'integer',
+            'completed_at'   => 'datetime',
+        ];
+    }
+
+    public function business(): BelongsTo
+    {
+        return $this->belongsTo(Business::class);
+    }
+
+    public function shift(): BelongsTo
+    {
+        return $this->belongsTo(Shift::class);
+    }
+
+    public function cashier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cashier_id');
+    }
+
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    public function promo(): BelongsTo
+    {
+        return $this->belongsTo(Promo::class);
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(SaleItem::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(SalePayment::class);
+    }
+}
