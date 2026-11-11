@@ -15,6 +15,8 @@ use App\Http\Middleware\CashierMiddleware;
 use App\Http\Middleware\OwnerMiddleware;
 use App\Http\Middleware\PinChangedMiddleware;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\PurchaseInvoiceController;
+use App\Http\Controllers\Api\StockController;
 
 // ─── Publik ───────────────────────────────────────────────────────────────────
 Route::post('/register', [AuthController::class, 'register']);
@@ -126,5 +128,22 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/sales', [SaleController::class, 'index']);
         Route::get('/sales/{id}', [SaleController::class, 'show']);
         Route::get('/sales/{id}/receipt', [SaleController::class, 'receipt']);
+
+        // Stok & Faktur Pembelian (owner only)
+        Route::middleware(OwnerMiddleware::class)->group(function () {
+            Route::get('/stock/movements', [StockController::class, 'movements']);
+            Route::post('/stock/adjustments', [StockController::class, 'adjust']);
+            Route::get('/stock/opnames', [StockController::class, 'opnames']);
+            Route::post('/stock/opnames', [StockController::class, 'storeOpname']);
+            Route::get('/stock/opnames/{id}', [StockController::class, 'showOpname']);
+            Route::get('/inventory/summary', [StockController::class, 'summary']);
+
+            Route::get('/purchase-invoices', [PurchaseInvoiceController::class, 'index']);
+            Route::post('/purchase-invoices', [PurchaseInvoiceController::class, 'store']);
+            Route::get('/purchase-invoices/{id}', [PurchaseInvoiceController::class, 'show']);
+            Route::put('/purchase-invoices/{id}', [PurchaseInvoiceController::class, 'update']);
+            Route::delete('/purchase-invoices/{id}', [PurchaseInvoiceController::class, 'destroy']);
+            Route::post('/purchase-invoices/{id}/receive', [PurchaseInvoiceController::class, 'receive']);
+        });
     });
 });
