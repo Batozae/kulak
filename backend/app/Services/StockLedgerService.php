@@ -9,6 +9,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class StockLedgerService
 {
+    public function __construct(
+        private NotificationService $notifications
+    ) {}
+
     /**
      * Tulis stock_movements, update products.stock_qty, isi stock_after.
      */
@@ -21,11 +25,25 @@ class StockLedgerService
         ?string $reason = null,
         ?User $user = null
     ): StockMovement {
-        $newStock = $lockedProduct->stock_qty + $qtyChange;
+        $oldStock = (int) $lockedProduct->stock_qty;
+        $newStock = $oldStock + $qtyChange;
 
 // Assignment langsung (melewati $fillable); stock_qty sengaja tidak mass-assignable
         $lockedProduct->stock_qty = $newStock;
         $lockedProduct->save();
+
+        $minStock = (int) $lockedProduct->min_stock;
+        if ($minStock > 0 && $oldStock > $minStock && $newStock <= $minStock) {
+            $this->notifications->notifyOwners(
+                $lockedProduct->business_id,
+                'stock.low',
+                'Peringatan Stok Menipis',
+                "Stok produk {$lockedProduct->name} tersisa {$newStock}.",
+                [
+                    'product_id' => $lockedProduct->id,
+                ]
+            );
+        }
 
         return StockMovement::create([
             'business_id' => $lockedProduct->business_id,

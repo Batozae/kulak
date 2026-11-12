@@ -22,7 +22,8 @@ class ShiftService
         private ShiftRepository $shifts,
         private CashMovementRepository $cashMovements,
         private CashLedgerService $cashLedger,
-        private AuditLogger $auditLogger
+        private AuditLogger $auditLogger,
+        private NotificationService $notifications
     ) {}
 
     public function open(User $user, array $data): Shift
@@ -98,6 +99,18 @@ class ShiftService
                 'open_lock'     => null,
             ]);
 
+            if ($difference !== 0) {
+                $this->notifications->notifyOwners(
+                    $shift->business_id,
+                    'cash.difference',
+                    'Selisih Kas Shift',
+                    "Terdapat selisih kas pada shift #{$shift->id}.",
+                    [
+                        'shift_id' => $shift->id,
+                    ]
+                );
+            }
+
             return $shift->refresh();
         });
     }
@@ -151,6 +164,18 @@ class ShiftService
                     'close_note'    => $closeNote,
                 ]
             );
+
+            if ($difference !== null && $difference !== 0) {
+                $this->notifications->notifyOwners(
+                    $shift->business_id,
+                    'cash.difference',
+                    'Selisih Kas Shift',
+                    "Terdapat selisih kas pada shift #{$shift->id}.",
+                    [
+                        'shift_id' => $shift->id,
+                    ]
+                );
+            }
 
             return $refreshed;
         });

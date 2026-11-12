@@ -15,8 +15,11 @@ use App\Http\Middleware\CashierMiddleware;
 use App\Http\Middleware\OwnerMiddleware;
 use App\Http\Middleware\PinChangedMiddleware;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PurchaseInvoiceController;
 use App\Http\Controllers\Api\StockController;
+use App\Http\Controllers\Api\ApprovalController;
+use App\Http\Controllers\Api\ReturnRequestController;
 
 // ─── Publik ───────────────────────────────────────────────────────────────────
 Route::post('/register', [AuthController::class, 'register']);
@@ -122,12 +125,25 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/sales', [SaleController::class, 'store']);
             Route::post('/sales/{id}/pay', [SaleController::class, 'pay']);
             Route::post('/sales/{id}/cancel', [SaleController::class, 'cancel']);
+            Route::post('/sales/{sale}/return-requests', [ReturnRequestController::class, 'store']);
+        });
+
+        Route::middleware(OwnerMiddleware::class)->group(function () {
+            Route::get('/approvals', [ApprovalController::class, 'index']);
+            Route::post('/approvals/{approval}/approve', [ApprovalController::class, 'approve']);
+            Route::post('/approvals/{approval}/reject', [ApprovalController::class, 'reject']);
         });
 
         // Owner + Kasir
         Route::get('/sales', [SaleController::class, 'index']);
         Route::get('/sales/{id}', [SaleController::class, 'show']);
         Route::get('/sales/{id}/receipt', [SaleController::class, 'receipt']);
+
+        // Notifikasi (semua peran)
+        Route::get('/notifications', [NotificationController::class, 'index']);
+        Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);
+        Route::post('/notifications/read-all', [NotificationController::class, 'readAll']);
+        Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
 
         // Stok & Faktur Pembelian (owner only)
         Route::middleware(OwnerMiddleware::class)->group(function () {
