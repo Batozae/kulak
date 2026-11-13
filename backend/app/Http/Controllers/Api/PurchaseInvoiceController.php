@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Stock\SavePurchaseInvoiceRequest;
+use App\Http\Requests\Prediction\FromSuggestionsRequest;
 use App\Http\Resources\PurchaseInvoiceResource;
 use App\Repositories\PurchaseInvoiceRepository;
 use App\Services\PurchaseInvoiceService;
+use App\Services\RestockSuggestionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -16,6 +18,7 @@ class PurchaseInvoiceController extends Controller
     public function __construct(
         private PurchaseInvoiceService $service,
         private PurchaseInvoiceRepository $repo,
+        private RestockSuggestionService $suggestions,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -69,5 +72,18 @@ class PurchaseInvoiceController extends Controller
         $invoice = $this->service->receive($request->user(), $id);
 
         return response()->json(['data' => new PurchaseInvoiceResource($invoice)]);
+    }
+
+    public function fromSuggestions(FromSuggestionsRequest $request): JsonResponse
+    {
+        $result = $this->suggestions->draft($request->user(), $request->validated());
+        $created = $result['invoices'];
+        return response()->json([
+            'data' => PurchaseInvoiceResource::collection($created),
+            'meta' => [
+                'skipped_no_supplier' => $result['skipped_no_supplier'],
+                'skipped_already_drafted' => $result['skipped_already_drafted'],
+            ],
+        ], $created === [] ? 200 : 201);
     }
 }

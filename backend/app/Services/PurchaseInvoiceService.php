@@ -17,14 +17,14 @@ class PurchaseInvoiceService
         private AuditLogger $audit,
     ) {}
 
-    public function create(User $user, array $data): PurchaseInvoice
+    public function create(User $user, array $data, string $source = 'manual'): PurchaseInvoice
     {
-        return DB::transaction(function () use ($user, $data) {
+        return DB::transaction(function () use ($user, $data, $source) {
             $invoice = PurchaseInvoice::create([
                 'business_id'  => $user->business_id,
                 'supplier_id'  => $data['supplier_id'],
                 'status'       => 'draft',
-                'source'       => 'manual',
+                'source'       => $source,
                 'reference_no' => $data['reference_no'] ?? null,
                 'invoice_date' => $data['invoice_date'],
                 'total'        => 0,

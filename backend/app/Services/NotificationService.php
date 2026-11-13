@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Models\Notification;
 use App\Models\User;
 use App\Repositories\NotificationRepository;
+use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -49,6 +50,21 @@ class NotificationService
         if ($owners->isNotEmpty()) {
             $this->notify($owners, $type, $title, $body, $data);
         }
+    }
+
+    public function notifyOwnersOncePerDay(
+        int $businessId,
+        string $type,
+        string $title,
+        string $body,
+        Carbon $date,
+        array $data = [],
+    ): bool {
+        if ($this->repository->existsForBusinessTypeOnDate($businessId, $type, $date)) {
+            return false;
+        }
+        $this->notifyOwners($businessId, $type, $title, $body, $data);
+        return true;
     }
 
     public function listForUser(User $user, bool $unreadOnly = false, int $perPage = 15): LengthAwarePaginator

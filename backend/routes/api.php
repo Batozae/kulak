@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\PurchaseInvoiceController;
 use App\Http\Controllers\Api\StockController;
 use App\Http\Controllers\Api\ApprovalController;
 use App\Http\Controllers\Api\ReturnRequestController;
+use App\Http\Controllers\Api\PredictionController;
 
 // ─── Publik ───────────────────────────────────────────────────────────────────
 Route::post('/register', [AuthController::class, 'register']);
@@ -160,6 +161,16 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::put('/purchase-invoices/{id}', [PurchaseInvoiceController::class, 'update']);
             Route::delete('/purchase-invoices/{id}', [PurchaseInvoiceController::class, 'destroy']);
             Route::post('/purchase-invoices/{id}/receive', [PurchaseInvoiceController::class, 'receive']);
+            Route::post('/purchase-invoices/from-suggestions', [PurchaseInvoiceController::class, 'fromSuggestions']);
+        });
+
+        Route::middleware(OwnerMiddleware::class)->group(function () {
+            Route::get('/predictions', [PredictionController::class, 'index']);
+            Route::get('/predictions/vs-actual', [PredictionController::class, 'vsActual']);
+            Route::get('/predictions/accuracy', [PredictionController::class, 'accuracy']);
+            Route::get('/predictions/{product}', [PredictionController::class, 'show'])->whereNumber('product');
+            Route::post('/predictions/recompute', [PredictionController::class, 'recompute']);
+            Route::get('/abc', [PredictionController::class, 'abc']);
         });
     });
 });

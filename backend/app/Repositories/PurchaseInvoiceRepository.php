@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Models\PurchaseInvoice;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 
 class PurchaseInvoiceRepository
 {
@@ -32,5 +33,18 @@ class PurchaseInvoiceRepository
     {
         return PurchaseInvoice::where('id', $id)->where('business_id', $businessId)
             ->with(['supplier:id,name', 'items.product:id,name,unit'])->withCount('items')->first();
+    }
+
+    public function draftedProductIds(int $businessId, array $productIds): array
+    {
+        if ($productIds === []) {
+            return [];
+        }
+
+        return DB::table('purchase_invoice_items as items')
+            ->join('purchase_invoices as invoices', 'invoices.id', '=', 'items.invoice_id')
+            ->where('invoices.business_id', $businessId)->where('invoices.status', 'draft')
+            ->whereIn('items.product_id', $productIds)->lockForUpdate()
+            ->pluck('items.product_id')->unique()->map(fn ($id) => (int) $id)->all();
     }
 }

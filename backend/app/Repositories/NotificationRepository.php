@@ -4,10 +4,19 @@ namespace App\Repositories;
 
 use App\Models\Notification;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class NotificationRepository
 {
+    public function existsForBusinessTypeOnDate(int $businessId, string $type, Carbon $date): bool
+    {
+        $start = $date->copy()->timezone('Asia/Jakarta')->startOfDay()->utc();
+        $end = $date->copy()->timezone('Asia/Jakarta')->endOfDay()->utc();
+        return Notification::where('business_id', $businessId)->where('type', $type)
+            ->whereBetween('created_at', [$start, $end])->exists();
+    }
+
     public function paginateForUser(User $user, bool $unreadOnly = false, int $perPage = 15): LengthAwarePaginator
     {
         $query = Notification::where('business_id', $user->business_id)
