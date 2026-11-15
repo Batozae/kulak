@@ -168,3 +168,264 @@ Artisan::command('kulak:evaluate {business_id} {--test-days=28}', function (Pred
     $this->info("Laporan disimpan: storage/app/evaluation/evaluation_{$businessId}_{$date}.json");
     return 0;
 })->purpose('Mengevaluasi akurasi prediksi dan kebijakan stok');
+
+// ─── Dev: Seed Demo Sales ─────────────────────────────────────────────────────
+Artisan::command('kulak:seed-demo-sales {business_id} {--days=14}', function (
+    \App\Services\SaleService $saleService,
+    \App\Services\ShiftService $shiftService,
+    \App\Services\ReturnRequestService $returnService,
+    \App\Services\ApprovalService $approvalService
+) {
+    if (app()->isProduction()) {
+        $this->error('Command ini tidak boleh dijalankan di environment production.');
+        return 1;
+    }
+
+    $businessId = (int) $this->argument('business_id');
+    $days       = max(1, min((int) ($this->option('days') ?? 14), 365));
+
+    $business = \App\Models\Business::find($businessId);
+    if (!$business) {
+        $this->error("Bisnis dengan ID {$businessId} tidak ditemukan.");
+        return 1;
+    }
+
+    $cashier = \App\Models\User::where('business_id', $businessId)
+        ->where('role', \App\Enums\UserRole::Cashier)
+        ->where('is_active', true)
+        ->where('must_change_pin', false)
+        ->orderBy('id')
+        ->first();
+    if (!$cashier) {
+        $this->error('Bisnis ini tidak memiliki kasir aktif (must_change_pin=false).');
+        return 1;
+    }
+
+    $owner = \App\Models\User::where('business_id', $businessId)
+        ->where('role', \App\Enums\UserRole::Owner)
+        ->where('is_active', true)
+        ->orderBy('id')
+        ->first();
+    if (!$owner) {
+        $this->error('Bisnis ini tidak memiliki pemilik aktif.');
+        return 1;
+    }
+
+    // Pastikan kasir punya shift open; buka bila belum ada
+    $shift = \App\Models\Shift::where('business_id', $businessId)
+        ->where('user_id', $cashier->id)
+        ->where('status', 'open')
+        ->first();
+    if (!$shift) {
+        $shift = $shiftService->open($cashier, ['opening_cash' => 500000]);
+        $this->line("Shift dibuka: #{$shift->id} (modal Rp 500.000)");
+    } else {
+        $this->line("Memakai shift yang sudah ada: #{$shift->id}");
+    }
+
+    $products = \App\Models\Product::where('business_id', $businessId)
+        ->where('is_active', true)
+        ->orderBy('id')
+        ->get();
+    if ($products->isEmpty()) {
+        $this->error('Tidak ada produk aktif di bisnis ini.');
+        return 1;
+    }
+
+    $productList  = $products->values()->all();
+    $productCount = count($productList);
+    $pMap         = $products->keyBy('id');
+
+    // Fungsi pseudo-random deterministik berbasis sha256
+    $unit = static function (string ...$parts): float {
+        $hex = substr(hash('sha256', implode(':', $parts)), 0, 13);
+        return hexdec($hex) / 4503599627370496.0;
+    };
+
+    $tz          = 'Asia/Jakarta';
+    $today       = Carbon::now($tz)->startOfDay();
+    $totalSales  = 0;
+    $totalRev    = 0;
+    $skippedIdem = 0;
+    $cashSales   = [];
+
+    for ($dayOffset = $days - 1; $dayOffset >= 0; $dayOffset--) {
+        $dayCarbon = $today->copy()->subDays($dayOffset);
+        $dateStr   = $dayCarbon->toDateString();
+
+        for ($n = 1; $n <= 5; $n++) {
+            $idemKey  = "demo-{$businessId}-{$dateStr}-{$n}";
+            $existing = \App\Models\Sale::where('business_id', $businessId)
+                ->where('idempotency_key', $idemKey)
+                ->first();
+
+            if ($existing) {
+                $skippedIdem++;
+                // Kumpulkan kandidat refund/void dari run sebelumnya
+                if ($existing->status === 'completed' && count($cashSales) < 3) {
+                    $payment = $existing->payments()->where('method', 'cash')->first();
+                    if ($payment && !$existing->returns()->exists()) {
+                        $cashSales[] = $existing;
+                    }
+                }
+                continue;
+            }
+
+            // Pilih 1–3 produk (deterministik)
+            $numItems = 1 + (int) floor($unit($businessId, $dateStr, $n, 'numItems') * 3);
+            $numItems = min($numItems, $productCount);
+
+            $shuffleOrder = range(0, $productCount - 1);
+            usort($shuffleOrder, fn ($a, $b) =>
+                $unit($businessId, $dateStr, $n, 'pick', $a) <=> $unit($businessId, $dateStr, $n, 'pick', $b)
+            );
+            $selectedIndices = array_slice($shuffleOrder, 0, $numItems);
+
+            $items = [];
+            foreach ($selectedIndices as $idx) {
+                /** @var \App\Models\Product $p */
+                $p   = $productList[$idx];
+                $qty = 1 + (int) floor($unit($businessId, $dateStr, $n, 'qty', $idx) * 3);
+                $qty = min($qty, 3);
+                if ($p->stock_qty <= 0) {
+                    continue;
+                }
+                if ($p->stock_qty < $qty) {
+                    $qty = $p->stock_qty;
+                }
+                $items[] = ['product_id' => $p->id, 'qty' => $qty];
+            }
+            if (empty($items)) {
+                continue;
+            }
+
+            // Metode: genap → QRIS, ganjil → cash
+            $method     = ($n % 2 === 0) ? 'qris' : 'cash';
+            $roughTotal = 0;
+            foreach ($items as $it) {
+                $roughTotal += (int) ($pMap[$it['product_id']]->sell_price ?? 0) * $it['qty'];
+            }
+
+            // Buat sale pending dulu
+            $sale = \Illuminate\Support\Facades\DB::transaction(fn () =>
+                \App\Models\Sale::create([
+                    'business_id'     => $businessId,
+                    'cashier_id'      => $cashier->id,
+                    'status'          => 'pending',
+                    'subtotal'        => 0,
+                    'discount_total'  => 0,
+                    'total'           => 0,
+                    'cost_total'      => 0,
+                    'paid_total'      => 0,
+                    'change_amount'   => 0,
+                    'idempotency_key' => $idemKey,
+                ])
+            );
+
+            try {
+                $sale = $saleService->finalize($sale, $cashier, [
+                    'method' => $method,
+                    'amount' => $roughTotal,
+                ], $items);
+            } catch (\App\Exceptions\InsufficientStockException $e) {
+                $sale->delete();
+                $this->line("  Lewati {$idemKey}: stok tidak cukup ({$e->getMessage()})");
+                continue;
+            } catch (\Throwable $e) {
+                $sale->delete();
+                $this->line("  Lewati {$idemKey}: {$e->getMessage()}");
+                continue;
+            }
+
+            // Mundurkan timestamps ke hari itu jam 08:00–20:00 WIB
+            $hour       = 8 + (int) floor($unit($businessId, $dateStr, $n, 'hour') * 12);
+            $minute     = (int) floor($unit($businessId, $dateStr, $n, 'minute') * 60);
+            $saleTimeWib = $dayCarbon->copy()->setHour($hour)->setMinute($minute)->setSecond(0);
+            $saleTimeUtc = $saleTimeWib->copy()->utc();
+
+            $sale->timestamps = false;
+            $sale->update([
+                'completed_at' => $saleTimeUtc,
+                'created_at'   => $saleTimeUtc,
+                'updated_at'   => $saleTimeUtc,
+            ]);
+            $sale->timestamps = true;
+
+            // Perbaharui cache stock_qty di productList agar cek stok berikutnya akurat
+            foreach ($items as $it) {
+                foreach ($productList as &$pRef) {
+                    if ($pRef->id === $it['product_id']) {
+                        $pRef->stock_qty -= $it['qty'];
+                        $pMap[$pRef->id]->stock_qty -= $it['qty'];
+                        break;
+                    }
+                }
+                unset($pRef);
+            }
+
+            $totalSales++;
+            $totalRev += $sale->total;
+
+            if ($method === 'cash' && count($cashSales) < 3) {
+                $cashSales[] = $sale->fresh();
+            }
+        }
+    }
+
+    // ─── Buat 2 refund parsial + 1 void (hanya pada transaksi tunai eligible) ─
+    $eligible   = collect($cashSales)
+        ->filter(fn ($s) => $s->status === 'completed' && !$s->returns()->exists())
+        ->values();
+
+    $refundCount = 0;
+    $voidCount   = 0;
+
+    foreach ($eligible->slice(0, 2) as $saleTgt) {
+        try {
+            $saleTgt->load('items', 'payments');
+            $firstItem = $saleTgt->items->first();
+            if (!$firstItem) {
+                continue;
+            }
+            $approval = $returnService->create($saleTgt, $cashier, [
+                'type'   => 'refund',
+                'reason' => 'Demo refund parsial',
+                'items'  => [['sale_item_id' => $firstItem->id, 'qty' => 1]],
+            ]);
+            $approvalService->approve($approval, $owner);
+            $refundCount++;
+        } catch (\Throwable $e) {
+            $this->line("  Refund parsial gagal: {$e->getMessage()}");
+        }
+    }
+
+    $voidTarget = $eligible->get(2);
+    if ($voidTarget) {
+        try {
+            $voidTarget->load('items', 'payments');
+            $approval = $returnService->create($voidTarget, $cashier, [
+                'type'   => 'void',
+                'reason' => 'Demo void penuh',
+            ]);
+            $approvalService->approve($approval, $owner);
+            $voidCount++;
+        } catch (\Throwable $e) {
+            $this->line("  Void gagal: {$e->getMessage()}");
+        }
+    }
+
+    $this->newLine();
+    $this->info('=== Ringkasan Demo Sales ===');
+    $this->table(
+        ['Metrik', 'Nilai'],
+        [
+            ['Transaksi baru dibuat',             $totalSales],
+            ['Dilewati (idempoten)',               $skippedIdem],
+            ['Refund parsial disetujui',           $refundCount],
+            ['Void penuh disetujui',               $voidCount],
+            ['Total penjualan (Rp)',               number_format($totalRev, 0, ',', '.')],
+        ]
+    );
+
+    return 0;
+})->purpose('[DEV] Seed demo transaksi penjualan untuk bisnis tertentu');

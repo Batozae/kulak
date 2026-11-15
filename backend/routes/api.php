@@ -21,6 +21,8 @@ use App\Http\Controllers\Api\StockController;
 use App\Http\Controllers\Api\ApprovalController;
 use App\Http\Controllers\Api\ReturnRequestController;
 use App\Http\Controllers\Api\PredictionController;
+use App\Http\Controllers\Api\ReportController;
+use App\Http\Controllers\Api\AuditLogController;
 
 // ─── Publik ───────────────────────────────────────────────────────────────────
 Route::post('/register', [AuthController::class, 'register']);
@@ -171,6 +173,20 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/predictions/{product}', [PredictionController::class, 'show'])->whereNumber('product');
             Route::post('/predictions/recompute', [PredictionController::class, 'recompute']);
             Route::get('/abc', [PredictionController::class, 'abc']);
+
+            // Laporan (Owner only)
+            Route::get('/reports/summary', [ReportController::class, 'summary']);
+            Route::get('/reports/comparison', [ReportController::class, 'comparison']);
+            Route::get('/reports/trend', [ReportController::class, 'trend']);
+            Route::get('/reports/by-category', [ReportController::class, 'byCategory']);
+            Route::get('/reports/products-sold', [ReportController::class, 'productsSold']);
+            Route::get('/reports/discounts', [ReportController::class, 'discounts']);
+            Route::get('/reports/voids', [ReportController::class, 'voids']);
+            Route::get('/reports/cash', [ReportController::class, 'cash']);
+            Route::get('/reports/customers', [ReportController::class, 'customers']);
+
+            // Audit Logs (Owner only)
+            Route::get('/audit-logs', [AuditLogController::class, 'index']);
         });
     });
 });
