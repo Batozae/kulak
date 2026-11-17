@@ -59,7 +59,7 @@ class PredictionEvaluationTest extends TestCase
     public function test_constant_series_has_zero_model_and_baseline_wape(): void
     {
         $ctx = $this->fixture();
-        $asOf = Carbon::parse('2026-11-13', 'Asia/Jakarta');
+        $asOf = Carbon::now('Asia/Jakarta')->startOfDay();
         $this->series($ctx['product'], $asOf, 84);
         $result = app(PredictionEvaluator::class)->evaluate($ctx['business']->id, 28);
         $this->assertSame(0.0, $result['aggregate']['accuracy']['adaptive']['wape']);
@@ -70,7 +70,7 @@ class PredictionEvaluationTest extends TestCase
     public function test_small_policy_scenario_tracks_orders_and_stockout_days(): void
     {
         $ctx = $this->fixture(stock: 1);
-        $asOf = Carbon::parse('2026-11-13', 'Asia/Jakarta');
+        $asOf = Carbon::now('Asia/Jakarta')->startOfDay();
         $this->series($ctx['product'], $asOf, 63, 1);
         $result = app(PredictionEvaluator::class)->evaluate($ctx['business']->id, 7);
         $this->assertArrayHasKey('fixed_threshold', $result['aggregate']['policies']);
@@ -108,7 +108,7 @@ class PredictionEvaluationTest extends TestCase
     public function test_products_with_insufficient_history_are_excluded(): void
     {
         $ctx = $this->fixture();
-        $today = Carbon::parse('2026-11-13', 'Asia/Jakarta');
+        $today = Carbon::now('Asia/Jakarta')->startOfDay();
         $this->series($ctx['product'], $today, 50);
         $result = app(PredictionEvaluator::class)->evaluate($ctx['business']->id, 28);
         $this->assertSame([], $result['products']);

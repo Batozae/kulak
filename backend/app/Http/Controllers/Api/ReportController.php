@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Attendance\AttendanceReportRequest;
+use App\Http\Requests\Attendance\CommissionReportRequest;
 use App\Http\Requests\Report\CustomersReportRequest;
 use App\Http\Requests\Report\ProductsSoldReportRequest;
 use App\Http\Requests\Report\ReportDateFilterRequest;
 use App\Http\Requests\Report\TrendReportRequest;
+use App\Models\User;
 use App\Services\ReportService;
 use Illuminate\Http\JsonResponse;
 
@@ -204,6 +207,65 @@ class ReportController extends Controller
                 'from'    => $range['from_string'],
                 'to'      => $range['to_string'],
                 'total'   => count($result['data']),
+            ],
+        ]);
+    }
+
+    public function attendance(AttendanceReportRequest $request): JsonResponse
+    {
+        $businessId = (int) $request->user()->business_id;
+        $userId = $request->validated('user_id') ? (int) $request->validated('user_id') : null;
+
+        if ($userId !== null) {
+            $userExists = User::where('business_id', $businessId)->where('id', $userId)->exists();
+            if (!$userExists) {
+                abort(404, 'Kasir tidak ditemukan');
+            }
+        }
+
+        $range = $request->dateRange();
+        $data = $this->reportService->getAttendanceReport(
+            $businessId,
+            $userId,
+            $range['start_utc'],
+            $range['end_utc']
+        );
+
+        return response()->json([
+            'data' => $data,
+            'meta' => [
+                'from' => $range['from_string'],
+                'to'   => $range['to_string'],
+            ],
+        ]);
+    }
+
+    public function commissions(CommissionReportRequest $request): JsonResponse
+    {
+        $businessId = (int) $request->user()->business_id;
+        $userId = $request->validated('user_id') ? (int) $request->validated('user_id') : null;
+
+        if ($userId !== null) {
+            $userExists = User::where('business_id', $businessId)->where('id', $userId)->exists();
+            if (!$userExists) {
+                abort(404, 'Kasir tidak ditemukan');
+            }
+        }
+
+        $range = $request->dateRange();
+        $result = $this->reportService->getCommissionsReport(
+            $businessId,
+            $userId,
+            $range['start_utc'],
+            $range['end_utc']
+        );
+
+        return response()->json([
+            'data' => $result['data'],
+            'meta' => [
+                'from'          => $range['from_string'],
+                'to'            => $range['to_string'],
+                'total_pay_all' => $result['total_pay_all'],
             ],
         ]);
     }

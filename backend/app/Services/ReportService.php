@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Repositories\AttendanceRepository;
 use App\Repositories\ReportRepository;
 use Carbon\Carbon;
 
@@ -9,7 +10,8 @@ class ReportService
 {
     public function __construct(
         private ReportRepository $reportRepo,
-        private CashLedgerService $cashLedger
+        private CashLedgerService $cashLedger,
+        private AttendanceRepository $attendanceRepo
     ) {}
 
     public function getSummary(int $businessId, Carbon $startUtc, Carbon $endUtc): array
@@ -245,5 +247,23 @@ class ReportService
         int $limit = 20
     ): array {
         return $this->reportRepo->getCustomersReport($businessId, $startUtc, $endUtc, $sort, $limit);
+    }
+
+    public function getAttendanceReport(
+        int $businessId,
+        ?int $userId,
+        Carbon $startUtc,
+        Carbon $endUtc
+    ): array {
+        return $this->attendanceRepo->getAttendanceReport($businessId, $userId, $startUtc, $endUtc);
+    }
+
+    public function getCommissionsReport(
+        int $businessId,
+        ?int $userId,
+        Carbon $startUtc,
+        Carbon $endUtc
+    ): array {
+        return $this->reportRepo->getCommissionsReport($businessId, $userId, $startUtc, $endUtc);
     }
 }

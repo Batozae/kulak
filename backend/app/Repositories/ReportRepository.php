@@ -3,8 +3,11 @@
 namespace App\Repositories;
 
 use App\Enums\ReturnType;
+use App\Enums\UserRole;
+use App\Models\CashierPaySetting;
 use App\Models\SaleReturn;
 use App\Models\Shift;
+use App\Models\User;
 use App\Services\CashLedgerService;
 use App\Services\ReportMetrics;
 use Carbon\Carbon;
@@ -589,6 +592,156 @@ class ReportRepository
                 'total_transactions'        => $totalCompleted,
                 'customer_transactions'     => $withCustomer,
             ],
+        ];
+    }
+
+    public function getCommissionsReport(
+        int $businessId,
+        ?int $userId,
+        Carbon $startUtc,
+        Carbon $endUtc
+    ): array {
+        $shiftsQuery = Shift::query()
+            ->where('business_id', $businessId)
+            ->whereBetween('opened_at', [$startUtc, $endUtc]);
+
+        if ($userId !== null) {
+            $shiftsQuery->where('user_id', $userId);
+        }
+
+        $shifts = $shiftsQuery->orderBy('opened_at', 'asc')->get();
+        $groupedShifts = $shifts->groupBy('user_id');
+
+        $usersQuery = User::where('business_id', $businessId);
+        if ($userId !== null) {
+            $usersQuery->where('id', $userId);
+        } else {
+            $usersQuery->where('role', UserRole::Cashier);
+        }
+        $cashiers = $usersQuery->orderBy('id')->get()->keyBy('id');
+
+        foreach ($groupedShifts as $uid => $userShifts) {
+            if (!$cashiers->has($uid)) {
+                $user = User::find($uid);
+                if ($user) {
+                    $cashiers->put($uid, $user);
+                }
+            }
+        }
+
+        $cashierIds = $cashiers->keys()->all();
+        $paySettings = CashierPaySetting::where('business_id', $businessId)
+            ->whereIn('user_id', $cashierIds)
+            ->orderBy('effective_from', 'desc')
+            ->orderBy('id', 'desc')
+            ->get()
+            ->groupBy('user_id');
+
+        $shiftIds = $shifts->pluck('id')->all();
+        $shiftOmzetMap = [];
+
+        if (!empty($shiftIds)) {
+            $returnsSub = DB::table('sale_returns')
+                ->where('business_id', $businessId)
+                ->groupBy('sale_id')
+                ->selectRaw('sale_id, SUM(refund_amount) as total_refund');
+
+            $salesByShift = DB::table('sales as s')
+                ->leftJoinSub($returnsSub, 'sr', fn ($join) => $join->on('sr.sale_id', '=', 's.id'))
+                ->where('s.business_id', $businessId)
+                ->whereIn('s.shift_id', $shiftIds)
+                ->whereIn('s.status', ['completed', 'voided'])
+                ->groupBy('s.shift_id')
+                ->selectRaw('s.shift_id, (COALESCE(SUM(s.total), 0) - COALESCE(SUM(sr.total_refund), 0)) as net_sales')
+                ->get();
+
+            foreach ($salesByShift as $row) {
+                $shiftOmzetMap[$row->shift_id] = max(0, (int) $row->net_sales);
+            }
+        }
+
+        $maxHours = (float) config('kulak.shift_max_hours', 12);
+        $totalPayAll = 0;
+        $reportData = [];
+
+        foreach ($cashiers as $uid => $user) {
+            $userShifts = $groupedShifts->get($uid, collect());
+            $userSettings = $paySettings->get($uid, collect());
+
+            $cashierHours = 0.0;
+            $cashierOmzet = 0;
+            $cashierWage = 0;
+            $cashierCommission = 0;
+            $cashierTotalPay = 0;
+            $rows = [];
+
+            foreach ($userShifts as $shift) {
+                $openedAt = Carbon::parse($shift->opened_at);
+                $closedAt = $shift->closed_at ? Carbon::parse($shift->closed_at) : Carbon::now('Asia/Jakarta');
+                $diffMinutes = $openedAt->diffInMinutes($closedAt);
+
+                $hours = min($maxHours, round($diffMinutes / 60, 2));
+
+                $setting = $userSettings->first(function ($s) use ($openedAt) {
+                    return Carbon::parse($s->effective_from)->lessThanOrEqualTo($openedAt);
+                });
+
+                if ($setting) {
+                    $hourlyRate = (int) $setting->hourly_rate;
+                    $commissionPct = (float) $setting->commission_pct;
+                    $noPaySetting = false;
+                } else {
+                    $hourlyRate = 0;
+                    $commissionPct = 0.0;
+                    $noPaySetting = true;
+                }
+
+                $omzet = $shiftOmzetMap[$shift->id] ?? 0;
+                $wage = (int) round($hourlyRate * $hours);
+                $commission = (int) round(($commissionPct / 100.0) * $omzet);
+                $totalPay = $wage + $commission;
+
+                $cashierHours += $hours;
+                $cashierOmzet += $omzet;
+                $cashierWage += $wage;
+                $cashierCommission += $commission;
+                $cashierTotalPay += $totalPay;
+
+                $rows[] = [
+                    'shift_id'       => (int) $shift->id,
+                    'opened_at'      => Carbon::parse($shift->opened_at)->toISOString(),
+                    'closed_at'      => $shift->closed_at ? Carbon::parse($shift->closed_at)->toISOString() : null,
+                    'hours'          => $hours,
+                    'hourly_rate'    => $hourlyRate,
+                    'commission_pct' => $commissionPct,
+                    'omzet'          => $omzet,
+                    'wage'           => $wage,
+                    'commission'     => $commission,
+                    'total_pay'      => $totalPay,
+                    'no_pay_setting' => $noPaySetting,
+                ];
+            }
+
+            $totalPayAll += $cashierTotalPay;
+
+            $reportData[] = [
+                'user' => [
+                    'id'   => (int) $user->id,
+                    'name' => (string) $user->name,
+                ],
+                'shifts'     => count($rows),
+                'hours'      => round($cashierHours, 2),
+                'omzet'      => $cashierOmzet,
+                'wage'       => $cashierWage,
+                'commission' => $cashierCommission,
+                'total_pay'  => $cashierTotalPay,
+                'rows'       => $rows,
+            ];
+        }
+
+        return [
+            'data'          => $reportData,
+            'total_pay_all' => $totalPayAll,
         ];
     }
 }

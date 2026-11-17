@@ -19,6 +19,7 @@ use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PurchaseInvoiceController;
 use App\Http\Controllers\Api\StockController;
 use App\Http\Controllers\Api\ApprovalController;
+use App\Http\Controllers\Api\AttendanceController;
 use App\Http\Controllers\Api\ReturnRequestController;
 use App\Http\Controllers\Api\PredictionController;
 use App\Http\Controllers\Api\ReportController;
@@ -107,6 +108,8 @@ Route::middleware('auth:sanctum')->group(function () {
         // ─── Shift & Kas ────────────────────────────────────────────────────────
         // Kasir saja (owner -> 403)
         Route::middleware(CashierMiddleware::class)->group(function () {
+            Route::post('/attendance/clock-in', [AttendanceController::class, 'clockIn']);
+            Route::post('/attendance/clock-out', [AttendanceController::class, 'clockOut']);
             Route::post('/shifts/open', [ShiftController::class, 'open']);
             Route::get('/shifts/current', [ShiftController::class, 'current']);
             Route::post('/shifts/current/close', [ShiftController::class, 'closeCurrent']);
@@ -118,6 +121,7 @@ Route::middleware('auth:sanctum')->group(function () {
             ->middleware(OwnerMiddleware::class);
 
         // Owner + Kasir
+        Route::get('/attendance', [AttendanceController::class, 'index']);
         Route::get('/shifts', [ShiftController::class, 'index']);
         Route::get('/shifts/{id}', [ShiftController::class, 'show']);
         Route::get('/shifts/{id}/cash', [ShiftController::class, 'cashMovements']);
@@ -184,6 +188,8 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/reports/voids', [ReportController::class, 'voids']);
             Route::get('/reports/cash', [ReportController::class, 'cash']);
             Route::get('/reports/customers', [ReportController::class, 'customers']);
+            Route::get('/reports/attendance', [ReportController::class, 'attendance']);
+            Route::get('/reports/commissions', [ReportController::class, 'commissions']);
 
             // Audit Logs (Owner only)
             Route::get('/audit-logs', [AuditLogController::class, 'index']);
