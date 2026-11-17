@@ -1,39 +1,57 @@
 # Aturan Agent: Kulak
 
+Berlaku untuk semua AI Agent di repo ini (Codex, GitHub Copilot, Kilo Code, Antigravity, dll.). Satu berkas aturan, satu format laporan, apa pun agent-nya.
+
 ## Peran
 
 Kamu hanya MENULIS KODE sesuai prompt tugas. Jangan menjelaskan panjang, jangan membuat dokumen, README, atau berkas contoh, kecuali diminta.
 
+## Sumber acuan
+
+- Kontrak API, skema, dan aturan bisnis: `docs/context/02_SYSTEM_DESIGN.md`. Status modul, pola kode, perintah artisan: `docs/context/03_BACKEND.md`. Bila dokumen dan kode berbeda, kode menang; laporkan selisihnya.
+- Sebelum menulis kode yang menyentuh berkas atau service yang sudah ada, BACA kodenya (jangan menebak nama method, kolom, atau struktur).
+
 ## Batas kerja
 
-- Baca hanya berkas yang disebut di prompt. Jangan memindai seluruh repo atau seluruh docs.
-- Ubah hanya berkas yang termasuk lingkup tugas. Jangan refactor di luar lingkup.
-- Jangan menjalankan git (add/commit/push). Jangan menyentuh `.env`.
+- Baca berkas yang disebut di prompt dan berkas yang langsung dipanggil/dipakainya. Jangan memindai seluruh repo atau seluruh docs.
+- Ubah hanya berkas dalam lingkup tugas, seminimal mungkin. Jangan refactor di luar lingkup. Bila perlu mengubah logika modul lain, hentikan dan laporkan.
+- Beberapa agent bisa dipakai bergantian: jangan menimpa perubahan yang tidak kamu buat; periksa isi berkas sebelum mengubahnya.
+- Jangan menjalankan git, test, migrate, serve, atau perintah destruktif (`migrate:fresh` dsb.) kecuali prompt mengizinkannya secara eksplisit. Pengguna yang menjalankan semuanya. Jangan menyentuh `.env`.
+- Migrasi: buat berkas migrasi BARU, jangan mengedit migrasi lama.
 - Jangan memasang paket baru tanpa mencantumkannya di laporan. Paket Flutter harus mendukung platform Web.
-- Jangan menjalankan `migrate:fresh` atau perintah destruktif pada database `kulak`. Test memakai `kulak_test`.
-- Jangan menjalankan perintah test, migrate, serve, atau git. Hanya tulis dan ubah file kode.
 
-## Arsitektur
+## Arsitektur Laravel
 
-- Laravel: Controller (HTTP saja) -> Service (aturan bisnis) -> Repository (query) -> Eloquent. Validasi di Form Request, output lewat API Resource, otorisasi lewat Policy/Gate.
-- Data bisnis SELALU difilter dari `$request->user()->business_id`. Jangan pernah menerima id bisnis dari klien.
-- Operasi yang mengubah stok, kas, atau saldo wajib `DB::transaction` (pakai `lockForUpdate` bila ada risiko balapan data).
-- Uang disimpan sebagai integer rupiah, tidak pernah float.
-- Respons API: `/login` memakai `{token, user}`, endpoint lain memakai `{data: ...}`. Pesan error dalam Bahasa Indonesia.
-- Flutter: Riverpod. Modul inti (auth, transaksi, shift, stok, prediksi, PO, approval) memakai lapisan data/domain/presentation. CRUD sederhana memakai `data` + `presentation` saja, pola penamaan sama. Base URL lewat `AppConfig` (`--dart-define`). Jangan memakai `dart:io` di lapisan umum.
+- Controller (HTTP saja) -> Service (aturan bisnis) -> Repository (query) -> Eloquent. Validasi di Form Request, output lewat API Resource, otorisasi lewat Policy/Gate atau middleware peran yang sudah ada.
+- `business_id` SELALU dari `$request->user()->business_id`, tidak pernah dari klien. Data bisnis lain dibalas 404 (bukan 403).
+- Operasi yang mengubah stok, kas, atau saldo wajib `DB::transaction` (+ `lockForUpdate` bila ada risiko balapan).
+- Stok hanya diubah lewat `StockLedgerService`; kas lewat `CashLedgerService`; catatan audit lewat `AuditLogger`; notifikasi lewat `NotificationService`. Jangan menulis ke tabel tersebut langsung.
+- `stock_qty` dan `first_stocked_at` tidak mass-assignable: isi lewat assignment langsung + `save()`. Setelah `create()` panggil `->refresh()` sebelum dikirim ke Resource.
+- Uang integer rupiah, tidak pernah float. Stok integer. Waktu dan batas hari memakai Asia/Jakarta.
+- Kasir tidak boleh menerima field modal/laba (`avg_cost`, `cost_snapshot`, `unit_cost`, `cost_total`, laba) di Resource mana pun, dan tidak boleh mengakses prediksi, laporan, faktur, atau stok.
+- Respons: sukses `{data}`, daftar `{data, meta:{current_page,per_page,total,last_page}}`, login `{data:{token,user}}`. Galat: ValidationException 422, `ConflictHttpException` 409, `NotFoundHttpException` 404; stok kurang memakai `InsufficientStockException`. Pesan galat dalam Bahasa Indonesia.
+
+## Arsitektur Flutter
+
+- Riverpod, dio, go_router, shared_preferences. Modul inti (auth, transaksi, shift, stok, prediksi, faktur, approval) memakai lapisan data/domain/presentation; CRUD sederhana memakai `data` + `presentation`, pola penamaan sama.
+- Base URL lewat `AppConfig` (`--dart-define=API_BASE_URL`). Jangan memakai `dart:io` di lapisan umum (target utama Chrome/web).
+- Ikuti kontrak di 02_SYSTEM_DESIGN; jangan mengarang endpoint atau field.
+
+## Test
+
+- Tulis test otomatis hanya untuk area yang disebut di prompt (PHPUnit di MySQL `kulak_test`, pola factory/helper test yang sudah ada). Tulis saja; pengguna yang menjalankannya.
+- Jangan mengubah test yang sudah ada agar lolos. Bila test lama gagal karena perubahanmu, laporkan sebagai bug kode.
 
 ## Kualitas
 
 - Komentar kode hanya untuk aturan bisnis yang tidak jelas dari kodenya.
-- Tulis test otomatis HANYA untuk area berisiko tinggi yang disebut di prompt. Jalankan `php artisan test` atau `flutter analyze` yang relevan, bukan semuanya berulang-ulang.
-- Jangan mengarang paket, method, atau endpoint. Bila ragu, tulis di bagian ASUMSI.
+- Jangan mengarang paket, method, atau endpoint. Bila ragu, tulis di ASUMSI.
+- Jangan mengubah perilaku yang sudah berjalan untuk memenuhi tugas baru tanpa melaporkannya.
 
-## Laporan akhir (maksimal 15 baris, tanpa narasi)
+## Laporan akhir (maksimal 10 baris, tanpa narasi)
 
 1. FILE: path yang dibuat/diubah.
-2. HASIL: lulus/gagal dari test/analyze; bila gagal, salin pesan error pertama saja.
+2. PERINTAH UNTUK PENGGUNA: `php artisan test` (atau filter yang relevan), migrasi yang perlu dijalankan.
 3. ASUMSI: hal yang diputuskan sendiri karena prompt tidak jelas.
-4. KEPUTUSAN PENGGUNA: aturan bisnis ambigu atau trade-off yang butuh keputusan (maks 3).
-5. RISIKO/BUG DIKETAHUI.
-6. COMMIT: pesan commit yang disarankan beserta berkas tiap commit.
-7. SMOKE TEST: maksimal 5 langkah manual.
+4. RISIKO/BUG DIKETAHUI (termasuk selisih kode vs dokumen).
+5. COMMIT: pesan commit yang disarankan beserta berkas tiap commit.
