@@ -1,75 +1,62 @@
 # MASTER CONTEXT: Kulak (UAS Individu Mobile)
 
-Versi: 1.3 | Diperbarui: 2026-11-06 | Posisi: akhir Fase 2 (perancangan)
+Versi: 2.0 | Diperbarui: 2026-11-17 | Posisi: Fase 3 (back-end) selesai; Fase 4 kode selesai, hasil evaluasi menunggu analisis; Fase 5 (Flutter) belum dimulai.
 Bahasa kerja: Bahasa Indonesia.
-
-Legenda status: [FINAL] sudah diputuskan pengguna/dosen | [USULAN] diusulkan Claude, belum dikonfirmasi | [BELUM DIKETAHUI] perlu dicari tahu
+Set dokumen: 00_MASTER_CONTEXT, STATUS, 01_FOUNDATION, 02_SYSTEM_DESIGN, 03_BACKEND. DECISIONS_LOG tidak dipakai lagi: keputusan hidup di dokumen ini dan 01-03; bila keputusan berubah, ubah teks di dokumen terkait (tanpa log).
+Legenda: [FINAL] sudah diputuskan | [PERLU VERIFIKASI] belum terbukti.
 
 ## 1. Identitas proyek
 
-- Proyek akhir/UAS individu, mata kuliah mobile. Waktu pengerjaan 7 minggu. [FINAL]
-- Aplikasi: **Kulak**, aplikasi Point of Sale (POS) mobile untuk satu outlet UMKM ritel, dengan prediksi restok. [FINAL]
-- Nama sebelumnya yang ditinggalkan: TapTab, Laci (Laci sudah dipakai tiga aplikasi di Play Store). Pengecekan bentrok nama Kulak: aman (dinyatakan pengguna, D-033). [FINAL]
-- Tagline usulan: "Kasir yang tahu kapan harus belanja ulang". [FINAL]
-- Pengguna: Fatih, mahasiswa Sistem Informasi, bekerja sendiri (individu).
+- Proyek akhir/UAS individu, mata kuliah mobile, waktu pengerjaan 7 minggu. [FINAL]
+- Aplikasi **Kulak**: Point of Sale (POS) mobile untuk satu outlet UMKM ritel, dengan prediksi restok. Tagline: "Kasir yang tahu kapan harus belanja ulang". Bentrok nama sudah dicek pengguna (aman). [FINAL]
+- Pengguna: Fatih, mahasiswa Sistem Informasi, bekerja sendiri.
 
-## 2. Aturan tugas dari dosen
+## 2. Aturan dosen dan output
 
-- Aplikasi sesuai permasalahan sekitar atau ide inovatif. Dilarang memakai/memodifikasi source code milik orang lain. Topik tidak boleh sama dengan mahasiswa lain.
-- Tidak boleh memakai database BaaS. Backend boleh Laravel atau Express.
-- Penilaian menekankan kompleksitas fitur dan alur kerja, bukan dampak langsung.
-- Topik POS sudah dicek: belum diambil mahasiswa lain. Kode hasil AI diperbolehkan. [FINAL]
-- Deploy bersifat opsional dan menambah nilai.
-- Demo aplikasi boleh memakai Chrome debug dengan layout disesuaikan.
-- Tanggal pasti dan deadline diurus pengguna (D-035). Jawaban dosen: FCM diperbolehkan menurut penjelasan pengguna, tetapi tidak dipakai (D-036).
+- Aplikasi sesuai permasalahan sekitar atau ide inovatif. Dilarang memakai/memodifikasi source code milik orang lain. Topik tidak boleh sama dengan mahasiswa lain (POS sudah dicek, belum diambil). Kode hasil AI diperbolehkan.
+- Tanpa database BaaS (Firebase dsb.); backend Laravel dengan REST API. Push/FCM tidak dipakai, notifikasi hanya dalam aplikasi.
+- Penilaian menekankan kompleksitas fitur dan alur kerja. Deploy opsional dan menambah nilai. Demo boleh memakai Chrome debug dengan layout disesuaikan.
+- Tanggal pasti dan deadline diurus pengguna.
+- Output akhir: (1) video presentasi individu selengkap mungkin tanpa membahas kodingan; (2) repository GitHub dengan commit kecil dan rutin dari awal sampai akhir; (3) artikel ilmiah format JSI (template .docx dimiliki pengguna).
 
-## 3. Output akhir
+## 3. Lingkungan, alat, dan cara kerja
 
-1. Video presentasi individu, selengkap mungkin, tanpa membahas kodingan.
-2. Repository GitHub dengan commit dari awal sampai akhir (commit kecil dan rutin, jangan menumpuk di akhir).
-3. Laporan: draft artikel ilmiah format JSI (template .docx dimiliki). [FINAL]
+- Laragon, PHP 8.3.35, Composer 2.8.12, MySQL 8.0.30, HeidiSQL Portable, Laravel 13.39.0, Flutter SDK terpasang. Monorepo `kulak/` (D:\Flutter Project\kulak): `backend/`, `mobile/`, `docs/`, `AGENTS.md`. Database `kulak` (dev) dan `kulak_test` (test).
+- Target demo utama: Chrome (Flutter web). Uji Android opsional bila waktu ada.
+- Kode ditulis AI Agent di VS Code (Codex, GitHub Copilot, Kilo Code, Antigravity, dll.) dari prompt ringkas yang disusun Claude. Bila token agent kurang, Claude menulis kode langsung di chat. Pengguna menjalankan test, migrasi, server, dan git, serta tetap terlibat di keputusan alur. Agent menulis test tetapi tidak menjalankannya. [FINAL]
+- Verifikasi tiap modul: `php artisan test` + 3 request Thunder Client (versi gratis tidak menampilkan respons biner; PDF dicek lewat PowerShell `Invoke-WebRequest -OutFile`).
+- Pengalaman pengguna: belum pernah Laravel; pernah Express + XAMPP.
 
-## 4. Lingkungan dan alat
+## 4. Deskripsi aplikasi Kulak
 
-- Laragon, PHP 8.3.35, Composer 2.8.12, MySQL 8.0.30 (via Laragon), HeidiSQL Portable. Laravel 13.39.0 terverifikasi.
-- Flutter SDK terpasang dan terverifikasi. Repo GitHub monorepo `kulak/` aktif (path lokal D:\Flutter Project\kulak) berisi `backend/`, `mobile/`, `docs/`, `AGENTS.md`.
-- Proyek uji `uji-laravel` dan database `laravel` sudah dihapus. Database kerja: `kulak` (dev) dan `kulak_test` (test).
-- Editor: VS Code dengan ekstensi Antigravity. Pengkodean dibantu Claude + Antigravity; pengguna tetap terlibat di logika alur aplikasi. [FINAL]
-- Target demo utama: Chrome (Flutter web). Uji HP fisik/Android emulator opsional bila waktu ada. [FINAL]
-- Pengalaman: belum pernah memakai Laravel; pernah memakai Express + XAMPP di proyek kelompok lain.
+Judul artikel: Perancangan dan Implementasi Aplikasi Point of Sale Mobile dengan Prediksi Kebutuhan Restok Adaptif pada UMKM Ritel (Studi Simulasi). [FINAL]
+Aktor: Pemilik dan Kasir. Pemilik tidak membuka shift dan tidak bertransaksi.
 
-## 5. Deskripsi aplikasi Kulak
+Fitur (seluruh back-end sudah selesai; detail di 02 dan 03):
 
-Judul artikel (usulan): Perancangan dan Implementasi Aplikasi Point of Sale Mobile dengan Prediksi Kebutuhan Restok Adaptif pada UMKM Ritel (Studi Simulasi). [FINAL]
+1. Akun: registrasi pemilik + OTP email; pemilik login email+password (PIN opsional hanya untuk kunci layar); kasir dibuat pemilik, login username+PIN 6 digit (wajib ganti PIN pertama); profil usaha/pengguna; kelola kasir dan tarif upah.
+2. Produk: produk, kategori, supplier, harga jual/beli, stok minimum, satuan (label), foto, pencarian/filter, pindai barcode (pemindai USB aman di web; kamera web perlu verifikasi).
+3. Transaksi: keranjang, tunai dan QRIS manual, struk PDF 80 mm, promo berbasis aturan, riwayat, transaksi tertunda, pelanggan (nama+telepon), void/refund dengan persetujuan pemilik.
+4. Shift dan kas: modal awal, kas masuk/keluar, rekonsiliasi selisih, blind close, tutup paksa pemilik.
+5. Stok: faktur pembelian (draft/diterima), opname dengan alasan, kurangi stok manual, nilai modal rata-rata tertimbang, ringkasan inventaris.
+6. Laporan: ringkasan dan laba kotor, pembanding periode, tren, per kategori, produk terjual, diskon, void/refund, kas, pelanggan, audit log.
+7. Pegawai: absensi clock in/out, laporan absensi, upah per jam + komisi persen omzet (dari shift).
+8. Notifikasi dalam aplikasi (polling).
+9. Prediksi (inti pembeda): laju harian, sisa hari stok, reorder point dan stok pengaman dinamis, saran belanja, estimasi biaya, seleksi model per produk lewat uji mundur (moving average, exponential smoothing, naif musiman), tingkat keyakinan, produk baru (aturan sederhana), ABC, prediksi vs realisasi, papan akurasi, draf faktur otomatis per supplier, peringatan prediksi.
 
-Aktor: Pemilik dan Kasir.
+Di luar scope: katalog/pesanan online, meja, multi-outlet, mode offline, printer fisik, payment gateway (QRIS manual), utang-piutang, PPOB/e-wallet/pendanaan, slip gaji/potongan/pajak/pembayaran gaji, pembayaran campuran, push/FCM, terima barang sebagian, stok mati/margin per produk, stok desimal.
 
-Fitur (D-037 s.d. D-039):
+Urutan pemotongan bila jadwal mepet (dipotong dari atas): data/laporan pelanggan, absensi + laporan, komisi, pindai barcode, kunci layar PIN, transaksi tertunda. Inti yang dipertahankan: akun, produk, transaksi, shift/kas, stok, prediksi, faktur pembelian, void/refund, notifikasi, dashboard. Feature freeze paling lambat awal minggu ke-5. [FINAL]
 
-1. Akun dan akses: registrasi pemilik + OTP, profil usaha/pengguna dapat diedit, kelola karyawan dan peran, login kasir (mekanisme: lihat STATUS pertanyaan 1) + PIN, kunci layar PIN.
-2. Produk: produk, kategori, harga jual/beli, stok minimum, pencarian dan filter kategori di layar kasir, pindai barcode.
-3. Transaksi: keranjang, tunai dan QRIS manual, struk PDF, diskon/promo berbasis aturan, riwayat, transaksi tertunda, data pelanggan, void/refund dengan persetujuan pemilik.
-4. Shift dan kas: buka/tutup kasir dengan modal awal, rekap kas masuk/keluar, rekonsiliasi selisih.
-5. Stok: stok masuk dan supplier, faktur pembelian (draft/diterima), stok opname dengan alasan dan jejak, kurangi stok manual dengan alasan, nilai modal dan tanggal masuk, ringkasan inventaris, pengingat ambang minimum (baseline evaluasi).
-6. Laporan: ringkasan penjualan dan laba kotor, hari ini vs kemarin, bulan ini vs bulan lalu, tren, per kategori, produk terjual, laporan diskon/void/kas kasir/pelanggan, audit log.
-7. Pegawai: komisi kasir (D-030), absensi dan laporan absensi.
-8. Notifikasi dalam aplikasi (tanpa push).
-9. Modul prediksi (inti, D-039): laju harian, sisa hari stok, saran belanja berdasarkan target hari cakupan dan lead time supplier, estimasi biaya (harga beli), reorder point dinamis, stok pengaman, musiman mingguan, outlier/hari nol, produk baru, tingkat keyakinan, seleksi model per produk via uji mundur (moving average, exponential smoothing, naif musiman), prediksi vs realisasi, papan akurasi, ABC, draf faktur per supplier, peringatan prediksi vs ambang tetap.
-
-Batasan (di luar scope): katalog/pesanan online, meja, multi-outlet, mode offline, printer fisik, payment gateway (QRIS manual), utang-piutang, PPOB/e-wallet/pendanaan, slip gaji/potongan/pajak/pembayaran gaji, pembayaran campuran, push notification/FCM, terima barang sebagian, stok mati/margin per produk. Tanpa BaaS.
-
-Urutan pemotongan: lihat D-041. Feature freeze paling lambat awal minggu ke-5. [FINAL]
-
-## 6. Pembeda dan klaim yang boleh dibuat
+## 5. Pembeda dan klaim yang boleh dibuat
 
 - Pembeda: prediksi restok adaptif yang terintegrasi dengan alur POS. Metode di dalamnya (reorder point, stok pengaman, exponential smoothing) adalah teori standar; klaim hanya pada integrasi dan evaluasinya. Faktur pembelian, opname, shift, void, audit log, barcode, pelanggan, absensi adalah kelengkapan, bukan inovasi.
 - Rumusan aman: "Pada fitur yang dapat diakses penulis di tiga aplikasi (tanggal, versi, tier tercantum), peringatan stok berbasis ambang minimum tetap yang ditetapkan pengguna; tidak ditemukan estimasi restok berbasis laju penjualan."
-- Dilarang mengklaim: "belum ada aplikasi yang..." secara mutlak, atau "lebih baik dari aplikasi komersial".
-- Kulak tidak unggul dalam kelengkapan fitur; ini harus diakui di batasan.
+- Dilarang mengklaim "belum ada aplikasi yang..." secara mutlak atau "lebih baik dari aplikasi komersial". Kulak tidak unggul dalam kelengkapan fitur; akui di batasan.
 
-## 7. Riset banding
+## 6. Riset banding
 
-Tanggal pengamatan: 2026-11-02. Kasir Pintar 5.1.5 (Free), Qasir 6.1.0 (Pro, trial), Majoo 3.2.2 (Starter, trial). Tier berbeda, jadi hanya indikatif. "Tidak terlihat" berarti tidak ditemukan pada pengamatan, bukan terbukti tidak ada.
+Pengamatan 2026-11-02: Kasir Pintar 5.1.5 (Free), Qasir 6.1.0 (Pro, trial), Majoo 3.2.2 (Starter, trial). Tier berbeda, hanya indikatif. "Tidak terlihat" = tidak ditemukan pada pengamatan, bukan terbukti tidak ada.
 
 | Fitur                     | Kasir Pintar     | Qasir                     | Majoo                             | Kulak                           |
 | ------------------------- | ---------------- | ------------------------- | --------------------------------- | ------------------------------- |
@@ -88,72 +75,58 @@ Tanggal pengamatan: 2026-11-02. Kasir Pintar 5.1.5 (Free), Qasir 6.1.0 (Pro, tri
 | Utang-piutang             | Terlihat         | Belum diperiksa           | Belum diperiksa                   | Tidak                           |
 | Audit log                 | Tidak terlihat   | Tidak terlihat            | Tidak terlihat                    | Ada                             |
 
-Catatan desain dari riset: Majoo menampilkan PIN bawaan di layar login (praktik lemah), sehingga PIN kasir Kulak wajib diganti saat login pertama. Kasir Pintar mencatat stok bersama nilai modal, tanggal masuk, dan opsi kurangi stok.
+Catatan desain: Majoo menampilkan PIN bawaan di layar login (praktik lemah), maka PIN kasir Kulak wajib diganti saat login pertama.
 
-## 8. Metodologi evaluasi (diselesaikan di Fase 4) [FINAL]
+## 7. Metodologi evaluasi (kode: `kulak:evaluate`, lihat 03) [FINAL]
 
-- Data simulasi penjualan beberapa bulan dengan pola harian/mingguan, noise, lonjakan acak, dan hari tanpa penjualan. Nyatakan terang-terangan di laporan bahwa ini simulasi.
-- Algoritma utama: kandidat model (moving average, exponential smoothing, naif musiman) dipilih per produk di jendela latih; baseline: ambang tetap, naif, rata-rata sederhana; evaluasi di data uji kronologis terpisah.
-- Pembagian data kronologis (latih awal, uji akhir), bukan acak.
-- Metrik: MAE/WAPE untuk model vs baseline naif dan rata-rata sederhana; model vs ambang tetap lewat jumlah kejadian stok habis dan selisih waktu peringatan.
-- Validasi tambahan: dataset ritel publik (perlu dicari dan diverifikasi), pengujian fungsional black box, SUS dengan 5-10 responden.
+- Data simulasi penjualan beberapa bulan (pola mingguan, noise, lonjakan acak, hari nol, periode stok habis). Wajib dinyatakan terang-terangan sebagai simulasi/keterbatasan.
+- Seleksi model hanya di jendela latih (uji mundur rolling-origin); evaluasi di data uji kronologis terpisah (bukan acak), tanpa kebocoran data.
+- Akurasi: MAE/WAPE model adaptif vs baseline naif dan rata-rata sederhana (hanya hari non-stockout).
+- Kebijakan stok: ambang tetap (min_stock) vs adaptif (reorder point) yang hanya berbeda pada pemicu pesan, dibandingkan lewat hari/kejadian stok habis, jumlah pesanan, dan selisih waktu peringatan. Bukan MAE/WAPE.
+- Hasil dilaporkan apa adanya; parameter tidak disetel agar model menang.
+- Validasi tambahan: dataset ritel publik (perlu dicari dan diverifikasi), black box, SUS 5-10 responden.
 
-## 9. Arsitektur [FINAL kecuali ditandai]
+## 8. Arsitektur dan keputusan teknis kunci
 
-- Flutter: Riverpod, dio, go_router, shared_preferences (token; dukungan web flutter_secure_storage belum diverifikasi, keterbatasan dicatat di artikel). Clean Architecture penuh (data/domain/presentation) hanya di modul inti (auth, transaksi, shift, stok, prediksi, PO, approval); CRUD sederhana memakai versi ringkas (data + presentation) dengan penamaan sama. Base URL lewat --dart-define. Paket harus mendukung Web.
-- Laravel: REST API, lapisan Controller -> Service -> Repository -> Eloquent, Form Request, API Resource, Sanctum, Policy/Gate, Scheduler untuk hitung ulang prediksi, PHPUnit. business_id selalu dari user terautentikasi, tidak dari klien. Uang integer rupiah. [USULAN, dikunci Fase 2]
-- Format respons API: Semua endpoint {data}; login {data:{token,user}}; daftar {data, meta}. [FINAL, D-028]
-- MySQL: database `kulak` (dev), `kulak_test` (test), APP_TIMEZONE=Asia/Jakarta.
-- Tabel inti usulan:
-  1. Akun: businesses, users, otp_codes, cashier_pay_settings
-  2. Katalog: categories, products, suppliers, promos, customers
-  3. Stok: stock_movements, stock_opnames, stock_opname_items
-  4. Penjualan: sales, sale_items, sale_payments, sale_returns, sale_return_items
-  5. Shift & kas: shifts, cash_movements, attendances
-  6. Prediksi: product_daily_sales, restock_predictions, forecast_backtests
-  7. Pembelian: purchase_invoices, purchase_invoice_items
-  8. Kontrol: approval_requests, audit_logs, notifications (- 30 tabel; hitungan "27" sebelumnya keliru.) [USULAN, dikunci setelah ERD]
-- Checkout atomik (DB::transaction + lockForUpdate). Modal stok dengan rata-rata tertimbang, bukan FIFO. [USULAN]
-- OTP: kode 6 digit disimpan ter-hash, kedaluwarsa 5 menit, sekali pakai, batas percobaan, dikirim via email (dev: driver log/Mailtrap). WhatsApp Business tidak dipakai.
-- Perhitungan prediksi dijalankan Laravel Scheduler. Void dan refund memakai satu mekanisme sale_returns (kolom type) lewat approval_requests.” [USULAN]
-- Kontrak API, ERD, diagram status ada di 02_SYSTEM_DESIGN.md. Kasir tidak menerima field modal/laba (D-045).
+- Flutter: Riverpod, dio, go_router, shared_preferences (token; flutter_secure_storage untuk web belum diverifikasi, keterbatasan dicatat di artikel). Clean Architecture penuh (data/domain/presentation) hanya di modul inti (auth, transaksi, shift, stok, prediksi, faktur, approval); CRUD sederhana memakai versi ringkas (data + presentation) dengan penamaan sama. Base URL lewat `--dart-define`. Paket harus mendukung Web.
+- Laravel: REST API, Controller -> Service -> Repository -> Eloquent, Form Request, API Resource, Sanctum (token 24 jam), Policy/Gate, Scheduler, PHPUnit di MySQL `kulak_test`. APP_TIMEZONE=Asia/Jakarta.
+- business_id selalu dari user terautentikasi (tidak dari klien); akses lintas bisnis dibalas 404. Uang integer rupiah, stok integer.
+- Kasir tidak menerima field modal/laba (avg_cost, cost_snapshot, unit_cost, cost_total, laba) dan tidak mengakses prediksi/laporan/faktur/stok.
+- Stok: buku besar `stock_movements` sebagai sumber kebenaran, `products.stock_qty` cache; modal rata-rata tertimbang (bukan FIFO). Checkout atomik (DB::transaction + lockForUpdate); stok kurang -> 409.
+- Format respons: `{data}`; login `{data:{token,user}}`; daftar `{data, meta}`; validasi 422.
+- Kontrak API, ERD, aturan lintas modul: 02_SYSTEM_DESIGN. Implementasi dan keterbatasan: 03_BACKEND.
 
-## 10. Peta fase dan berkas
+## 9. Peta fase
 
-| Fase | Isi                                                                                 | Berkas keluaran                                   |
-| ---- | ----------------------------------------------------------------------------------- | ------------------------------------------------- |
-| 0    | Perencanaan (selesai)                                                               | 00_MASTER_CONTEXT.md, STATUS.md, DECISIONS_LOG.md |
-| 1    | Fondasi (selesai)                                                                   | 01_FOUNDATION.md, AGENTS.md                       |
-| 2    | Perancangan sistem: use case, ERD, kontrak API, diagram status, wireframe (selesai) | 02_SYSTEM_DESIGN.md                               |
-| 3    | Back-end inti                                                                       | 03_BACKEND.md                                     |
-| 4    | Prediksi, data simulasi, evaluasi                                                   | 04_PREDICTION_EVAL.md                             |
-| 5    | Front-end                                                                           | 05_FRONTEND.md                                    |
-| 6    | Pengujian dan perbaikan                                                             | 06_TESTING.md                                     |
-| 7    | Artikel ilmiah (tahap A boleh mulai dari Fase 2; tahap B setelah Fase 4 dan 6)      | 07_ARTICLE.md                                     |
-| 8    | Finalisasi: video, README, deploy opsional, audit commit                            | 08_FINALIZATION.md                                |
+| Fase | Isi                                                              | Status / berkas                                                      |
+| ---- | ---------------------------------------------------------------- | -------------------------------------------------------------------- |
+| 0    | Perencanaan                                                      | Selesai (00, STATUS)                                                 |
+| 1    | Fondasi                                                          | Selesai (01_FOUNDATION)                                              |
+| 2    | Perancangan sistem                                               | Selesai (02_SYSTEM_DESIGN)                                           |
+| 3    | Back-end                                                         | **Selesai** (03_BACKEND)                                             |
+| 4    | Prediksi, data simulasi, evaluasi                                | Kode selesai; analisis hasil evaluasi belum -> 04_PREDICTION_EVAL.md |
+| 5    | Front-end Flutter                                                | Belum dimulai -> 05_FRONTEND.md                                      |
+| 6    | Pengujian dan perbaikan                                          | 06_TESTING.md                                                        |
+| 7    | Artikel ilmiah (tahap A bisa lebih awal; B setelah Fase 4 dan 6) | 07_ARTICLE.md                                                        |
+| 8    | Finalisasi: video, README, deploy opsional, audit commit         | 08_FINALIZATION.md                                                   |
 
-Fase 3 dan 5 dijalankan berselang-seling per modul dengan urutan: inti (produk, transaksi, shift, stok) -> prediksi -> PO (fitur 12) -> approval (fitur 6) -> fitur 13 -> 14 -> 15 -> 16.
-Lampiran per sesi: selalu 00_MASTER_CONTEXT.md + STATUS.md + DECISIONS_LOG.md + berkas fase-fase sebelumnya yang relevan + file kode yang sedang dikerjakan. Template artikel .docx hanya di Fase 7.
+Lampiran per sesi: 00_MASTER_CONTEXT + STATUS + dokumen fase yang relevan (Fase 5: 02 dan 03 + kode mobile; analisis evaluasi: 03 + JSON hasil) + berkas kode yang dikerjakan. Template artikel .docx hanya di Fase 7.
 
-## 11. Aturan sesi (berlaku untuk Claude)
+## 10. Aturan sesi (untuk Claude)
 
 1. Anggap hanya berkas yang dilampirkan sebagai konteks; jangan mengandalkan ingatan sesi lain.
-2. Jangan mengklaim fakta tentang aplikasi komersial, versi, atau aturan dosen di luar berkas ini. Jika perlu verifikasi, katakan "perlu verifikasi".
-3. Di akhir sesi, saat diminta: berikan STATUS.md terbaru, entri baru DECISIONS_LOG.md, berkas fase terkait, dan nyatakan apakah Master Context perlu diubah.
-4. Jika sebuah keputusan mengubah isi bagian 1-10 secara signifikan, Claude wajib menyarankan perubahan Master Context dengan menulis "USULAN PERUBAHAN MASTER CONTEXT" berisi bagian dan teks barunya.
-5. DECISIONS_LOG hanya ditambah. Keputusan yang berubah dicatat sebagai entri baru yang menggantikan entri lama.
-6. Jaga Master Context tetap ringkas; detail teknis masuk ke berkas fase.
-7. Antigravity hanya menulis kode. Pengecekan, menjalankan test/migrasi/server, dan git dilakukan pengguna.
-8. Setiap modul diawali ringkasan alur untuk disetujui dan diakhiri briefing modul satu halaman.
-9. Langkah harian ringkas dan inti saja.
+2. Jangan mengklaim fakta tentang aplikasi komersial, versi, atau aturan dosen di luar berkas ini; jika perlu verifikasi, katakan "perlu verifikasi".
+3. Balasan ringkas: prompt untuk AI Agent + instruksi singkat (`php artisan test` + 3 request Thunder Client). Tanyakan hanya keputusan penting. Bila ada keputusan desain, awali dengan ringkasan alur untuk disetujui.
+4. Prompt agent memuat: berkas yang harus dibaca, aturan, daftar test, dan larangan menjalankan test/migrasi/git. Bila Claude menulis kode sendiri dan perlu berkas lama, minta dump (PowerShell `Get-ChildItem ... | Out-File dump.txt`), jangan menebak struktur.
+5. Aturan Laravel: `stock_qty`, `first_stocked_at` (juga `avg_cost` di jalur faktur) diisi lewat assignment langsung + `save()`; setelah `create()` panggil `->refresh()` sebelum ke Resource; galat 409 stok memakai `InsufficientStockException` (jangan mengirim field tambahan lewat HttpException).
+6. Di akhir sesi (bila diminta): berikan STATUS terbaru dan revisi dokumen yang berubah; keputusan baru langsung ditulis ke dokumen terkait.
+7. Jaga dokumen ringkas; detail teknis di 02/03.
 
-## 12. Risiko utama
+## 11. Risiko utama
 
-1. Belum pernah Laravel + pengkodean berbantuan AI: debugging dan pertanyaan dosen tentang alur.
+1. Seluruh front-end (Fase 5) belum ada padahal back-end lengkap; pemotongan mengikuti urutan di bagian 4.
 2. Commit menumpuk di akhir.
 3. Evaluasi pada data simulasi buatan sendiri: wajib dinyatakan sebagai keterbatasan.
-4. Scope melebar (printer, offline, payment gateway, multi-outlet) dan penambahan fitur 12-16 yang menekan jadwal.
-5. Berkas konteks usang bila tidak diperbarui di akhir sesi.
-6. Kode hasil AI tidak dipahami pemilik proyek sehingga sulit dijelaskan ke dosen.
-7. Keterbatasan Flutter web (paket, penyimpanan token, PDF).
-8. Cakupan v1.2 jauh lebih besar dari v1.1 (terutama modul prediksi); pemotongan mengikuti D-041.
+4. Kode hasil AI tidak dipahami pemilik proyek sehingga sulit dijelaskan ke dosen.
+5. Keterbatasan Flutter web (paket, penyimpanan token, gambar lintas origin, kamera barcode, PDF).
+6. Dokumen konteks usang bila tidak diperbarui di akhir sesi.
