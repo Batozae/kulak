@@ -1,31 +1,254 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/auth_controller.dart';
 import '../../features/auth/presentation/login_page.dart';
-import '../../features/home/presentation/home_page.dart';
+import '../../features/auth/presentation/pages/change_pin_page.dart';
+import '../../features/auth/presentation/pages/register_page.dart';
+import '../session/session_provider.dart';
+import '../shell/cashier_shell.dart';
+import '../shell/more_tab_page.dart';
+import '../shell/owner_shell.dart';
+import '../shell/placeholder_tab_page.dart';
+import '../widgets/widget_gallery_page.dart';
+
+/// Kumpulan rute khusus pemilik
+const Set<String> ownerRoutes = {
+  '/dashboard',
+  '/inventory',
+  '/predictions',
+  '/reports',
+  '/settings',
+};
+
+/// Kumpulan rute khusus kasir
+const Set<String> cashierRoutes = {
+  '/pos',
+  '/orders',
+  '/shift',
+  '/cashier-more',
+};
+
+/// Logika evaluasi pengalihan (redirect) murni dan dapat diuji (Dokumen 05 Bagian 4).
+String? routerRedirect({
+  required SessionState? session,
+  required String location,
+  bool isDebug = false,
+}) {
+  final atLogin = location == '/login';
+  final atRegister = location == '/register';
+  final atChangePin = location == '/change-pin';
+  final atGallery = isDebug && location == '/gallery';
+
+  // 1. Tanpa sesi aktif: arahkan ke /login kecuali sedang membuka /login, /register, atau /gallery
+  if (session == null) {
+    if (atLogin || atRegister || atGallery) return null;
+    return '/login';
+  }
+
+  // 2. Sesi kasir dengan kewajiban ganti PIN: kunci hanya ke /change-pin
+  if (session.isCashier && session.mustChangePin) {
+    if (atChangePin) return null;
+    return '/change-pin';
+  }
+
+  // 3. Pengguna yang sudah login mengakses /login, /register, atau /change-pin (tanpa kewajiban)
+  if (atLogin || atRegister || atChangePin) {
+    return session.isOwner ? '/dashboard' : '/pos';
+  }
+
+  // 4. Root path ('/') diarahkan ke halaman awal peran masing-masing
+  if (location == '/') {
+    return session.isOwner ? '/dashboard' : '/pos';
+  }
+
+  // 5. Kasir dilarang ke rute pemilik (Dokumen 05 Bagian 4)
+  if (session.isCashier) {
+    final isOwnerRoute = ownerRoutes.any(
+      (r) => location == r || location.startsWith('$r/'),
+    );
+    if (isOwnerRoute) {
+      return '/pos';
+    }
+  }
+
+  // 6. Pemilik mengakses rute kasir (pemilik tidak bertransaksi dan tidak membuka shift)
+  if (session.isOwner) {
+    final isCashierRoute = cashierRoutes.any(
+      (r) => location == r || location.startsWith('$r/'),
+    );
+    if (isCashierRoute) {
+      return '/dashboard';
+    }
+  }
+
+  // Rute valid dan diizinkan
+  return null;
+}
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
+
+  // Pantau sessionProvider sebagai sumber tunggal router
+  ref.listen(sessionProvider, (_, _) => refresh.value++);
+
+  // Pantau authControllerProvider agar router memproses perubahan status login/logout/restore
   ref.listen(authControllerProvider, (_, _) => refresh.value++);
+
   ref.onDispose(refresh.dispose);
 
   return GoRouter(
     refreshListenable: refresh,
     initialLocation: '/',
     redirect: (context, state) {
+      // Tunggu pemulihan sesi awal dari AuthController jika sedang proses
       final auth = ref.read(authControllerProvider);
-      if (auth.isLoading && auth.value == null && !auth.hasError) return null;
-      final loggedIn = auth.value != null;
-      final atLogin = state.matchedLocation == '/login';
-      if (!loggedIn && !atLogin) return '/login';
-      if (loggedIn && atLogin) return '/';
-      return null;
+      if (auth.isLoading && auth.value == null && !auth.hasError) {
+        return null;
+      }
+
+      final session = ref.read(sessionProvider);
+      return routerRedirect(
+        session: session,
+        location: state.matchedLocation,
+        isDebug: kDebugMode,
+      );
     },
     routes: [
-      GoRoute(path: '/', builder: (_, _) => const HomePage()),
-      GoRoute(path: '/login', builder: (_, _) => const LoginPage()),
+      GoRoute(
+        path: '/login',
+        builder: (_, _) => const LoginPage(),
+      ),
+      GoRoute(
+        path: '/register',
+        builder: (_, _) => const RegisterPage(),
+      ),
+      GoRoute(
+        path: '/change-pin',
+        builder: (_, _) => const ChangePinPage(),
+      ),
+      if (kDebugMode)
+        GoRoute(
+          path: '/gallery',
+          builder: (_, _) => const WidgetGalleryPage(),
+        ),
+
+      // StatefulShellRoute untuk Pemilik (Owner)
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) => OwnerShell(
+          navigationShell: navigationShell,
+        ),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/dashboard',
+                builder: (_, _) => const PlaceholderTabPage(
+                  title: 'Dasbor',
+                  icon: Icons.dashboard_outlined,
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/inventory',
+                builder: (_, _) => const PlaceholderTabPage(
+                  title: 'Inventori',
+                  icon: Icons.inventory_2_outlined,
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/predictions',
+                builder: (_, _) => const PlaceholderTabPage(
+                  title: 'Prediksi',
+                  icon: Icons.trending_up_outlined,
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/reports',
+                builder: (_, _) => const PlaceholderTabPage(
+                  title: 'Laporan',
+                  icon: Icons.assessment_outlined,
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/settings',
+                builder: (_, _) => const MoreTabPage(
+                  title: 'Lainnya',
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+
+      // StatefulShellRoute untuk Kasir (Cashier)
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) => CashierShell(
+          navigationShell: navigationShell,
+        ),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/pos',
+                builder: (_, _) => const PlaceholderTabPage(
+                  title: 'Jual',
+                  icon: Icons.point_of_sale_outlined,
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/orders',
+                builder: (_, _) => const PlaceholderTabPage(
+                  title: 'Riwayat',
+                  icon: Icons.receipt_long_outlined,
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/shift',
+                builder: (_, _) => const PlaceholderTabPage(
+                  title: 'Shift',
+                  icon: Icons.schedule_outlined,
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/cashier-more',
+                builder: (_, _) => const MoreTabPage(
+                  title: 'Lainnya',
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     ],
   );
 });
