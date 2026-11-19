@@ -4,19 +4,19 @@ Diperbarui: 2026-11-17 | Fase 3 selesai (seluruh modul back-end) + kode Fase 4. 
 
 ## 1. Status modul
 
-| Modul                                                                                      | Status                                    |
-| ------------------------------------------------------------------------------------------ | ----------------------------------------- |
-| Akun (registrasi+OTP, login pemilik/kasir, PIN, usaha, kasir, tarif upah, audit_logs)      | Selesai, lolos test + cek manual          |
-| Katalog (kategori, supplier, produk, promo, pelanggan; satuan, foto, product_ids kategori) | Selesai, lolos test + cek manual          |
-| Shift/Kas                                                                                  | Selesai, lolos test + cek manual          |
-| Transaksi (checkout, promo, pending, riwayat) + struk PDF                                  | Selesai, lolos test + cek manual          |
-| Stok + Faktur Pembelian                                                                    | Selesai, lolos test + cek manual          |
-| Void/Refund + Approval                                                                     | Selesai, lolos test + cek manual          |
-| Notifikasi                                                                                 | Selesai, lolos test + cek manual          |
-| Prediksi (data harian, simulasi, mesin, faktur otomatis, ABC, vs-actual, accuracy)         | Selesai, lolos test + cek manual          |
-| Evaluasi (`kulak:evaluate`)                                                                | Kode selesai; hasil JSON belum dianalisis |
-| Laporan + audit-logs                                                                       | Selesai, lolos test + cek manual          |
-| Pegawai (absensi, laporan absensi, upah/komisi)                                            | Selesai, lolos test + cek manual          |
+| Modul                                                                                      | Status                               |
+| ------------------------------------------------------------------------------------------ | ------------------------------------ |
+| Akun (registrasi+OTP, login pemilik/kasir, PIN, usaha, kasir, tarif upah, audit_logs)      | Selesai, lolos test + cek manual     |
+| Katalog (kategori, supplier, produk, promo, pelanggan; satuan, foto, product_ids kategori) | Selesai, lolos test + cek manual     |
+| Shift/Kas                                                                                  | Selesai, lolos test + cek manual     |
+| Transaksi (checkout, promo, pending, riwayat) + struk PDF                                  | Selesai, lolos test + cek manual     |
+| Stok + Faktur Pembelian                                                                    | Selesai, lolos test + cek manual     |
+| Void/Refund + Approval                                                                     | Selesai, lolos test + cek manual     |
+| Notifikasi                                                                                 | Selesai, lolos test + cek manual     |
+| Prediksi (data harian, simulasi, mesin, faktur otomatis, ABC, vs-actual, accuracy)         | Selesai, lolos test + cek manual     |
+| Evaluasi (`kulak:evaluate`)                                                                | Selesai, hasil dianalisis (lihat 04) |
+| Laporan + audit-logs                                                                       | Selesai, lolos test + cek manual     |
+| Pegawai (absensi, laporan absensi, upah/komisi)                                            | Selesai, lolos test + cek manual     |
 
 Test: seluruh test hijau saat Fase 3 ditutup (angka pasti: `php artisan test`). Berkas di `tests/Feature` antara lain AuthTest, BusinessAccessTest, CashierTest, CatalogTest, TransactionTest, StockInvoiceTest, VoidRefundApprovalTest, NotificationTest, DailySalesPredictionDataTest, PredictionStageCTest, serta test Shift, Laporan, Pegawai, dan Evaluasi (nama persis: cek folder).
 

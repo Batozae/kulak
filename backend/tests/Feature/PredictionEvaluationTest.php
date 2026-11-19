@@ -78,6 +78,66 @@ class PredictionEvaluationTest extends TestCase
         $this->assertGreaterThan(0, $result['aggregate']['policies']['fixed_threshold']['orders']);
     }
 
+    public function test_policy_stock_carries_across_seven_day_origins(): void
+    {
+        $ctx = $this->fixture(stock: 999);
+        $asOf = Carbon::parse('2026-11-19', 'Asia/Jakarta')->startOfDay();
+        $this->series($ctx['product'], $asOf, 70, 10);
+        ProductDailySale::where('product_id', $ctx['product']->id)
+            ->where('date', '>=', $asOf->copy()->subDays(14)->toDateString())
+            ->update(['qty_sold' => 100]);
+        $result = app(PredictionEvaluator::class)->evaluate($ctx['business']->id, 14, $asOf);
+        $this->assertSame(50, $result['products'][0]['initial_stock']);
+        $this->assertGreaterThan(0, $result['aggregate']['policies']['fixed_threshold']['unmet_units']);
+        $this->assertSame(1, $result['aggregate']['policies']['fixed_threshold']['stockout_events']);
+        $this->assertSame(14, $result['parameters']['test_days']);
+    }
+
+    public function test_identical_fixed_policy_thresholds_have_identical_metrics(): void
+    {
+        $ctx = $this->fixture();
+        $asOf = Carbon::parse('2026-11-19', 'Asia/Jakarta')->startOfDay();
+        $this->series($ctx['product'], $asOf, 70, 10);
+        $ctx['product']->update(['min_stock' => 20]);
+        $result = app(PredictionEvaluator::class)->evaluate($ctx['business']->id, 14, $asOf);
+        $this->assertSame($result['products'][0]['policy']['fixed_threshold'], $result['products'][0]['policy']['fixed_matched']);
+    }
+
+    public function test_evaluate_as_of_sets_the_test_window(): void
+    {
+        $ctx = $this->fixture();
+        $asOf = Carbon::parse('2026-11-19', 'Asia/Jakarta')->startOfDay();
+        $this->series($ctx['product'], $asOf, 84);
+        Storage::fake('local');
+        $this->artisan('kulak:evaluate', ['business_id' => $ctx['business']->id, '--test-days' => 28, '--as-of' => '2026-11-19'])->assertExitCode(0);
+        $path = 'evaluation/evaluation_'.$ctx['business']->id.'_2026-11-19.json';
+        $result = json_decode(Storage::disk('local')->get($path), true);
+        $this->assertSame('2026-11-19', $result['parameters']['as_of_date']);
+        $this->assertSame('2026-10-22', Carbon::parse($result['parameters']['as_of_date'])->subDays(28)->toDateString());
+    }
+
+    public function test_aggregate_warning_gap_uses_pooled_sum_and_count(): void
+    {
+        $first = $this->fixture('pertama');
+        $category = Category::where('business_id', $first['business']->id)->first();
+        $supplier = Supplier::where('business_id', $first['business']->id)->first();
+        $secondProduct = Product::forceCreate([
+            'business_id' => $first['business']->id, 'category_id' => $category->id, 'supplier_id' => $supplier->id,
+            'name' => 'Produk kedua', 'sell_price' => 100, 'avg_cost' => 50, 'stock_qty' => 10,
+            'min_stock' => 5, 'target_cover_days' => 3, 'is_active' => true,
+        ]);
+        $asOf = Carbon::parse('2026-11-19', 'Asia/Jakarta')->startOfDay();
+        $this->series($first['product'], $asOf, 70, 10);
+        $this->series($secondProduct, $asOf, 70, 20);
+        $result = app(PredictionEvaluator::class)->evaluate($first['business']->id, 14, $asOf);
+        foreach (['fixed_threshold', 'adaptive_threshold', 'fixed_matched'] as $name) {
+            $perProduct = array_map(fn ($product) => $product['policy'][$name], $result['products']);
+            $sum = array_sum(array_column($perProduct, 'warning_gap_sum'));
+            $count = array_sum(array_column($perProduct, 'warning_gap_count'));
+            $this->assertSame($count ? round($sum / $count, 2) : null, $result['aggregate']['policies'][$name]['average_warning_gap_days']);
+        }
+    }
+
     public function test_evaluation_command_does_not_write_prediction_tables_and_is_repeatable(): void
     {
         $ctx = $this->fixture();

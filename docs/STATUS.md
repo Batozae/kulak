@@ -1,6 +1,6 @@
 # STATUS
 
-Diperbarui: 2026-11-17 | Fase 3 (back-end) selesai | Fase 4: kode selesai, analisis evaluasi belum | Fase 5 (Flutter) belum dimulai sejak Fase 1
+Diperbarui: 2026-11-17 | Fase 4: Selesai | Fase 5 (Flutter) belum dimulai sejak Fase 1
 
 ## Selesai (lolos `php artisan test` + cek manual oleh pengguna)
 
@@ -10,7 +10,7 @@ Diperbarui: 2026-11-17 | Fase 3 (back-end) selesai | Fase 4: kode selesai, anali
 
 ## Sisa pekerjaan
 
-1. **Fase 4:** analisis berkas JSON hasil `kulak:evaluate` (sudah dihasilkan, belum dibaca di sesi chat) lalu buat 04_PREDICTION_EVAL.md. Hasil dilaporkan apa adanya (jangan menyetel parameter agar model menang). Salin nilai parameter prediksi aktual dari kode (config/ForecastService) untuk artikel.
+1. Fase 4 selesai: analisis di docs/04_PREDICTION_EVAL.md. Sisa pekerjaan: Fase 5 (Flutter), 6, 7, 8.
 2. **Fase 5 (Flutter):** seluruhnya belum disentuh sejak Fase 1; aplikasi masih memakai kontrak lama (login `{token,user}`, `/businesses/{id}`, tanpa login kasir). Adaptasi ke kontrak di 02. Urutan usulan: login pemilik/kasir -> katalog -> shift -> checkout -> stok/faktur -> approval -> prediksi -> laporan -> pegawai; notifikasi polling.
 3. Fase 6-8 sesuai Master Context bagian 9 (pengujian, artikel, finalisasi).
 

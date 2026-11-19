@@ -145,15 +145,18 @@ Artisan::command('kulak:auto-draft', function (RestockSuggestionService $suggest
 
 Schedule::command('kulak:auto-draft')->dailyAt('00:45')->timezone('Asia/Jakarta');
 
-Artisan::command('kulak:evaluate {business_id} {--test-days=28}', function (PredictionEvaluator $evaluator) {
+Artisan::command('kulak:evaluate {business_id} {--test-days=28} {--as-of=}', function (PredictionEvaluator $evaluator) {
     $businessId = (int) $this->argument('business_id');
     if (!Business::whereKey($businessId)->exists()) {
         $this->error('Usaha tidak ditemukan.');
         return 1;
     }
     $testDays = max(7, min((int) $this->option('test-days'), 365));
-    $result = $evaluator->evaluate($businessId, $testDays);
-    $date = Carbon::now('Asia/Jakarta')->toDateString();
+    $asOf = $this->option('as-of')
+        ? Carbon::parse($this->option('as-of'), 'Asia/Jakarta')->startOfDay()
+        : Carbon::now('Asia/Jakarta')->startOfDay();
+    $result = $evaluator->evaluate($businessId, $testDays, $asOf);
+    $date = $asOf->toDateString();
     Storage::disk('local')->put(
         "evaluation/evaluation_{$businessId}_{$date}.json",
         json_encode($result, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
