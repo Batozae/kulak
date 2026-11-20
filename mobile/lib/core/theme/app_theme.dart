@@ -79,7 +79,7 @@ abstract final class AppTheme {
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.field,
           elevation: 0,
-          minimumSize: const Size.fromHeight(AppSpacing.minTouchTarget),
+          minimumSize: const Size(0, AppSpacing.minTouchTarget),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusButton),
           ),
@@ -91,7 +91,7 @@ abstract final class AppTheme {
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.field,
           elevation: 0,
-          minimumSize: const Size.fromHeight(AppSpacing.minTouchTarget),
+          minimumSize: const Size(0, AppSpacing.minTouchTarget),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusButton),
           ),
@@ -103,7 +103,7 @@ abstract final class AppTheme {
           foregroundColor: AppColors.secondary,
           backgroundColor: AppColors.transparent,
           elevation: 0,
-          minimumSize: const Size.fromHeight(AppSpacing.minTouchTarget),
+          minimumSize: const Size(0, AppSpacing.minTouchTarget),
           side: const BorderSide(color: AppColors.outline, width: 1),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusButton),
@@ -114,10 +114,7 @@ abstract final class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.secondary,
-          minimumSize: const Size(
-            AppSpacing.minTouchTarget,
-            AppSpacing.minTouchTarget,
-          ),
+          minimumSize: const Size(0, AppSpacing.minTouchTarget),
           textStyle: AppTextStyles.buttonSecondary,
         ),
       ),

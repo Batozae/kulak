@@ -101,6 +101,7 @@ class StateView extends StatelessWidget {
                     text: retryLabel,
                     icon: Icons.refresh_outlined,
                     variant: KButtonVariant.secondary,
+                    fullWidth: false,
                     onPressed: onRetry,
                   ),
                 ],

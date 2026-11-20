@@ -406,6 +406,7 @@ class _WidgetGalleryPageState extends State<WidgetGalleryPage> {
           action: KButton(
             text: 'Mulai Transaksi Baru',
             variant: KButtonVariant.secondary,
+            fullWidth: false,
             onPressed: () {},
           ),
         );

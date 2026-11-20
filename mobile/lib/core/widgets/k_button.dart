@@ -23,6 +23,7 @@ class KButton extends StatelessWidget {
     this.isLoading = false,
     this.icon,
     this.width,
+    this.fullWidth = true,
   });
 
   final String text;
@@ -31,6 +32,7 @@ class KButton extends StatelessWidget {
   final bool isLoading;
   final IconData? icon;
   final double? width;
+  final bool fullWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +77,7 @@ class KButton extends StatelessWidget {
             disabledBackgroundColor: AppColors.outline,
             disabledForegroundColor: AppColors.textMuted,
             elevation: 0,
-            minimumSize: const Size.fromHeight(AppSpacing.minTouchTarget),
+            minimumSize: const Size(0, AppSpacing.minTouchTarget),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppSpacing.radiusButton),
             ),
@@ -94,7 +96,7 @@ class KButton extends StatelessWidget {
             disabledBackgroundColor: AppColors.outline,
             disabledForegroundColor: AppColors.textMuted,
             elevation: 0,
-            minimumSize: const Size.fromHeight(AppSpacing.minTouchTarget),
+            minimumSize: const Size(0, AppSpacing.minTouchTarget),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppSpacing.radiusButton),
             ),
@@ -116,7 +118,7 @@ class KButton extends StatelessWidget {
             backgroundColor: AppColors.transparent,
             disabledForegroundColor: AppColors.textMuted,
             elevation: 0,
-            minimumSize: const Size.fromHeight(AppSpacing.minTouchTarget),
+            minimumSize: const Size(0, AppSpacing.minTouchTarget),
             side: BorderSide(
               color: effectiveOnPressed == null ? AppColors.outline : AppColors.danger,
               width: 1,
@@ -139,7 +141,7 @@ class KButton extends StatelessWidget {
           style: TextButton.styleFrom(
             foregroundColor: AppColors.secondary,
             disabledForegroundColor: AppColors.textMuted,
-            minimumSize: const Size(AppSpacing.minTouchTarget, AppSpacing.minTouchTarget),
+            minimumSize: const Size(0, AppSpacing.minTouchTarget),
             textStyle: AppTextStyles.buttonSecondary,
           ),
           child: buildContent(
@@ -152,6 +154,17 @@ class KButton extends StatelessWidget {
 
     if (width != null) {
       return SizedBox(width: width, child: button);
+    }
+
+    if (fullWidth) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.hasBoundedWidth) {
+            return SizedBox(width: double.infinity, child: button);
+          }
+          return button;
+        },
+      );
     }
 
     return button;

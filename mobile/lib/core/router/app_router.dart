@@ -7,6 +7,7 @@ import '../../features/auth/presentation/auth_controller.dart';
 import '../../features/auth/presentation/login_page.dart';
 import '../../features/auth/presentation/pages/change_pin_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
+import '../../features/catalog/presentation/pages/inventory_page.dart';
 import '../session/session_provider.dart';
 import '../shell/cashier_shell.dart';
 import '../shell/more_tab_page.dart';
@@ -156,10 +157,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/inventory',
-                builder: (_, _) => const PlaceholderTabPage(
-                  title: 'Inventori',
-                  icon: Icons.inventory_2_outlined,
-                ),
+                builder: (_, _) => const InventoryPage(),
               ),
             ],
           ),

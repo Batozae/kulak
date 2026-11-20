@@ -96,6 +96,7 @@ class KConfirmDialog extends StatelessWidget {
                 KButton(
                   text: confirmLabel,
                   variant: isDestructive ? KButtonVariant.danger : KButtonVariant.primary,
+                  fullWidth: false,
                   onPressed: () => Navigator.of(context).pop(true),
                 ),
               ],
