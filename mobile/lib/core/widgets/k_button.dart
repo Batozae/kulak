@@ -4,12 +4,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 
-enum KButtonVariant {
-  primary,
-  secondary,
-  danger,
-  text,
-}
+enum KButtonVariant { primary, secondary, danger, text }
 
 /// Tombol standar Kulak sesuai spesifikasi 5.1 dan 5.5.
 /// Varian: primary (Terracotta), secondary (Teal), danger (outline Danger + ikon), text.
@@ -57,12 +52,24 @@ class KButton extends StatelessWidget {
           children: [
             Icon(icon, size: 20, color: contentColor),
             const SizedBox(width: AppSpacing.sm),
-            Text(text, style: textStyle.copyWith(color: contentColor)),
+            Flexible(
+              child: Text(
+                text,
+                style: textStyle.copyWith(color: contentColor),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ],
         );
       }
 
-      return Text(text, style: textStyle.copyWith(color: contentColor));
+      return Text(
+        text,
+        style: textStyle.copyWith(color: contentColor),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      );
     }
 
     Widget button;
@@ -77,6 +84,7 @@ class KButton extends StatelessWidget {
             disabledBackgroundColor: AppColors.outline,
             disabledForegroundColor: AppColors.textMuted,
             elevation: 0,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             minimumSize: const Size(0, AppSpacing.minTouchTarget),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppSpacing.radiusButton),
@@ -96,6 +104,7 @@ class KButton extends StatelessWidget {
             disabledBackgroundColor: AppColors.outline,
             disabledForegroundColor: AppColors.textMuted,
             elevation: 0,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             minimumSize: const Size(0, AppSpacing.minTouchTarget),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppSpacing.radiusButton),
@@ -118,9 +127,12 @@ class KButton extends StatelessWidget {
             backgroundColor: AppColors.transparent,
             disabledForegroundColor: AppColors.textMuted,
             elevation: 0,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             minimumSize: const Size(0, AppSpacing.minTouchTarget),
             side: BorderSide(
-              color: effectiveOnPressed == null ? AppColors.outline : AppColors.danger,
+              color: effectiveOnPressed == null
+                  ? AppColors.outline
+                  : AppColors.danger,
               width: 1,
             ),
             shape: RoundedRectangleBorder(
@@ -145,7 +157,9 @@ class KButton extends StatelessWidget {
             textStyle: AppTextStyles.buttonSecondary,
           ),
           child: buildContent(
-            effectiveOnPressed == null ? AppColors.textMuted : AppColors.secondary,
+            effectiveOnPressed == null
+                ? AppColors.textMuted
+                : AppColors.secondary,
             AppTextStyles.buttonSecondary,
           ),
         );

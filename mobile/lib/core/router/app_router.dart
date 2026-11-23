@@ -8,6 +8,9 @@ import '../../features/auth/presentation/login_page.dart';
 import '../../features/auth/presentation/pages/change_pin_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/catalog/presentation/pages/inventory_page.dart';
+import '../../features/shift/presentation/pages/cashier_shift_page.dart';
+import '../../features/shift/presentation/pages/owner_shift_detail_page.dart';
+import '../../features/shift/presentation/pages/owner_shift_list_page.dart';
 import '../session/session_provider.dart';
 import '../shell/cashier_shell.dart';
 import '../shell/more_tab_page.dart';
@@ -22,6 +25,7 @@ const Set<String> ownerRoutes = {
   '/predictions',
   '/reports',
   '/settings',
+  '/shifts',
 };
 
 /// Kumpulan rute khusus kasir
@@ -228,10 +232,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/shift',
-                builder: (_, _) => const PlaceholderTabPage(
-                  title: 'Shift',
-                  icon: Icons.schedule_outlined,
-                ),
+                builder: (_, _) => const CashierShiftPage(),
               ),
             ],
           ),
@@ -244,6 +245,21 @@ final routerProvider = Provider<GoRouter>((ref) {
                 ),
               ),
             ],
+          ),
+        ],
+      ),
+
+      // Rute Khusus Pemilik: Daftar & Rincian Shift
+      GoRoute(
+        path: '/shifts',
+        builder: (_, _) => const OwnerShiftListPage(),
+        routes: [
+          GoRoute(
+            path: ':id',
+            builder: (_, state) {
+              final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+              return OwnerShiftDetailPage(shiftId: id);
+            },
           ),
         ],
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/auth_controller.dart';
 import '../session/session_provider.dart';
@@ -79,10 +80,55 @@ class MoreTabPage extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.xl),
             const Text(
-              'Pengaturan & Akun',
+              'Pengaturan & Fitur Usaha',
               style: AppTextStyles.sectionTitle,
             ),
             const SizedBox(height: AppSpacing.sm),
+
+            if (session?.isOwner == true) ...[
+              KCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
+                onTap: () => context.push('/shifts'),
+                child: Row(
+                  children: [
+                    const CircleAvatar(
+                      radius: 20,
+                      backgroundColor: AppColors.secondaryTint,
+                      child: Icon(
+                        Icons.schedule_outlined,
+                        color: AppColors.secondary,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Pengawasan & Riwayat Shift',
+                            style: AppTextStyles.bodyBold,
+                          ),
+                          Text(
+                            'Pantau shift kasir aktif, riwayat penutupan, dan rekonsiliasi kas',
+                            style: AppTextStyles.caption,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right,
+                      color: AppColors.textMuted,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+            ],
+
             KCard(
               padding: const EdgeInsets.all(AppSpacing.md),
               child: Column(
