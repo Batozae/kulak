@@ -30,6 +30,7 @@ class PredictionEvaluationTest extends TestCase
             'name' => 'Produk', 'sell_price' => 100, 'avg_cost' => 50, 'stock_qty' => $stock,
             'min_stock' => 5, 'target_cover_days' => 3, 'is_active' => true,
         ]);
+
         return compact('business', 'product');
     }
 

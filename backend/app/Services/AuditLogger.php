@@ -20,13 +20,13 @@ class AuditLogger
         $user = Auth::user();
 
         AuditLog::create([
-            'business_id'  => $user->business_id,
-            'user_id'      => $user?->id,
-            'action'       => $action,
+            'business_id' => $user->business_id,
+            'user_id' => $user?->id,
+            'action' => $action,
             'subject_type' => $subject ? get_class($subject) : null,
-            'subject_id'   => $subject?->getKey(),
-            'before'       => $before ? $this->sanitize($before) : null,
-            'after'        => $after ? $this->sanitize($after) : null,
+            'subject_id' => $subject?->getKey(),
+            'before' => $before ? $this->sanitize($before) : null,
+            'after' => $after ? $this->sanitize($after) : null,
         ]);
     }
 

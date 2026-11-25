@@ -9,7 +9,6 @@ use App\Models\Notification;
 use App\Models\Product;
 use App\Models\ProductDailySale;
 use App\Models\PurchaseInvoice;
-use App\Models\PurchaseInvoiceItem;
 use App\Models\RestockPrediction;
 use App\Models\Supplier;
 use App\Models\User;
@@ -32,6 +31,7 @@ class PredictionStageCTest extends TestCase
             'password' => bcrypt('password'), 'is_active' => true, 'must_change_pin' => false,
         ]);
         $category = Category::forceCreate(['business_id' => $business->id, 'name' => 'Umum']);
+
         return compact('business', 'user', 'category');
     }
 

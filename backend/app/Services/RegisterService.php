@@ -28,12 +28,12 @@ class RegisterService
         $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
         OtpCode::create([
-            'email'     => $data['email'],
+            'email' => $data['email'],
             'code_hash' => Hash::make($code),
-            'payload'   => [
+            'payload' => [
                 'business_name' => $data['business_name'],
-                'name'          => $data['name'],
-                'email'         => $data['email'],
+                'name' => $data['name'],
+                'email' => $data['email'],
                 'password_hash' => Hash::make($data['password']),
             ],
             'expires_at' => now()->addMinutes(5),
@@ -86,11 +86,11 @@ class RegisterService
 
             $user = User::create([
                 'business_id' => $business->id,
-                'name'        => $payload['name'],
-                'email'       => $payload['email'],
-                'password'    => $payload['password_hash'],
-                'role'        => UserRole::Owner,
-                'is_active'   => true,
+                'name' => $payload['name'],
+                'email' => $payload['email'],
+                'password' => $payload['password_hash'],
+                'role' => UserRole::Owner,
+                'is_active' => true,
                 'must_change_pin' => false,
             ]);
 
@@ -121,10 +121,10 @@ class RegisterService
 
         $this->initiateRegistration([
             'business_name' => $payload['business_name'],
-            'name'          => $payload['name'],
-            'email'         => $email,
-            'password'      => '', // password_hash akan dipakai langsung
-            '_raw_payload'  => $payload,
+            'name' => $payload['name'],
+            'email' => $email,
+            'password' => '', // password_hash akan dipakai langsung
+            '_raw_payload' => $payload,
         ]);
     }
 
@@ -143,7 +143,7 @@ class RegisterService
         }
 
         $payload = $existing->payload;
-        $name    = $payload['name'];
+        $name = $payload['name'];
 
         // Matikan OTP lama
         OtpCode::where('email', $email)
@@ -153,9 +153,9 @@ class RegisterService
         $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
         OtpCode::create([
-            'email'      => $email,
-            'code_hash'  => Hash::make($code),
-            'payload'    => $payload, // pertahankan password_hash asli
+            'email' => $email,
+            'code_hash' => Hash::make($code),
+            'payload' => $payload, // pertahankan password_hash asli
             'expires_at' => now()->addMinutes(5),
         ]);
 

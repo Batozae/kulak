@@ -17,17 +17,17 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'name'            => fake()->name(),
-            'email'           => fake()->unique()->safeEmail(),
-            'username'        => null,
+            'name' => fake()->name(),
+            'email' => fake()->unique()->safeEmail(),
+            'username' => null,
             'email_verified_at' => now(),
-            'password'        => static::$password ??= Hash::make('password'),
-            'remember_token'  => Str::random(10),
-            'business_id'     => Business::factory(),
-            'role'            => UserRole::Owner,
-            'is_active'       => true,
+            'password' => static::$password ??= Hash::make('password'),
+            'remember_token' => Str::random(10),
+            'business_id' => Business::factory(),
+            'role' => UserRole::Owner,
+            'is_active' => true,
             'must_change_pin' => false,
-            'pin'             => null,
+            'pin' => null,
         ];
     }
 
@@ -41,10 +41,10 @@ class UserFactory extends Factory
     public function cashier(): static
     {
         return $this->state(fn () => [
-            'role'            => UserRole::Cashier,
-            'email'           => null,
-            'username'        => fake()->unique()->userName(),
-            'pin'             => Hash::make('123456'),
+            'role' => UserRole::Cashier,
+            'email' => null,
+            'username' => fake()->unique()->userName(),
+            'pin' => Hash::make('123456'),
             'must_change_pin' => true,
         ]);
     }

@@ -11,7 +11,6 @@ use App\Repositories\ApprovalRequestRepository;
 use App\Services\ApprovalService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class ApprovalController extends Controller
 {
@@ -27,6 +26,7 @@ class ApprovalController extends Controller
             $request->query('status'),
             min(100, max(1, (int) $request->query('per_page', 15)))
         );
+
         return response()->json([
             'data' => ApprovalResource::collection($paginator->items()),
             'meta' => [
@@ -42,6 +42,7 @@ class ApprovalController extends Controller
     {
         $approval = $this->service->approve($approval, $request->user(), $request->validated()['note'] ?? null);
         $approval->load(['requester', 'decider', 'subject']);
+
         return response()->json(['data' => new ApprovalResource($approval)]);
     }
 
@@ -49,6 +50,7 @@ class ApprovalController extends Controller
     {
         $approval = $this->service->reject($approval, $request->user(), $request->validated()['note']);
         $approval->load(['requester', 'decider', 'subject']);
+
         return response()->json(['data' => new ApprovalResource($approval)]);
     }
 }

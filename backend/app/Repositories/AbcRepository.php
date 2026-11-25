@@ -15,8 +15,8 @@ class AbcRepository
             ->selectRaw('product_id, SUM(revenue) as revenue')->groupBy('product_id');
 
         return DB::table('products')->leftJoinSub($sales, 'sales_90d', function ($join) {
-                $join->on('sales_90d.product_id', '=', 'products.id');
-            })->where('products.business_id', $businessId)
+            $join->on('sales_90d.product_id', '=', 'products.id');
+        })->where('products.business_id', $businessId)
             ->select('products.id as product_id', 'products.name')
             ->selectRaw('COALESCE(sales_90d.revenue, 0) as revenue')
             ->orderByDesc('revenue')->orderBy('products.id')->get();

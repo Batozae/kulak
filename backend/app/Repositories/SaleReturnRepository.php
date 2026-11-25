@@ -34,5 +34,8 @@ class SaleReturnRepository
             ->sum('sale_return_items.amount');
     }
 
-    public function create(array $attributes): SaleReturn { return SaleReturn::create($attributes); }
+    public function create(array $attributes): SaleReturn
+    {
+        return SaleReturn::create($attributes);
+    }
 }

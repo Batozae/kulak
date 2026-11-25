@@ -20,12 +20,12 @@ class CashLedgerService
     ): CashMovement {
         return CashMovement::create([
             'business_id' => $shift->business_id,
-            'shift_id'    => $shift->id,
-            'type'        => $type,
-            'amount'      => $amount,
-            'reason'      => $reason,
-            'ref_type'    => $ref ? get_class($ref) : null,
-            'ref_id'      => $ref?->getKey(),
+            'shift_id' => $shift->id,
+            'type' => $type,
+            'amount' => $amount,
+            'reason' => $reason,
+            'ref_type' => $ref ? get_class($ref) : null,
+            'ref_id' => $ref?->getKey(),
         ]);
     }
 
@@ -37,21 +37,21 @@ class CashLedgerService
     public function summary(Shift $shift): array
     {
         $movements = CashMovement::where('shift_id', $shift->id)
-            ->selectRaw("type, SUM(amount) as total")
+            ->selectRaw('type, SUM(amount) as total')
             ->groupBy('type')
             ->pluck('total', 'type');
 
-        $sales  = (int) ($movements->get('sale') ?? 0);
-        $in     = (int) ($movements->get('in') ?? 0);
-        $out    = (int) ($movements->get('out') ?? 0);
+        $sales = (int) ($movements->get('sale') ?? 0);
+        $in = (int) ($movements->get('in') ?? 0);
+        $out = (int) ($movements->get('out') ?? 0);
         $refund = (int) ($movements->get('refund') ?? 0);
 
         return [
             'opening_cash' => (int) $shift->opening_cash,
-            'cash_sales'   => $sales,
-            'cash_in'      => $in,
-            'cash_out'     => $out,
-            'refund'       => $refund,
+            'cash_sales' => $sales,
+            'cash_in' => $in,
+            'cash_out' => $out,
+            'refund' => $refund,
         ];
     }
 

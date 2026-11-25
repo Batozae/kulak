@@ -17,16 +17,16 @@ class UpdatePromoRequest extends FormRequest
         $businessId = $this->user()->business_id;
 
         return [
-            'name'         => ['sometimes', 'required', 'string', 'max:255'],
-            'type'         => ['sometimes', 'required', 'string', Rule::in(['percent', 'nominal'])],
-            'scope'        => ['sometimes', 'required', 'string', Rule::in(['product', 'transaction'])],
-            'product_id'   => [
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'type' => ['sometimes', 'required', 'string', Rule::in(['percent', 'nominal'])],
+            'scope' => ['sometimes', 'required', 'string', Rule::in(['product', 'transaction'])],
+            'product_id' => [
                 'nullable',
                 Rule::requiredIf(fn () => $this->input('scope') === 'product'),
                 Rule::prohibitedIf(fn () => $this->input('scope') === 'transaction'),
                 Rule::exists('products', 'id')->where('business_id', $businessId),
             ],
-            'value'        => [
+            'value' => [
                 'sometimes',
                 'required',
                 'integer',
@@ -41,9 +41,9 @@ class UpdatePromoRequest extends FormRequest
                 },
             ],
             'min_purchase' => ['sometimes', 'nullable', 'integer', 'min:0'],
-            'starts_at'    => ['sometimes', 'nullable', 'date'],
-            'ends_at'      => ['sometimes', 'nullable', 'date', 'after_or_equal:starts_at'],
-            'is_active'    => ['sometimes', 'nullable', 'boolean'],
+            'starts_at' => ['sometimes', 'nullable', 'date'],
+            'ends_at' => ['sometimes', 'nullable', 'date', 'after_or_equal:starts_at'],
+            'is_active' => ['sometimes', 'nullable', 'boolean'],
         ];
     }
 }

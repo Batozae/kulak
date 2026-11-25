@@ -25,10 +25,10 @@ class SaleItem extends Model
     protected function casts(): array
     {
         return [
-            'qty'           => 'integer',
-            'price'         => 'integer',
+            'qty' => 'integer',
+            'price' => 'integer',
             'cost_snapshot' => 'integer',
-            'discount'      => 'integer',
+            'discount' => 'integer',
         ];
     }
 

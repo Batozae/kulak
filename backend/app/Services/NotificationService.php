@@ -28,11 +28,11 @@ class NotificationService
         foreach ($items as $recipient) {
             Notification::create([
                 'business_id' => $recipient->business_id,
-                'user_id'     => $recipient->id,
-                'type'        => $type,
-                'title'       => $title,
-                'body'        => $body,
-                'data'        => empty($data) ? null : $data,
+                'user_id' => $recipient->id,
+                'type' => $type,
+                'title' => $title,
+                'body' => $body,
+                'data' => empty($data) ? null : $data,
             ]);
         }
     }
@@ -64,6 +64,7 @@ class NotificationService
             return false;
         }
         $this->notifyOwners($businessId, $type, $title, $body, $data);
+
         return true;
     }
 
@@ -81,7 +82,7 @@ class NotificationService
     {
         $notification = $this->repository->findForUser($id, $user);
 
-        if (!$notification) {
+        if (! $notification) {
             throw new NotFoundHttpException('Notifikasi tidak ditemukan.');
         }
 

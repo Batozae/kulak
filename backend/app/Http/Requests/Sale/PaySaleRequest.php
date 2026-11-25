@@ -17,18 +17,18 @@ class PaySaleRequest extends FormRequest
         $businessId = $this->user()->business_id;
 
         return [
-            'payment'           => ['required', 'array'],
-            'payment.method'    => ['required', 'string', Rule::in(['cash', 'qris'])],
-            'payment.amount'    => ['required', 'integer', 'min:1'],
+            'payment' => ['required', 'array'],
+            'payment.method' => ['required', 'string', Rule::in(['cash', 'qris'])],
+            'payment.amount' => ['required', 'integer', 'min:1'],
             'payment.reference' => ['nullable', 'string', 'max:255'],
 
-            'items'             => ['nullable', 'array', 'min:1'],
-            'items.*.product_id'=> [
+            'items' => ['nullable', 'array', 'min:1'],
+            'items.*.product_id' => [
                 'required',
                 'integer',
                 Rule::exists('products', 'id')->where('business_id', $businessId),
             ],
-            'items.*.qty'       => ['required', 'integer', 'min:1'],
+            'items.*.qty' => ['required', 'integer', 'min:1'],
         ];
     }
 }

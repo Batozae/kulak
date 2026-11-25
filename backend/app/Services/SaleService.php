@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\InsufficientStockException;
 use App\Models\Business;
 use App\Models\Product;
 use App\Models\Sale;
@@ -10,11 +11,9 @@ use App\Models\SalePayment;
 use App\Models\Shift;
 use App\Models\User;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use App\Exceptions\InsufficientStockException;
 
 class SaleService
 {
@@ -47,18 +46,15 @@ class SaleService
             $nextNum = 1;
         }
 
-        return $prefix . str_pad((string) $nextNum, 4, '0', STR_PAD_LEFT);
+        return $prefix.str_pad((string) $nextNum, 4, '0', STR_PAD_LEFT);
     }
 
     /**
      * Finalisasi sale menjadi status completed.
      * Digunakan oleh POST /sales (completed) dan POST /sales/{id}/pay.
      *
-     * @param Sale $sale
-     * @param User $cashier
-     * @param array{method: string, amount: int, reference?: ?string} $payment
-     * @param array<int, array{product_id: int, qty: int}>|null $newItems
-     * @return Sale
+     * @param  array{method: string, amount: int, reference?: ?string}  $payment
+     * @param  array<int, array{product_id: int, qty: int}>|null  $newItems
      */
     public function finalize(Sale $sale, User $cashier, array $payment, ?array $newItems = null): Sale
     {
@@ -69,7 +65,7 @@ class SaleService
             ->lockForUpdate()
             ->first();
 
-        if (!$shift) {
+        if (! $shift) {
             throw new ConflictHttpException('Kasir harus memiliki shift aktif untuk menyelesaikan transaksi.');
         }
 
@@ -79,7 +75,7 @@ class SaleService
         } elseif ($sale->items()->exists()) {
             $itemsData = $sale->items->map(fn ($it) => [
                 'product_id' => $it->product_id,
-                'qty'        => $it->qty,
+                'qty' => $it->qty,
             ])->all();
         } else {
             throw new HttpException(422, 'Item transaksi tidak boleh kosong.');
@@ -90,7 +86,7 @@ class SaleService
         foreach ($itemsData as $it) {
             $pid = (int) $it['product_id'];
             $qty = (int) $it['qty'];
-            if (!isset($mergedItems[$pid])) {
+            if (! isset($mergedItems[$pid])) {
                 $mergedItems[$pid] = 0;
             }
             $mergedItems[$pid] += $qty;
@@ -109,11 +105,11 @@ class SaleService
 
         // Pastikan semua produk ada & aktif
         foreach ($sortedProductIds as $pid) {
-            if (!$products->has($pid)) {
+            if (! $products->has($pid)) {
                 throw new HttpException(422, "Produk dengan ID {$pid} tidak ditemukan.");
             }
             $p = $products->get($pid);
-            if (!$p->is_active) {
+            if (! $p->is_active) {
                 throw new HttpException(422, "Produk {$p->name} sudah tidak aktif.");
             }
         }
@@ -182,15 +178,15 @@ class SaleService
             $costTotal += ($costSnapshot * $qty);
 
             SaleItem::create([
-                'business_id'   => $cashier->business_id,
-                'sale_id'       => $sale->id,
-                'product_id'    => $p->id,
+                'business_id' => $cashier->business_id,
+                'sale_id' => $sale->id,
+                'product_id' => $p->id,
                 'name_snapshot' => $p->name,
-                'qty'           => $qty,
-                'price'         => $line['price'],
+                'qty' => $qty,
+                'price' => $line['price'],
                 'cost_snapshot' => $costSnapshot,
-                'discount'      => $line['discount'],
-                'promo_id'      => $line['promo_id'],
+                'discount' => $line['discount'],
+                'promo_id' => $line['promo_id'],
             ]);
 
             // Potong stok via StockLedgerService
@@ -209,10 +205,10 @@ class SaleService
         $sale->payments()->delete();
         SalePayment::create([
             'business_id' => $cashier->business_id,
-            'sale_id'     => $sale->id,
-            'method'      => $method,
-            'amount'      => $amount,
-            'reference'   => $reference,
+            'sale_id' => $sale->id,
+            'method' => $method,
+            'amount' => $amount,
+            'reference' => $reference,
         ]);
 
         // 9. Jika pembayaran cash, catat ke CashLedgerService
@@ -228,18 +224,18 @@ class SaleService
 
         // 10. Update Sale
         $sale->update([
-            'shift_id'       => $shift->id,
-            'cashier_id'     => $cashier->id,
-            'promo_id'       => $priced['transaction_promo_id'],
-            'invoice_no'     => $invoiceNo,
-            'status'         => 'completed',
-            'subtotal'       => $priced['subtotal'],
+            'shift_id' => $shift->id,
+            'cashier_id' => $cashier->id,
+            'promo_id' => $priced['transaction_promo_id'],
+            'invoice_no' => $invoiceNo,
+            'status' => 'completed',
+            'subtotal' => $priced['subtotal'],
             'discount_total' => $priced['discount_total'],
-            'total'          => $total,
-            'cost_total'     => $costTotal,
-            'paid_total'     => $paidTotal,
-            'change_amount'  => $changeAmount,
-            'completed_at'   => $now,
+            'total' => $total,
+            'cost_total' => $costTotal,
+            'paid_total' => $paidTotal,
+            'change_amount' => $changeAmount,
+            'completed_at' => $now,
         ]);
 
         return $sale->refresh();

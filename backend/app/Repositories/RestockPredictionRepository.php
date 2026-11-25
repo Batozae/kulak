@@ -2,8 +2,8 @@
 
 namespace App\Repositories;
 
-use App\Models\RestockPrediction;
 use App\Models\ForecastBacktest;
+use App\Models\RestockPrediction;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -32,7 +32,7 @@ class RestockPredictionRepository
             ->whereHas('product', fn ($product) => $product->where('business_id', $businessId))
             ->select('restock_predictions.*')->with(['product.supplier:id,name']);
 
-        if (!empty($filters['supplier_id'])) {
+        if (! empty($filters['supplier_id'])) {
             $query->whereHas('product', fn ($product) => $product->where('supplier_id', $filters['supplier_id']));
         }
         if (($filters['needs_restock'] ?? null) === '1' || ($filters['needs_restock'] ?? null) === 1) {
@@ -93,13 +93,13 @@ class RestockPredictionRepository
             ->where('products.is_active', true)
             ->select('restock_predictions.*')->with('product.supplier:id,name');
 
-        if (!empty($filters['supplier_id'])) {
+        if (! empty($filters['supplier_id'])) {
             $query->where('products.supplier_id', $filters['supplier_id']);
         }
         if (array_key_exists('product_ids', $filters) && $filters['product_ids'] === []) {
-            return new Collection();
+            return new Collection;
         }
-        if (!empty($filters['product_ids'])) {
+        if (! empty($filters['product_ids'])) {
             $query->whereIn('products.id', $filters['product_ids']);
         }
 
@@ -110,13 +110,14 @@ class RestockPredictionRepository
     {
         $latest = RestockPrediction::query()->where('business_id', $businessId)
             ->select('product_id')->selectRaw('MAX(computed_on) as latest_on')->groupBy('product_id');
+
         return RestockPrediction::query()->joinSub($latest, 'latest_predictions', function ($join) {
-                $join->on('latest_predictions.product_id', '=', 'restock_predictions.product_id')
-                    ->on('latest_predictions.latest_on', '=', 'restock_predictions.computed_on');
-            })->join('products', function ($join) use ($businessId) {
-                $join->on('products.id', '=', 'restock_predictions.product_id')
-                    ->where('products.business_id', '=', $businessId);
-            })->where('restock_predictions.business_id', $businessId)
+            $join->on('latest_predictions.product_id', '=', 'restock_predictions.product_id')
+                ->on('latest_predictions.latest_on', '=', 'restock_predictions.computed_on');
+        })->join('products', function ($join) use ($businessId) {
+            $join->on('products.id', '=', 'restock_predictions.product_id')
+                ->where('products.business_id', '=', $businessId);
+        })->where('restock_predictions.business_id', $businessId)
             ->whereColumn('products.stock_qty', '<=', 'restock_predictions.reorder_point')
             ->where('products.is_active', true)->count('products.id');
     }
@@ -130,6 +131,7 @@ class RestockPredictionRepository
         if ($productId !== null) {
             $query->where('product_id', $productId);
         }
+
         return $query->orderBy('computed_on')->orderBy('product_id')->get();
     }
 
@@ -139,13 +141,13 @@ class RestockPredictionRepository
             ->select('product_id')->selectRaw('MAX(computed_on) as latest_on')->groupBy('product_id');
 
         return ForecastBacktest::query()->joinSub($latest, 'latest_selected', function ($join) {
-                $join->on('latest_selected.product_id', '=', 'forecast_backtests.product_id')
-                    ->on('latest_selected.latest_on', '=', 'forecast_backtests.computed_on');
-            })->leftJoin('restock_predictions', function ($join) use ($businessId) {
-                $join->on('restock_predictions.product_id', '=', 'forecast_backtests.product_id')
-                    ->on('restock_predictions.computed_on', '=', 'forecast_backtests.computed_on')
-                    ->where('restock_predictions.business_id', '=', $businessId);
-            })->where('forecast_backtests.business_id', $businessId)
+            $join->on('latest_selected.product_id', '=', 'forecast_backtests.product_id')
+                ->on('latest_selected.latest_on', '=', 'forecast_backtests.computed_on');
+        })->leftJoin('restock_predictions', function ($join) use ($businessId) {
+            $join->on('restock_predictions.product_id', '=', 'forecast_backtests.product_id')
+                ->on('restock_predictions.computed_on', '=', 'forecast_backtests.computed_on')
+                ->where('restock_predictions.business_id', '=', $businessId);
+        })->where('forecast_backtests.business_id', $businessId)
             ->where('forecast_backtests.selected', true)
             ->whereHas('product', fn ($product) => $product->where('business_id', $businessId))
             ->select('forecast_backtests.*', 'restock_predictions.confidence as prediction_confidence')

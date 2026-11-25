@@ -26,6 +26,7 @@ class ProductDailySaleRepository
     public function latestDaysBefore(int $businessId, int $productId, Carbon $before, int $days = 30): Collection
     {
         $start = $before->copy()->subDays($days);
+
         return ProductDailySale::where('business_id', $businessId)->where('product_id', $productId)
             ->whereDate('date', '>=', $start->toDateString())->whereDate('date', '<', $before->toDateString())
             ->orderBy('date')->get(['date', 'qty_sold', 'stockout_flag']);
@@ -36,6 +37,7 @@ class ProductDailySaleRepository
         if ($productIds === []) {
             return collect();
         }
+
         return ProductDailySale::where('business_id', $businessId)->whereIn('product_id', $productIds)
             ->whereBetween('date', [$start->toDateString(), $end->toDateString()])
             ->orderBy('date')
@@ -60,13 +62,14 @@ class ProductDailySaleRepository
             ['business_id' => $row['business_id'], 'product_id' => $row['product_id'], 'date' => $row['date']],
             array_merge($row, ['updated_at' => now(), 'created_at' => $existing?->created_at ?? now()]),
         );
+
         return true;
     }
 
     public function upsertSimulated(array $row): void
     {
         $existing = $this->find($row['business_id'], $row['product_id'], $row['date']);
-        if ($existing && !$existing->is_simulated) {
+        if ($existing && ! $existing->is_simulated) {
             return;
         }
 

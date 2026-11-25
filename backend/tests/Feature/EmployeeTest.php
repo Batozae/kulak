@@ -86,26 +86,26 @@ class EmployeeTest extends TestCase
 
         Attendance::create([
             'business_id' => $businessA->id,
-            'user_id'     => $cashierA1->id,
-            'clock_in'    => Carbon::now()->subHours(4),
-            'clock_out'   => Carbon::now()->subHours(1),
-            'open_lock'   => null,
+            'user_id' => $cashierA1->id,
+            'clock_in' => Carbon::now()->subHours(4),
+            'clock_out' => Carbon::now()->subHours(1),
+            'open_lock' => null,
         ]);
 
         Attendance::create([
             'business_id' => $businessA->id,
-            'user_id'     => $cashierA2->id,
-            'clock_in'    => Carbon::now()->subHours(2),
-            'clock_out'   => null,
-            'open_lock'   => 1,
+            'user_id' => $cashierA2->id,
+            'clock_in' => Carbon::now()->subHours(2),
+            'clock_out' => null,
+            'open_lock' => 1,
         ]);
 
         Attendance::create([
             'business_id' => $businessB->id,
-            'user_id'     => $cashierB->id,
-            'clock_in'    => Carbon::now()->subHours(3),
-            'clock_out'   => null,
-            'open_lock'   => 1,
+            'user_id' => $cashierB->id,
+            'clock_in' => Carbon::now()->subHours(3),
+            'clock_out' => null,
+            'open_lock' => 1,
         ]);
 
         // Kasir A1 hanya melihat miliknya sendiri (meski query user_id kasir A2)
@@ -142,28 +142,28 @@ class EmployeeTest extends TestCase
         // Absensi hari kemarin (tutup) - 180 menit
         Attendance::create([
             'business_id' => $business->id,
-            'user_id'     => $cashier->id,
-            'clock_in'    => $yesterdayJakarta->copy()->addHours(8),
-            'clock_out'   => $yesterdayJakarta->copy()->addHours(11),
-            'open_lock'   => null,
+            'user_id' => $cashier->id,
+            'clock_in' => $yesterdayJakarta->copy()->addHours(8),
+            'clock_out' => $yesterdayJakarta->copy()->addHours(11),
+            'open_lock' => null,
         ]);
 
         // Absensi hari ini (tutup) - 120 menit
         Attendance::create([
             'business_id' => $business->id,
-            'user_id'     => $cashier->id,
-            'clock_in'    => $todayJakarta->copy()->addHours(8),
-            'clock_out'   => $todayJakarta->copy()->addHours(10),
-            'open_lock'   => null,
+            'user_id' => $cashier->id,
+            'clock_in' => $todayJakarta->copy()->addHours(8),
+            'clock_out' => $todayJakarta->copy()->addHours(10),
+            'open_lock' => null,
         ]);
 
         // Absensi hari ini (masih buka)
         Attendance::create([
             'business_id' => $business->id,
-            'user_id'     => $cashier->id,
-            'clock_in'    => $todayJakarta->copy()->addHours(13),
-            'clock_out'   => null,
-            'open_lock'   => 1,
+            'user_id' => $cashier->id,
+            'clock_in' => $todayJakarta->copy()->addHours(13),
+            'clock_out' => null,
+            'open_lock' => 1,
         ]);
 
         Sanctum::actingAs($owner);
@@ -193,38 +193,38 @@ class EmployeeTest extends TestCase
 
         // Pay setting effective sebelum shift dibuka
         CashierPaySetting::create([
-            'business_id'    => $business->id,
-            'user_id'        => $cashier->id,
-            'hourly_rate'    => 10000,
+            'business_id' => $business->id,
+            'user_id' => $cashier->id,
+            'hourly_rate' => 10000,
             'commission_pct' => 2.0,
             'effective_from' => $baseDate->copy()->addHours(7),
         ]);
 
         // Shift 3 jam: 08:00 - 11:00
         $shift = Shift::create([
-            'business_id'  => $business->id,
-            'user_id'      => $cashier->id,
-            'opened_at'    => $baseDate->copy()->addHours(8),
-            'closed_at'    => $baseDate->copy()->addHours(11),
+            'business_id' => $business->id,
+            'user_id' => $cashier->id,
+            'opened_at' => $baseDate->copy()->addHours(8),
+            'closed_at' => $baseDate->copy()->addHours(11),
             'opening_cash' => 50000,
-            'status'       => 'closed',
-            'open_lock'    => null,
+            'status' => 'closed',
+            'open_lock' => null,
         ]);
 
         // Penjualan terkait shift: omzet 500.000
         Sale::create([
-            'business_id'     => $business->id,
-            'shift_id'        => $shift->id,
-            'cashier_id'      => $cashier->id,
-            'invoice_no'      => 'INV-001',
-            'status'          => 'completed',
-            'subtotal'        => 500000,
-            'discount_total'  => 0,
-            'total'           => 500000,
-            'cost_total'      => 300000,
-            'paid_total'      => 500000,
-            'change_amount'   => 0,
-            'completed_at'    => $baseDate->copy()->addHours(9),
+            'business_id' => $business->id,
+            'shift_id' => $shift->id,
+            'cashier_id' => $cashier->id,
+            'invoice_no' => 'INV-001',
+            'status' => 'completed',
+            'subtotal' => 500000,
+            'discount_total' => 0,
+            'total' => 500000,
+            'cost_total' => 300000,
+            'paid_total' => 500000,
+            'change_amount' => 0,
+            'completed_at' => $baseDate->copy()->addHours(9),
             'idempotency_key' => 'idem-shift-1',
         ]);
 
@@ -258,22 +258,22 @@ class EmployeeTest extends TestCase
         $baseDate = Carbon::now('Asia/Jakarta')->startOfDay();
 
         CashierPaySetting::create([
-            'business_id'    => $business->id,
-            'user_id'        => $cashier->id,
-            'hourly_rate'    => 10000,
+            'business_id' => $business->id,
+            'user_id' => $cashier->id,
+            'hourly_rate' => 10000,
             'commission_pct' => 0.0,
             'effective_from' => $baseDate->copy()->addHours(5),
         ]);
 
         // Shift 15 jam: 06:00 - 21:00
         Shift::create([
-            'business_id'  => $business->id,
-            'user_id'      => $cashier->id,
-            'opened_at'    => $baseDate->copy()->addHours(6),
-            'closed_at'    => $baseDate->copy()->addHours(21),
+            'business_id' => $business->id,
+            'user_id' => $cashier->id,
+            'opened_at' => $baseDate->copy()->addHours(6),
+            'closed_at' => $baseDate->copy()->addHours(21),
             'opening_cash' => 50000,
-            'status'       => 'closed',
-            'open_lock'    => null,
+            'status' => 'closed',
+            'open_lock' => null,
         ]);
 
         Sanctum::actingAs($owner);
@@ -297,29 +297,29 @@ class EmployeeTest extends TestCase
 
         // Setting lama: 10.000 / jam
         CashierPaySetting::create([
-            'business_id'    => $business->id,
-            'user_id'        => $cashier->id,
-            'hourly_rate'    => 10000,
+            'business_id' => $business->id,
+            'user_id' => $cashier->id,
+            'hourly_rate' => 10000,
             'commission_pct' => 0.0,
             'effective_from' => $baseDate->copy()->addHours(6),
         ]);
 
         // Shift dibuka 08:00, tutup 10:00 (2 jam)
         Shift::create([
-            'business_id'  => $business->id,
-            'user_id'      => $cashier->id,
-            'opened_at'    => $baseDate->copy()->addHours(8),
-            'closed_at'    => $baseDate->copy()->addHours(10),
+            'business_id' => $business->id,
+            'user_id' => $cashier->id,
+            'opened_at' => $baseDate->copy()->addHours(8),
+            'closed_at' => $baseDate->copy()->addHours(10),
             'opening_cash' => 50000,
-            'status'       => 'closed',
-            'open_lock'    => null,
+            'status' => 'closed',
+            'open_lock' => null,
         ]);
 
         // Setting baru dibuat efektif jam 12:00 (setelah shift dibuka): 25.000 / jam
         CashierPaySetting::create([
-            'business_id'    => $business->id,
-            'user_id'        => $cashier->id,
-            'hourly_rate'    => 25000,
+            'business_id' => $business->id,
+            'user_id' => $cashier->id,
+            'hourly_rate' => 25000,
             'commission_pct' => 0.0,
             'effective_from' => $baseDate->copy()->addHours(12),
         ]);
@@ -344,13 +344,13 @@ class EmployeeTest extends TestCase
 
         // Shift tanpa ada cashier_pay_settings
         Shift::create([
-            'business_id'  => $business->id,
-            'user_id'      => $cashier->id,
-            'opened_at'    => $baseDate->copy()->addHours(8),
-            'closed_at'    => $baseDate->copy()->addHours(12),
+            'business_id' => $business->id,
+            'user_id' => $cashier->id,
+            'opened_at' => $baseDate->copy()->addHours(8),
+            'closed_at' => $baseDate->copy()->addHours(12),
             'opening_cash' => 50000,
-            'status'       => 'closed',
-            'open_lock'    => null,
+            'status' => 'closed',
+            'open_lock' => null,
         ]);
 
         Sanctum::actingAs($owner);
@@ -373,59 +373,59 @@ class EmployeeTest extends TestCase
         $baseDate = Carbon::now('Asia/Jakarta')->startOfDay();
 
         CashierPaySetting::create([
-            'business_id'    => $business->id,
-            'user_id'        => $cashier->id,
-            'hourly_rate'    => 0,
+            'business_id' => $business->id,
+            'user_id' => $cashier->id,
+            'hourly_rate' => 0,
             'commission_pct' => 2.0,
             'effective_from' => $baseDate->copy()->addHours(5),
         ]);
 
         $shift = Shift::create([
-            'business_id'  => $business->id,
-            'user_id'      => $cashier->id,
-            'opened_at'    => $baseDate->copy()->addHours(8),
-            'closed_at'    => $baseDate->copy()->addHours(11),
+            'business_id' => $business->id,
+            'user_id' => $cashier->id,
+            'opened_at' => $baseDate->copy()->addHours(8),
+            'closed_at' => $baseDate->copy()->addHours(11),
             'opening_cash' => 50000,
-            'status'       => 'closed',
-            'open_lock'    => null,
+            'status' => 'closed',
+            'open_lock' => null,
         ]);
 
         $sale = Sale::create([
-            'business_id'     => $business->id,
-            'shift_id'        => $shift->id,
-            'cashier_id'      => $cashier->id,
-            'invoice_no'      => 'INV-REF-1',
-            'status'          => 'completed',
-            'subtotal'        => 500000,
-            'discount_total'  => 0,
-            'total'           => 500000,
-            'cost_total'      => 300000,
-            'paid_total'      => 500000,
-            'change_amount'   => 0,
-            'completed_at'    => $baseDate->copy()->addHours(9),
+            'business_id' => $business->id,
+            'shift_id' => $shift->id,
+            'cashier_id' => $cashier->id,
+            'invoice_no' => 'INV-REF-1',
+            'status' => 'completed',
+            'subtotal' => 500000,
+            'discount_total' => 0,
+            'total' => 500000,
+            'cost_total' => 300000,
+            'paid_total' => 500000,
+            'change_amount' => 0,
+            'completed_at' => $baseDate->copy()->addHours(9),
             'idempotency_key' => 'idem-ref-1',
         ]);
 
         $approval = ApprovalRequest::forceCreate([
-            'business_id'  => $business->id,
-            'type'         => ReturnType::Refund,
+            'business_id' => $business->id,
+            'type' => ReturnType::Refund,
             'requested_by' => $cashier->id,
-            'status'       => 'approved',
+            'status' => 'approved',
             'subject_type' => $sale->getMorphClass(),
-            'subject_id'   => $sale->id,
-            'payload'      => [],
-            'decided_by'   => $owner->id,
-            'decided_at'   => $baseDate->copy()->addHours(10),
+            'subject_id' => $sale->id,
+            'payload' => [],
+            'decided_by' => $owner->id,
+            'decided_at' => $baseDate->copy()->addHours(10),
         ]);
 
         SaleReturn::forceCreate([
-            'business_id'         => $business->id,
-            'sale_id'             => $sale->id,
+            'business_id' => $business->id,
+            'sale_id' => $sale->id,
             'approval_request_id' => $approval->id,
-            'type'                => ReturnType::Refund,
-            'reason'              => 'Refund barang rusak',
-            'refund_amount'       => 100000,
-            'refund_method'       => 'cash',
+            'type' => ReturnType::Refund,
+            'reason' => 'Refund barang rusak',
+            'refund_amount' => 100000,
+            'refund_method' => 'cash',
         ]);
 
         Sanctum::actingAs($owner);
@@ -456,20 +456,20 @@ class EmployeeTest extends TestCase
         // Absensi dan shift milik Bisnis B
         Attendance::create([
             'business_id' => $businessB->id,
-            'user_id'     => $cashierB->id,
-            'clock_in'    => $baseDate->copy()->addHours(8),
-            'clock_out'   => $baseDate->copy()->addHours(12),
-            'open_lock'   => null,
+            'user_id' => $cashierB->id,
+            'clock_in' => $baseDate->copy()->addHours(8),
+            'clock_out' => $baseDate->copy()->addHours(12),
+            'open_lock' => null,
         ]);
 
         Shift::create([
-            'business_id'  => $businessB->id,
-            'user_id'      => $cashierB->id,
-            'opened_at'    => $baseDate->copy()->addHours(8),
-            'closed_at'    => $baseDate->copy()->addHours(12),
+            'business_id' => $businessB->id,
+            'user_id' => $cashierB->id,
+            'opened_at' => $baseDate->copy()->addHours(8),
+            'closed_at' => $baseDate->copy()->addHours(12),
             'opening_cash' => 50000,
-            'status'       => 'closed',
-            'open_lock'    => null,
+            'status' => 'closed',
+            'open_lock' => null,
         ]);
 
         // Owner A tidak melihat absensi dan komisi Bisnis B

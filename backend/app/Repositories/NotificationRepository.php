@@ -13,6 +13,7 @@ class NotificationRepository
     {
         $start = $date->copy()->timezone('Asia/Jakarta')->startOfDay()->utc();
         $end = $date->copy()->timezone('Asia/Jakarta')->endOfDay()->utc();
+
         return Notification::where('business_id', $businessId)->where('type', $type)
             ->whereBetween('created_at', [$start, $end])->exists();
     }

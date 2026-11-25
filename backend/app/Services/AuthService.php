@@ -23,7 +23,7 @@ class AuthService
 
         return [
             'token' => $user->createToken($device)->plainTextToken,
-            'user'  => $user->load('business'),
+            'user' => $user->load('business'),
         ];
     }
 
@@ -38,7 +38,7 @@ class AuthService
 
         return [
             'token' => $user->createToken($device)->plainTextToken,
-            'user'  => $user->load('business'),
+            'user' => $user->load('business'),
         ];
     }
 

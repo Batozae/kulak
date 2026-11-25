@@ -14,7 +14,7 @@ class ForceCloseShiftRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'close_note'   => ['required', 'string'],
+            'close_note' => ['required', 'string'],
             'counted_cash' => ['nullable', 'integer', 'min:0'],
         ];
     }

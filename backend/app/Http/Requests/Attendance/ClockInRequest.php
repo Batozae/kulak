@@ -22,7 +22,7 @@ class ClockInRequest extends FormRequest
     {
         return [
             'note.string' => 'Catatan harus berupa teks.',
-            'note.max'    => 'Catatan maksimal 500 karakter.',
+            'note.max' => 'Catatan maksimal 500 karakter.',
         ];
     }
 }

@@ -38,25 +38,25 @@ class SaleRepository
                     ->orWhere('status', 'pending');
             });
         } elseif ($user->role === UserRole::Owner) {
-            if (!empty($filters['cashier_id'])) {
+            if (! empty($filters['cashier_id'])) {
                 $query->where('cashier_id', $filters['cashier_id']);
             }
         }
 
-        if (!empty($filters['status'])) {
+        if (! empty($filters['status'])) {
             $query->where('status', $filters['status']);
         }
 
-        if (!empty($filters['q'])) {
+        if (! empty($filters['q'])) {
             $query->where('invoice_no', 'like', "%{$filters['q']}%");
         }
 
-        if (!empty($filters['from'])) {
+        if (! empty($filters['from'])) {
             $start = Carbon::parse($filters['from'], 'Asia/Jakarta')->startOfDay()->utc();
             $query->where('completed_at', '>=', $start);
         }
 
-        if (!empty($filters['to'])) {
+        if (! empty($filters['to'])) {
             $end = Carbon::parse($filters['to'], 'Asia/Jakarta')->endOfDay()->utc();
             $query->where('completed_at', '<=', $end);
         }

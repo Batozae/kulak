@@ -26,11 +26,11 @@ class Promo extends Model
     protected function casts(): array
     {
         return [
-            'value'        => 'integer',
+            'value' => 'integer',
             'min_purchase' => 'integer',
-            'starts_at'    => 'datetime',
-            'ends_at'      => 'datetime',
-            'is_active'    => 'boolean',
+            'starts_at' => 'datetime',
+            'ends_at' => 'datetime',
+            'is_active' => 'boolean',
         ];
     }
 

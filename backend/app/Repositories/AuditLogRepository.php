@@ -19,11 +19,11 @@ class AuditLogRepository
             ->whereBetween('created_at', [$startUtc, $endUtc])
             ->with('user');
 
-        if (!empty($filters['action'])) {
+        if (! empty($filters['action'])) {
             $query->where('action', $filters['action']);
         }
 
-        if (!empty($filters['user_id'])) {
+        if (! empty($filters['user_id'])) {
             $query->where('user_id', $filters['user_id']);
         }
 

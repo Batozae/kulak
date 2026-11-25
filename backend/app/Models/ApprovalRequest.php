@@ -6,8 +6,8 @@ use App\Enums\ApprovalStatus;
 use App\Enums\ReturnType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class ApprovalRequest extends Model
 {
@@ -26,9 +26,28 @@ class ApprovalRequest extends Model
         ];
     }
 
-    public function business(): BelongsTo { return $this->belongsTo(Business::class); }
-    public function requester(): BelongsTo { return $this->belongsTo(User::class, 'requested_by'); }
-    public function decider(): BelongsTo { return $this->belongsTo(User::class, 'decided_by'); }
-    public function subject(): MorphTo { return $this->morphTo(); }
-    public function saleReturn(): HasOne { return $this->hasOne(SaleReturn::class); }
+    public function business(): BelongsTo
+    {
+        return $this->belongsTo(Business::class);
+    }
+
+    public function requester(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'requested_by');
+    }
+
+    public function decider(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'decided_by');
+    }
+
+    public function subject(): MorphTo
+    {
+        return $this->morphTo();
+    }
+
+    public function saleReturn(): HasOne
+    {
+        return $this->hasOne(SaleReturn::class);
+    }
 }

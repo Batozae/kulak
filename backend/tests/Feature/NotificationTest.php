@@ -2,11 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\ApprovalRequest;
 use App\Models\Category;
 use App\Models\Notification;
 use App\Models\Product;
-use App\Models\Sale;
 use App\Models\Shift;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -21,31 +19,31 @@ class NotificationTest extends TestCase
     {
         $owner = User::factory()->create(['must_change_pin' => false]);
         $cashier = User::factory()->cashier()->create([
-            'business_id'     => $owner->business_id,
+            'business_id' => $owner->business_id,
             'must_change_pin' => false,
         ]);
 
         $shift = Shift::create([
-            'business_id'  => $owner->business_id,
-            'user_id'      => $cashier->id,
-            'opened_at'    => now(),
+            'business_id' => $owner->business_id,
+            'user_id' => $cashier->id,
+            'opened_at' => now(),
             'opening_cash' => 100000,
-            'status'       => 'open',
-            'open_lock'    => 1,
+            'status' => 'open',
+            'open_lock' => 1,
         ]);
 
         $category = Category::create([
             'business_id' => $owner->business_id,
-            'name'        => 'Kategori Umum',
+            'name' => 'Kategori Umum',
         ]);
 
         $product = Product::create([
-            'business_id'       => $owner->business_id,
-            'category_id'       => $category->id,
-            'name'              => 'Produk Uji',
-            'sell_price'        => 10000,
-            'avg_cost'          => 6000,
-            'min_stock'         => 5,
+            'business_id' => $owner->business_id,
+            'category_id' => $category->id,
+            'name' => 'Produk Uji',
+            'sell_price' => 10000,
+            'avg_cost' => 6000,
+            'min_stock' => 5,
             'target_cover_days' => 7,
         ]);
         $product->forceFill(['stock_qty' => 10])->save();
@@ -59,17 +57,17 @@ class NotificationTest extends TestCase
 
         Sanctum::actingAs($cashier);
         $saleResponse = $this->postJson('/api/sales', [
-            'idempotency_key' => 'notif-sale-' . uniqid(),
-            'status'          => 'completed',
-            'items'           => [['product_id' => $product->id, 'qty' => 1]],
-            'payment'         => ['method' => 'cash', 'amount' => 10000],
+            'idempotency_key' => 'notif-sale-'.uniqid(),
+            'status' => 'completed',
+            'items' => [['product_id' => $product->id, 'qty' => 1]],
+            'payment' => ['method' => 'cash', 'amount' => 10000],
         ])->assertCreated();
 
         $saleId = $saleResponse->json('data.id');
 
         // Kasir ajukan void
         $this->postJson("/api/sales/{$saleId}/return-requests", [
-            'type'   => 'void',
+            'type' => 'void',
             'reason' => 'Pelanggan membatalkan pesanan',
         ])->assertCreated();
 
@@ -96,16 +94,16 @@ class NotificationTest extends TestCase
 
         Sanctum::actingAs($cashier);
         $saleResponse = $this->postJson('/api/sales', [
-            'idempotency_key' => 'notif-sale-approve-' . uniqid(),
-            'status'          => 'completed',
-            'items'           => [['product_id' => $product->id, 'qty' => 1]],
-            'payment'         => ['method' => 'cash', 'amount' => 10000],
+            'idempotency_key' => 'notif-sale-approve-'.uniqid(),
+            'status' => 'completed',
+            'items' => [['product_id' => $product->id, 'qty' => 1]],
+            'payment' => ['method' => 'cash', 'amount' => 10000],
         ])->assertCreated();
 
         $saleId = $saleResponse->json('data.id');
 
         $returnResponse = $this->postJson("/api/sales/{$saleId}/return-requests", [
-            'type'   => 'void',
+            'type' => 'void',
             'reason' => 'Salah input transaksi',
         ])->assertCreated();
 
@@ -139,10 +137,10 @@ class NotificationTest extends TestCase
 
         // Checkout beli 4 unit -> stok turun jadi 4 (8 > 5 dan 4 <= 5: menembus batas min_stock)
         $this->postJson('/api/sales', [
-            'idempotency_key' => 'notif-stock-1-' . uniqid(),
-            'status'          => 'completed',
-            'items'           => [['product_id' => $product->id, 'qty' => 4]],
-            'payment'         => ['method' => 'cash', 'amount' => 40000],
+            'idempotency_key' => 'notif-stock-1-'.uniqid(),
+            'status' => 'completed',
+            'items' => [['product_id' => $product->id, 'qty' => 4]],
+            'payment' => ['method' => 'cash', 'amount' => 40000],
         ])->assertCreated();
 
         $this->assertSame(4, $product->fresh()->stock_qty);
@@ -156,10 +154,10 @@ class NotificationTest extends TestCase
 
         // Checkout berikutnya beli 1 unit lagi saat stok sudah 4 (4 <= 5, jadi tidak menembus batas baru)
         $this->postJson('/api/sales', [
-            'idempotency_key' => 'notif-stock-2-' . uniqid(),
-            'status'          => 'completed',
-            'items'           => [['product_id' => $product->id, 'qty' => 1]],
-            'payment'         => ['method' => 'cash', 'amount' => 10000],
+            'idempotency_key' => 'notif-stock-2-'.uniqid(),
+            'status' => 'completed',
+            'items' => [['product_id' => $product->id, 'qty' => 1]],
+            'payment' => ['method' => 'cash', 'amount' => 10000],
         ])->assertCreated();
 
         $this->assertSame(3, $product->fresh()->stock_qty);
@@ -181,7 +179,7 @@ class NotificationTest extends TestCase
         // 1. Tutup shift dengan selisih != 0 (misal counted 95000, expected 100000 -> difference -5000)
         $this->postJson('/api/shifts/current/close', [
             'counted_cash' => 95000,
-            'close_note'   => 'Selisih kurang 5000',
+            'close_note' => 'Selisih kurang 5000',
         ])->assertOk();
 
         // Pemilik mendapat notifikasi cash.difference
@@ -200,7 +198,7 @@ class NotificationTest extends TestCase
 
         $this->postJson('/api/shifts/current/close', [
             'counted_cash' => 50000,
-            'close_note'   => null,
+            'close_note' => null,
         ])->assertOk();
 
         // Tidak ada notifikasi cash.difference untuk shift baru yang selisihnya 0
@@ -221,25 +219,25 @@ class NotificationTest extends TestCase
         // Buat 3 notifikasi untuk $owner
         $n1 = Notification::create([
             'business_id' => $owner->business_id,
-            'user_id'     => $owner->id,
-            'type'        => 'test.notif',
-            'title'       => 'Notif 1',
-            'body'        => 'Isi notifikasi 1',
-            'data'        => ['foo' => 'bar'],
+            'user_id' => $owner->id,
+            'type' => 'test.notif',
+            'title' => 'Notif 1',
+            'body' => 'Isi notifikasi 1',
+            'data' => ['foo' => 'bar'],
         ]);
         $n2 = Notification::create([
             'business_id' => $owner->business_id,
-            'user_id'     => $owner->id,
-            'type'        => 'test.notif',
-            'title'       => 'Notif 2',
-            'body'        => 'Isi notifikasi 2',
+            'user_id' => $owner->id,
+            'type' => 'test.notif',
+            'title' => 'Notif 2',
+            'body' => 'Isi notifikasi 2',
         ]);
         $n3 = Notification::create([
             'business_id' => $owner->business_id,
-            'user_id'     => $owner->id,
-            'type'        => 'test.notif',
-            'title'       => 'Notif 3',
-            'body'        => 'Isi notifikasi 3',
+            'user_id' => $owner->id,
+            'type' => 'test.notif',
+            'title' => 'Notif 3',
+            'body' => 'Isi notifikasi 3',
         ]);
 
         Sanctum::actingAs($owner);

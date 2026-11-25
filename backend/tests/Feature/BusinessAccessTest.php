@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\AuditLog;
 use App\Models\Business;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -52,7 +52,7 @@ class BusinessAccessTest extends TestCase
             ->assertJsonPath('data.name', 'Nama Baru');
 
         $this->assertDatabaseHas('businesses', [
-            'id'   => $owner->business_id,
+            'id' => $owner->business_id,
             'name' => 'Nama Baru',
         ]);
     }
@@ -88,8 +88,8 @@ class BusinessAccessTest extends TestCase
 
     public function test_cashier_in_other_business_returns_404_on_pay_setting(): void
     {
-        $owner  = User::factory()->create();
-        $other  = User::factory()->cashier()->create(); // bisnis berbeda
+        $owner = User::factory()->create();
+        $other = User::factory()->cashier()->create(); // bisnis berbeda
 
         Sanctum::actingAs($owner);
 
@@ -100,16 +100,16 @@ class BusinessAccessTest extends TestCase
 
     public function test_reset_pin_audit_log_does_not_contain_pin(): void
     {
-        $owner  = User::factory()->create();
+        $owner = User::factory()->create();
         $cashier = User::factory()->cashier()->create([
-            'business_id'    => $owner->business_id,
+            'business_id' => $owner->business_id,
             'must_change_pin' => false,
         ]);
         Sanctum::actingAs($owner);
 
         $this->postJson("/api/cashiers/{$cashier->id}/reset-pin")->assertOk();
 
-        $log = \App\Models\AuditLog::latest()->first();
+        $log = AuditLog::latest()->first();
         $this->assertNotNull($log);
         $this->assertSame('cashier.reset_pin', $log->action);
         $this->assertArrayNotHasKey('pin', (array) $log->before);

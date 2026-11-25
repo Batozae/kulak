@@ -25,9 +25,9 @@ class NotificationController extends Controller
             'data' => NotificationResource::collection($paginator->items()),
             'meta' => [
                 'current_page' => $paginator->currentPage(),
-                'per_page'     => $paginator->perPage(),
-                'total'        => $paginator->total(),
-                'last_page'    => $paginator->lastPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+                'last_page' => $paginator->lastPage(),
             ],
         ]);
     }
@@ -59,7 +59,7 @@ class NotificationController extends Controller
         return response()->json([
             'data' => [
                 'message' => 'Semua notifikasi ditandai sudah dibaca.',
-                'count'   => $updated,
+                'count' => $updated,
             ],
         ]);
     }

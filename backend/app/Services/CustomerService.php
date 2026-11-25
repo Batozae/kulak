@@ -20,13 +20,14 @@ class CustomerService
     public function create(User $user, array $data): Customer
     {
         $data['business_id'] = $user->business_id;
+
         return $this->customers->create($data);
     }
 
     public function update(User $user, int $id, array $data): Customer
     {
         $customer = $this->customers->findInBusiness($id, $user->business_id);
-        if (!$customer) {
+        if (! $customer) {
             throw new NotFoundHttpException('Pelanggan tidak ditemukan.');
         }
 

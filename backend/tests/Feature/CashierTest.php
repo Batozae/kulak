@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\CashierPaySetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -45,7 +44,7 @@ class CashierTest extends TestCase
         Sanctum::actingAs($owner);
 
         $res = $this->postJson('/api/cashiers', [
-            'name'     => 'Kasir Baru',
+            'name' => 'Kasir Baru',
             'username' => 'kasir.baru',
         ])->assertCreated();
 
@@ -60,19 +59,19 @@ class CashierTest extends TestCase
         Sanctum::actingAs($owner);
 
         $this->postJson('/api/cashiers', [
-            'name'     => 'Kasir X',
+            'name' => 'Kasir X',
             'username' => 'HURUF_BESAR', // regex gagal
         ])->assertUnprocessable()->assertJsonValidationErrors('username');
     }
 
     public function test_create_cashier_username_must_be_globally_unique(): void
     {
-        $owner  = User::factory()->create();
+        $owner = User::factory()->create();
         User::factory()->cashier()->create(['username' => 'samausername']);
         Sanctum::actingAs($owner);
 
         $this->postJson('/api/cashiers', [
-            'name'     => 'Kasir Lain',
+            'name' => 'Kasir Lain',
             'username' => 'samausername',
         ])->assertUnprocessable()->assertJsonValidationErrors('username');
     }
@@ -81,7 +80,7 @@ class CashierTest extends TestCase
 
     public function test_owner_can_update_cashier(): void
     {
-        $owner  = User::factory()->create();
+        $owner = User::factory()->create();
         $cashier = User::factory()->cashier()->create(['business_id' => $owner->business_id]);
         Sanctum::actingAs($owner);
 
@@ -92,10 +91,10 @@ class CashierTest extends TestCase
 
     public function test_deactivate_cashier_deletes_tokens(): void
     {
-        $owner  = User::factory()->create();
+        $owner = User::factory()->create();
         $cashier = User::factory()->cashier()->create([
             'business_id' => $owner->business_id,
-            'is_active'   => true,
+            'is_active' => true,
         ]);
         $cashier->createToken('test');
         $this->assertSame(1, $cashier->tokens()->count());
@@ -109,8 +108,8 @@ class CashierTest extends TestCase
 
     public function test_update_cashier_from_other_business_returns_404(): void
     {
-        $owner  = User::factory()->create();
-        $other  = User::factory()->cashier()->create(); // bisnis lain
+        $owner = User::factory()->create();
+        $other = User::factory()->cashier()->create(); // bisnis lain
         Sanctum::actingAs($owner);
 
         $this->putJson("/api/cashiers/{$other->id}", ['name' => 'Bajak'])->assertNotFound();
@@ -120,9 +119,9 @@ class CashierTest extends TestCase
 
     public function test_reset_pin_returns_temp_pin_and_clears_tokens(): void
     {
-        $owner  = User::factory()->create();
+        $owner = User::factory()->create();
         $cashier = User::factory()->cashier()->create([
-            'business_id'    => $owner->business_id,
+            'business_id' => $owner->business_id,
             'must_change_pin' => false,
         ]);
         $cashier->createToken('tok');
@@ -139,7 +138,7 @@ class CashierTest extends TestCase
 
     public function test_get_pay_setting_returns_null_when_none(): void
     {
-        $owner  = User::factory()->create();
+        $owner = User::factory()->create();
         $cashier = User::factory()->cashier()->create(['business_id' => $owner->business_id]);
         Sanctum::actingAs($owner);
 
@@ -150,18 +149,18 @@ class CashierTest extends TestCase
 
     public function test_update_pay_setting_inserts_new_row_and_returns_latest(): void
     {
-        $owner  = User::factory()->create();
+        $owner = User::factory()->create();
         $cashier = User::factory()->cashier()->create(['business_id' => $owner->business_id]);
         Sanctum::actingAs($owner);
 
         $this->putJson("/api/cashiers/{$cashier->id}/pay-setting", [
-            'hourly_rate'    => 15000,
+            'hourly_rate' => 15000,
             'commission_pct' => 2.5,
         ])->assertOk()->assertJsonPath('data.hourly_rate', 15000);
 
         // Update lagi -> baris baru
         $this->putJson("/api/cashiers/{$cashier->id}/pay-setting", [
-            'hourly_rate'    => 20000,
+            'hourly_rate' => 20000,
             'commission_pct' => 3.0,
         ])->assertOk()->assertJsonPath('data.hourly_rate', 20000);
 
@@ -170,14 +169,13 @@ class CashierTest extends TestCase
 
     public function test_pay_setting_validates_commission_range(): void
     {
-        $owner  = User::factory()->create();
+        $owner = User::factory()->create();
         $cashier = User::factory()->cashier()->create(['business_id' => $owner->business_id]);
         Sanctum::actingAs($owner);
 
         $this->putJson("/api/cashiers/{$cashier->id}/pay-setting", [
-            'hourly_rate'    => 10000,
+            'hourly_rate' => 10000,
             'commission_pct' => 150, // invalid
         ])->assertUnprocessable()->assertJsonValidationErrors('commission_pct');
     }
 }
-

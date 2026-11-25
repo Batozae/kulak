@@ -33,13 +33,13 @@ class Sale extends Model
     protected function casts(): array
     {
         return [
-            'subtotal'       => 'integer',
+            'subtotal' => 'integer',
             'discount_total' => 'integer',
-            'total'          => 'integer',
-            'cost_total'     => 'integer',
-            'paid_total'     => 'integer',
-            'change_amount'  => 'integer',
-            'completed_at'   => 'datetime',
+            'total' => 'integer',
+            'cost_total' => 'integer',
+            'paid_total' => 'integer',
+            'change_amount' => 'integer',
+            'completed_at' => 'datetime',
         ];
     }
 

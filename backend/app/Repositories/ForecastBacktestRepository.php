@@ -22,6 +22,7 @@ class ForecastBacktestRepository
         if ($rows === []) {
             ForecastBacktest::where('business_id', $businessId)->where('product_id', $productId)
                 ->whereDate('computed_on', $computedOn)->delete();
+
             return;
         }
 

@@ -21,7 +21,7 @@ class AuditLog extends Model
     {
         return [
             'before' => 'array',
-            'after'  => 'array',
+            'after' => 'array',
         ];
     }
 

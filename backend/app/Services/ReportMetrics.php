@@ -53,22 +53,22 @@ class ReportMetrics
 
     public static function empty(): self
     {
-        return new self();
+        return new self;
     }
 
     public function toArray(): array
     {
         return [
-            'gross_sales'    => $this->gross_sales,
-            'refunds_total'  => $this->refunds_total,
-            'net_sales'      => $this->net_sales,
-            'cogs'           => $this->cogs,
-            'gross_profit'   => $this->gross_profit,
-            'margin_pct'     => $this->margin_pct,
-            'transactions'   => $this->transactions,
-            'voided_count'   => $this->voided_count,
-            'avg_basket'     => $this->avg_basket,
-            'items_sold'     => $this->items_sold,
+            'gross_sales' => $this->gross_sales,
+            'refunds_total' => $this->refunds_total,
+            'net_sales' => $this->net_sales,
+            'cogs' => $this->cogs,
+            'gross_profit' => $this->gross_profit,
+            'margin_pct' => $this->margin_pct,
+            'transactions' => $this->transactions,
+            'voided_count' => $this->voided_count,
+            'avg_basket' => $this->avg_basket,
+            'items_sold' => $this->items_sold,
             'discount_total' => $this->discount_total,
         ];
     }

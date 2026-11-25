@@ -29,7 +29,7 @@ class CategoryService
             $data['business_id'] = $user->business_id;
             $category = $this->categories->create($data);
 
-            if (!empty($productIds)) {
+            if (! empty($productIds)) {
                 Product::where('business_id', $user->business_id)
                     ->whereIn('id', $productIds)
                     ->update(['category_id' => $category->id]);
@@ -43,7 +43,7 @@ class CategoryService
     {
         return DB::transaction(function () use ($user, $id, $data) {
             $category = $this->categories->findInBusiness($id, $user->business_id);
-            if (!$category) {
+            if (! $category) {
                 throw new NotFoundHttpException('Kategori tidak ditemukan.');
             }
 
@@ -52,7 +52,7 @@ class CategoryService
 
             $updated = $this->categories->update($category, $data);
 
-            if (!empty($productIds)) {
+            if (! empty($productIds)) {
                 Product::where('business_id', $user->business_id)
                     ->whereIn('id', $productIds)
                     ->update(['category_id' => $updated->id]);
@@ -65,7 +65,7 @@ class CategoryService
     public function delete(User $user, int $id): void
     {
         $category = $this->categories->findInBusiness($id, $user->business_id);
-        if (!$category) {
+        if (! $category) {
             throw new NotFoundHttpException('Kategori tidak ditemukan.');
         }
 

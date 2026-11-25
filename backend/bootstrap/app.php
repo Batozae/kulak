@@ -18,8 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'pin.changed' => PinChangedMiddleware::class,
-            'owner'       => OwnerMiddleware::class,
-            'cashier'     => CashierMiddleware::class,
+            'owner' => OwnerMiddleware::class,
+            'cashier' => CashierMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

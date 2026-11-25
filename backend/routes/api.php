@@ -1,41 +1,43 @@
 <?php
 
+use App\Http\Controllers\Api\ApprovalController;
+use App\Http\Controllers\Api\AttendanceController;
+use App\Http\Controllers\Api\AuditLogController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BusinessController;
 use App\Http\Controllers\Api\CashierController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\MediaController;
+use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\PredictionController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\PromoController;
+use App\Http\Controllers\Api\PurchaseInvoiceController;
+use App\Http\Controllers\Api\ReportController;
+use App\Http\Controllers\Api\ReturnRequestController;
 use App\Http\Controllers\Api\SaleController;
 use App\Http\Controllers\Api\ShiftController;
+use App\Http\Controllers\Api\StockController;
 use App\Http\Controllers\Api\SupplierController;
 use App\Http\Middleware\CashierMiddleware;
 use App\Http\Middleware\OwnerMiddleware;
 use App\Http\Middleware\PinChangedMiddleware;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\NotificationController;
-use App\Http\Controllers\Api\PurchaseInvoiceController;
-use App\Http\Controllers\Api\StockController;
-use App\Http\Controllers\Api\ApprovalController;
-use App\Http\Controllers\Api\AttendanceController;
-use App\Http\Controllers\Api\ReturnRequestController;
-use App\Http\Controllers\Api\PredictionController;
-use App\Http\Controllers\Api\ReportController;
-use App\Http\Controllers\Api\AuditLogController;
 
 // ─── Publik ───────────────────────────────────────────────────────────────────
-Route::post('/register', [AuthController::class, 'register']);
+Route::post('/register', [AuthController::class, 'register'])
+    ->middleware(ThrottleRequests::class.':5,1');
 Route::post('/register/verify', [AuthController::class, 'verifyOtp'])
-    ->middleware(\Illuminate\Routing\Middleware\ThrottleRequests::class.':3,1');
+    ->middleware(ThrottleRequests::class.':3,1');
 Route::post('/register/resend', [AuthController::class, 'resendOtp'])
-    ->middleware(\Illuminate\Routing\Middleware\ThrottleRequests::class.':3,1');
+    ->middleware(ThrottleRequests::class.':3,1');
 
 Route::post('/login', [AuthController::class, 'login'])
-    ->middleware(\Illuminate\Routing\Middleware\ThrottleRequests::class.':5,1');
+    ->middleware(ThrottleRequests::class.':5,1');
 Route::post('/login/cashier', [AuthController::class, 'loginCashier'])
-    ->middleware(\Illuminate\Routing\Middleware\ThrottleRequests::class.':5,1');
+    ->middleware(ThrottleRequests::class.':5,1');
 
 // Media publik (tanpa auth, di dalam /api agar kena CORS)
 Route::get('/media/products/{business_id}/{filename}', [MediaController::class, 'showProductImage']);
@@ -45,9 +47,9 @@ Route::middleware('auth:sanctum')->group(function () {
     // Tanpa pin.changed
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/me/pin', [AuthController::class, 'updatePin'])
-        ->middleware(\Illuminate\Routing\Middleware\ThrottleRequests::class.':5,1');
+        ->middleware(ThrottleRequests::class.':5,1');
     Route::post('/me/pin/verify', [AuthController::class, 'verifyPin'])
-        ->middleware(\Illuminate\Routing\Middleware\ThrottleRequests::class.':5,1');
+        ->middleware(ThrottleRequests::class.':5,1');
     Route::post('/logout', [AuthController::class, 'logout']);
 
     // Dengan pin.changed

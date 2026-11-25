@@ -18,10 +18,10 @@ class OtpCode extends Model
     protected function casts(): array
     {
         return [
-            'payload'    => 'array',
+            'payload' => 'array',
             'expires_at' => 'datetime',
-            'used_at'    => 'datetime',
-            'attempts'   => 'integer',
+            'used_at' => 'datetime',
+            'attempts' => 'integer',
         ];
     }
 

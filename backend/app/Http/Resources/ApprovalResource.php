@@ -26,6 +26,7 @@ class ApprovalResource extends JsonResource
             'invoice_no' => $sale?->invoice_no,
             'items' => collect($payload['items'] ?? [])->map(function (array $item) use ($saleItems) {
                 $saleItem = $saleItems->get((int) ($item['sale_item_id'] ?? 0));
+
                 return [
                     'name' => $saleItem?->name_snapshot,
                     'qty' => (int) ($item['qty'] ?? 0),

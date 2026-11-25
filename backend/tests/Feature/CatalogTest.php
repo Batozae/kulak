@@ -6,7 +6,6 @@ use App\Models\AuditLog;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\Product;
-use App\Models\Promo;
 use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -28,20 +27,20 @@ class CatalogTest extends TestCase
 
         $otherCategory = Category::create([
             'business_id' => $otherOwner->business_id,
-            'name'        => 'Kategori Luar',
+            'name' => 'Kategori Luar',
         ]);
         $otherSupplier = Supplier::create([
             'business_id' => $otherOwner->business_id,
-            'name'        => 'Supplier Luar',
+            'name' => 'Supplier Luar',
         ]);
 
         Sanctum::actingAs($owner);
 
         // Kategori bisnis lain -> 422
         $this->postJson('/api/products', [
-            'name'        => 'Produk A',
+            'name' => 'Produk A',
             'category_id' => $otherCategory->id,
-            'sell_price'  => 10000,
+            'sell_price' => 10000,
         ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('category_id');
@@ -49,14 +48,14 @@ class CatalogTest extends TestCase
         // Supplier bisnis lain -> 422
         $ownCategory = Category::create([
             'business_id' => $owner->business_id,
-            'name'        => 'Kategori Sendiri',
+            'name' => 'Kategori Sendiri',
         ]);
 
         $this->postJson('/api/products', [
-            'name'        => 'Produk B',
+            'name' => 'Produk B',
             'category_id' => $ownCategory->id,
             'supplier_id' => $otherSupplier->id,
-            'sell_price'  => 10000,
+            'sell_price' => 10000,
         ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('supplier_id');
@@ -69,15 +68,15 @@ class CatalogTest extends TestCase
 
         $otherCategory = Category::create([
             'business_id' => $otherOwner->business_id,
-            'name'        => 'Kategori Luar',
+            'name' => 'Kategori Luar',
         ]);
 
         $otherProduct = Product::create([
             'business_id' => $otherOwner->business_id,
             'category_id' => $otherCategory->id,
-            'name'        => 'Produk Milik Toko Lain',
-            'sell_price'  => 5000,
-            'avg_cost'    => 3000,
+            'name' => 'Produk Milik Toko Lain',
+            'sell_price' => 5000,
+            'avg_cost' => 3000,
         ]);
 
         Sanctum::actingAs($owner);
@@ -99,17 +98,17 @@ class CatalogTest extends TestCase
         $cashier = User::factory()->cashier()->create(['must_change_pin' => false]);
         $category = Category::create([
             'business_id' => $cashier->business_id,
-            'name'        => 'Snack',
+            'name' => 'Snack',
         ]);
 
         $product = Product::create([
-            'business_id'       => $cashier->business_id,
-            'category_id'       => $category->id,
-            'name'              => 'Keripik',
-            'sell_price'        => 5000,
-            'avg_cost'          => 3000,
-            'unit'              => 'bungkus',
-            'min_stock'         => 10,
+            'business_id' => $cashier->business_id,
+            'category_id' => $category->id,
+            'name' => 'Keripik',
+            'sell_price' => 5000,
+            'avg_cost' => 3000,
+            'unit' => 'bungkus',
+            'min_stock' => 10,
             'target_cover_days' => 5,
         ]);
 
@@ -143,21 +142,21 @@ class CatalogTest extends TestCase
         $cashier = User::factory()->cashier()->create(['must_change_pin' => false]);
         $category = Category::create([
             'business_id' => $cashier->business_id,
-            'name'        => 'Kategori A',
+            'name' => 'Kategori A',
         ]);
         $product = Product::create([
             'business_id' => $cashier->business_id,
             'category_id' => $category->id,
-            'name'        => 'Produk A',
-            'sell_price'  => 5000,
+            'name' => 'Produk A',
+            'sell_price' => 5000,
         ]);
 
         Sanctum::actingAs($cashier);
 
         $this->postJson('/api/products', [
-            'name'        => 'Baru',
+            'name' => 'Baru',
             'category_id' => $category->id,
-            'sell_price'  => 5000,
+            'sell_price' => 5000,
         ])->assertForbidden();
 
         $this->putJson("/api/products/{$product->id}", [
@@ -179,19 +178,19 @@ class CatalogTest extends TestCase
 
         // Tanpa menyebut unit -> default 'pcs'
         $res1 = $this->postJson('/api/products', [
-            'name'        => 'Produk Tanpa Unit',
+            'name' => 'Produk Tanpa Unit',
             'category_id' => $cat->id,
-            'sell_price'  => 1000,
+            'sell_price' => 1000,
         ])->assertCreated();
 
         $this->assertSame('pcs', $res1->json('data.unit'));
 
         // Dengan menyebut unit -> sesuai input
         $res2 = $this->postJson('/api/products', [
-            'name'        => 'Produk Botol',
+            'name' => 'Produk Botol',
             'category_id' => $cat->id,
-            'sell_price'  => 2000,
-            'unit'        => 'botol',
+            'sell_price' => 2000,
+            'unit' => 'botol',
         ])->assertCreated();
 
         $this->assertSame('botol', $res2->json('data.unit'));
@@ -211,27 +210,27 @@ class CatalogTest extends TestCase
         Product::create([
             'business_id' => $ownerB->business_id,
             'category_id' => $catB->id,
-            'name'        => 'Produk Toko B',
-            'barcode'     => '89912345',
-            'sell_price'  => 5000,
+            'name' => 'Produk Toko B',
+            'barcode' => '89912345',
+            'sell_price' => 5000,
         ]);
 
         Sanctum::actingAs($ownerA);
 
         // Bisnis A membuat produk dengan barcode yang SAMA -> Sukses (201)
         $this->postJson('/api/products', [
-            'name'        => 'Produk Toko A',
+            'name' => 'Produk Toko A',
             'category_id' => $catA->id,
-            'barcode'     => '89912345',
-            'sell_price'  => 6000,
+            'barcode' => '89912345',
+            'sell_price' => 6000,
         ])->assertCreated();
 
         // Bisnis A membuat produk LAGI dengan barcode yang sama -> Gagal (422)
         $this->postJson('/api/products', [
-            'name'        => 'Produk Toko A Duplikat',
+            'name' => 'Produk Toko A Duplikat',
             'category_id' => $catA->id,
-            'barcode'     => '89912345',
-            'sell_price'  => 7000,
+            'barcode' => '89912345',
+            'sell_price' => 7000,
         ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('barcode');
@@ -248,10 +247,10 @@ class CatalogTest extends TestCase
 
         // POST dengan stock_qty = 999
         $res = $this->postJson('/api/products', [
-            'name'        => 'Barang A',
+            'name' => 'Barang A',
             'category_id' => $cat->id,
-            'sell_price'  => 10000,
-            'stock_qty'   => 999,
+            'sell_price' => 10000,
+            'stock_qty' => 999,
         ])->assertCreated();
 
         $productId = $res->json('data.id');
@@ -276,9 +275,9 @@ class CatalogTest extends TestCase
         $product = Product::create([
             'business_id' => $owner->business_id,
             'category_id' => $cat->id,
-            'name'        => 'Barang Ada Stok',
-            'sell_price'  => 10000,
-            'avg_cost'    => 5000,
+            'name' => 'Barang Ada Stok',
+            'sell_price' => 10000,
+            'avg_cost' => 5000,
         ]);
         $product->forceFill(['stock_qty' => 10])->save();
 
@@ -300,9 +299,9 @@ class CatalogTest extends TestCase
         $product = Product::create([
             'business_id' => $owner->business_id,
             'category_id' => $cat->id,
-            'name'        => 'Barang Nol Stok',
-            'sell_price'  => 10000,
-            'avg_cost'    => 5000,
+            'name' => 'Barang Nol Stok',
+            'sell_price' => 10000,
+            'avg_cost' => 5000,
         ]);
         $product->forceFill(['stock_qty' => 0])->save();
 
@@ -326,16 +325,16 @@ class CatalogTest extends TestCase
         $product = Product::create([
             'business_id' => $owner->business_id,
             'category_id' => $cat->id,
-            'name'        => 'Barang Audit',
-            'sell_price'  => 10000,
-            'avg_cost'    => 5000,
+            'name' => 'Barang Audit',
+            'sell_price' => 10000,
+            'avg_cost' => 5000,
         ]);
 
         Sanctum::actingAs($owner);
 
         $this->putJson("/api/products/{$product->id}", [
             'sell_price' => 12000,
-            'avg_cost'   => 6000,
+            'avg_cost' => 6000,
         ])->assertOk();
 
         $log = AuditLog::where('action', 'product.price_update')->latest()->first();
@@ -358,8 +357,8 @@ class CatalogTest extends TestCase
         Product::create([
             'business_id' => $owner->business_id,
             'category_id' => $category->id,
-            'name'        => 'Produk Penjaga',
-            'sell_price'  => 5000,
+            'name' => 'Produk Penjaga',
+            'sell_price' => 5000,
         ]);
 
         Sanctum::actingAs($owner);
@@ -378,8 +377,8 @@ class CatalogTest extends TestCase
             'business_id' => $owner->business_id,
             'category_id' => $category->id,
             'supplier_id' => $supplier->id,
-            'name'        => 'Produk Ber-supplier',
-            'sell_price'  => 5000,
+            'name' => 'Produk Ber-supplier',
+            'sell_price' => 5000,
         ]);
 
         Sanctum::actingAs($owner);
@@ -398,19 +397,19 @@ class CatalogTest extends TestCase
 
         // Daftar pelanggan pertama dengan nomor "+62 812-3456-7890" -> disimpan "081234567890"
         $res = $this->postJson('/api/customers', [
-            'name'  => 'Pelanggan 1',
+            'name' => 'Pelanggan 1',
             'phone' => '+62 812-3456-7890',
         ])->assertCreated();
 
         $this->assertSame('081234567890', $res->json('data.phone'));
         $this->assertDatabaseHas('customers', [
             'business_id' => $owner->business_id,
-            'phone'       => '081234567890',
+            'phone' => '081234567890',
         ]);
 
         // Daftar pelanggan kedua dengan bentuk nomor lokal "081234567890" -> duplikat 422
         $this->postJson('/api/customers', [
-            'name'  => 'Pelanggan 2',
+            'name' => 'Pelanggan 2',
             'phone' => '081234567890',
         ])
             ->assertUnprocessable()
@@ -418,7 +417,7 @@ class CatalogTest extends TestCase
 
         // Daftar pelanggan dengan panjang nomor di luar 9-15 digit -> 422
         $this->postJson('/api/customers', [
-            'name'  => 'Pelanggan Pendek',
+            'name' => 'Pelanggan Pendek',
             'phone' => '12345',
         ])
             ->assertUnprocessable()
@@ -433,7 +432,7 @@ class CatalogTest extends TestCase
 
         $owner = User::factory()->create();
         $cashier = User::factory()->cashier()->create([
-            'business_id'     => $owner->business_id,
+            'business_id' => $owner->business_id,
             'must_change_pin' => false,
         ]);
 
@@ -441,8 +440,8 @@ class CatalogTest extends TestCase
         $product = Product::create([
             'business_id' => $owner->business_id,
             'category_id' => $cat->id,
-            'name'        => 'Chiki',
-            'sell_price'  => 2000,
+            'name' => 'Chiki',
+            'sell_price' => 2000,
         ]);
 
         // Kasir coba upload -> 403
@@ -529,27 +528,27 @@ class CatalogTest extends TestCase
         $productA1 = Product::create([
             'business_id' => $ownerA->business_id,
             'category_id' => $catA1->id,
-            'name'        => 'Produk Milik A1',
-            'sell_price'  => 1000,
+            'name' => 'Produk Milik A1',
+            'sell_price' => 1000,
         ]);
         $productA2 = Product::create([
             'business_id' => $ownerA->business_id,
             'category_id' => $catA1->id,
-            'name'        => 'Produk Milik A2',
-            'sell_price'  => 2000,
+            'name' => 'Produk Milik A2',
+            'sell_price' => 2000,
         ]);
         $productB = Product::create([
             'business_id' => $ownerB->business_id,
             'category_id' => $catB->id,
-            'name'        => 'Produk Milik B',
-            'sell_price'  => 3000,
+            'name' => 'Produk Milik B',
+            'sell_price' => 3000,
         ]);
 
         Sanctum::actingAs($ownerA);
 
         // Input product_ids milik bisnis lain -> 422
         $this->postJson('/api/categories', [
-            'name'        => 'Kategori Baru Gagal',
+            'name' => 'Kategori Baru Gagal',
             'product_ids' => [$productB->id],
         ])
             ->assertUnprocessable()
@@ -557,7 +556,7 @@ class CatalogTest extends TestCase
 
         // POST /categories dengan product_ids valid memindahkan produk
         $res = $this->postJson('/api/categories', [
-            'name'        => 'Kategori A2 Pindahan',
+            'name' => 'Kategori A2 Pindahan',
             'product_ids' => [$productA1->id, $productA2->id],
         ])->assertCreated();
 
@@ -569,7 +568,7 @@ class CatalogTest extends TestCase
         // PUT /categories dengan product_ids
         $catA3 = Category::create(['business_id' => $ownerA->business_id, 'name' => 'Kategori A3']);
         $this->putJson("/api/categories/{$catA3->id}", [
-            'name'        => 'Kategori A3 Updated',
+            'name' => 'Kategori A3 Updated',
             'product_ids' => [$productA1->id],
         ])->assertOk()->assertJsonPath('data.products_count', 1);
 

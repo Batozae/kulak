@@ -12,10 +12,8 @@ class PricingService
     /**
      * Hitung harga dan diskon untuk kumpulan item barang.
      *
-     * @param array<int, array{product_id: int, qty: int}> $items
-     * @param Carbon $now
-     * @param int $businessId
-     * @param Collection<int, Product> $productsById
+     * @param  array<int, array{product_id: int, qty: int}>  $items
+     * @param  Collection<int, Product>  $productsById
      * @return array{
      *     items: array<int, array{
      *         product: Product,
@@ -93,9 +91,9 @@ class PricingService
             }
 
             $lineItems[] = [
-                'product'  => $product,
-                'qty'      => $qty,
-                'price'    => $price,
+                'product' => $product,
+                'qty' => $qty,
+                'price' => $price,
                 'subtotal' => $lineSubtotal,
                 'discount' => $bestDiscount,
                 'promo_id' => $bestPromoId,
@@ -136,13 +134,13 @@ class PricingService
         $total = max(0, $subtotal - $discountTotal);
 
         return [
-            'items'                  => $lineItems,
-            'subtotal'               => $subtotal,
+            'items' => $lineItems,
+            'subtotal' => $subtotal,
             'product_discount_total' => $productDiscountTotal,
-            'transaction_promo_id'   => $bestTxPromoId,
-            'transaction_discount'   => $bestTxDiscount,
-            'discount_total'         => $discountTotal,
-            'total'                  => $total,
+            'transaction_promo_id' => $bestTxPromoId,
+            'transaction_discount' => $bestTxDiscount,
+            'discount_total' => $discountTotal,
+            'total' => $total,
         ];
     }
 }

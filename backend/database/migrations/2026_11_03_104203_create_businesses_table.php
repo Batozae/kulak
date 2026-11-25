@@ -11,17 +11,17 @@ return new class extends Migration
      */
     public function up(): void
     {
-    Schema::create('businesses', function (Blueprint $table) {
-        $table->id();
-        $table->string('name');
-        $table->string('address')->nullable();
-        $table->string('phone')->nullable();
-        $table->timestamps();
+        Schema::create('businesses', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('address')->nullable();
+            $table->string('phone')->nullable();
+            $table->timestamps();
         });
     }
 
-public function down(): void
+    public function down(): void
     {
-    Schema::dropIfExists('businesses');
+        Schema::dropIfExists('businesses');
     }
 };

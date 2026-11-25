@@ -41,12 +41,12 @@ class ShiftService
 
             try {
                 $shift = Shift::create([
-                    'business_id'  => $user->business_id,
-                    'user_id'      => $user->id,
-                    'opened_at'    => now(),
+                    'business_id' => $user->business_id,
+                    'user_id' => $user->id,
+                    'opened_at' => now(),
                     'opening_cash' => $data['opening_cash'],
-                    'status'       => 'open',
-                    'open_lock'    => 1,
+                    'status' => 'open',
+                    'open_lock' => 1,
                 ]);
 
                 return $shift->refresh();
@@ -73,7 +73,7 @@ class ShiftService
                 ->lockForUpdate()
                 ->first();
 
-            if (!$shift) {
+            if (! $shift) {
                 throw new ConflictHttpException('Tidak ada shift aktif yang dapat ditutup.');
             }
 
@@ -90,13 +90,13 @@ class ShiftService
 
             $shift->update([
                 'expected_cash' => $expected,
-                'counted_cash'  => $counted,
-                'difference'    => $difference,
-                'closed_at'     => now(),
-                'closed_by'     => $user->id,
-                'close_note'    => $closeNote,
-                'status'        => 'closed',
-                'open_lock'     => null,
+                'counted_cash' => $counted,
+                'difference' => $difference,
+                'closed_at' => now(),
+                'closed_by' => $user->id,
+                'close_note' => $closeNote,
+                'status' => 'closed',
+                'open_lock' => null,
             ]);
 
             if ($difference !== 0) {
@@ -123,7 +123,7 @@ class ShiftService
                 ->lockForUpdate()
                 ->first();
 
-            if (!$shift) {
+            if (! $shift) {
                 throw new NotFoundHttpException('Shift tidak ditemukan.');
             }
 
@@ -142,13 +142,13 @@ class ShiftService
 
             $shift->update([
                 'expected_cash' => $expected,
-                'counted_cash'  => $counted,
-                'difference'    => $difference,
-                'closed_at'     => now(),
-                'closed_by'     => $owner->id,
-                'close_note'    => $closeNote,
-                'status'        => 'force_closed',
-                'open_lock'     => null,
+                'counted_cash' => $counted,
+                'difference' => $difference,
+                'closed_at' => now(),
+                'closed_by' => $owner->id,
+                'close_note' => $closeNote,
+                'status' => 'force_closed',
+                'open_lock' => null,
             ]);
 
             $refreshed = $shift->refresh();
@@ -158,10 +158,10 @@ class ShiftService
                 $refreshed,
                 ['status' => $beforeStatus],
                 [
-                    'status'        => 'force_closed',
+                    'status' => 'force_closed',
                     'expected_cash' => $expected,
-                    'counted_cash'  => $counted,
-                    'close_note'    => $closeNote,
+                    'counted_cash' => $counted,
+                    'close_note' => $closeNote,
                 ]
             );
 
@@ -189,7 +189,7 @@ class ShiftService
                 ->lockForUpdate()
                 ->first();
 
-            if (!$shift) {
+            if (! $shift) {
                 throw new ConflictHttpException('Tidak ada shift aktif untuk mencatat mutasi kas.');
             }
 
@@ -237,7 +237,7 @@ class ShiftService
             $shift = $this->shifts->findForUserInBusiness($id, $user->id, $user->business_id);
         }
 
-        if (!$shift) {
+        if (! $shift) {
             throw new NotFoundHttpException('Shift tidak ditemukan.');
         }
 

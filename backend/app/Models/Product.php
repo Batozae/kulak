@@ -29,13 +29,13 @@ class Product extends Model
     protected function casts(): array
     {
         return [
-            'sell_price'        => 'integer',
-            'avg_cost'          => 'integer',
-            'stock_qty'         => 'integer',
-            'min_stock'         => 'integer',
+            'sell_price' => 'integer',
+            'avg_cost' => 'integer',
+            'stock_qty' => 'integer',
+            'min_stock' => 'integer',
             'target_cover_days' => 'integer',
-            'first_stocked_at'  => 'datetime',
-            'is_active'         => 'boolean',
+            'first_stocked_at' => 'datetime',
+            'is_active' => 'boolean',
         ];
     }
 

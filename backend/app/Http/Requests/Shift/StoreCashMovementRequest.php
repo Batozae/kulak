@@ -15,7 +15,7 @@ class StoreCashMovementRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'type'   => ['required', 'string', Rule::in(['in', 'out'])],
+            'type' => ['required', 'string', Rule::in(['in', 'out'])],
             'amount' => ['required', 'integer', 'min:1'],
             'reason' => ['required', 'string', 'max:255'],
         ];

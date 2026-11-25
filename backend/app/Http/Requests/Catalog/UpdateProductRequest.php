@@ -18,19 +18,19 @@ class UpdateProductRequest extends FormRequest
         $productId = $this->route('id') ?? $this->route('product');
 
         return [
-            'name'              => ['sometimes', 'required', 'string', 'max:255'],
-            'category_id'       => [
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'category_id' => [
                 'sometimes',
                 'required',
                 'integer',
                 Rule::exists('categories', 'id')->where('business_id', $businessId),
             ],
-            'supplier_id'       => [
+            'supplier_id' => [
                 'nullable',
                 'integer',
                 Rule::exists('suppliers', 'id')->where('business_id', $businessId),
             ],
-            'barcode'           => [
+            'barcode' => [
                 'nullable',
                 'string',
                 'max:100',
@@ -38,12 +38,12 @@ class UpdateProductRequest extends FormRequest
                     ->where('business_id', $businessId)
                     ->ignore($productId),
             ],
-            'sell_price'        => ['sometimes', 'required', 'integer', 'min:0'],
-            'avg_cost'          => ['sometimes', 'nullable', 'integer', 'min:0'],
-            'unit'              => ['sometimes', 'required', 'string', 'max:20'],
-            'min_stock'         => ['sometimes', 'nullable', 'integer', 'min:0'],
+            'sell_price' => ['sometimes', 'required', 'integer', 'min:0'],
+            'avg_cost' => ['sometimes', 'nullable', 'integer', 'min:0'],
+            'unit' => ['sometimes', 'required', 'string', 'max:20'],
+            'min_stock' => ['sometimes', 'nullable', 'integer', 'min:0'],
             'target_cover_days' => ['sometimes', 'nullable', 'integer', 'min:0'],
-            'is_active'         => ['sometimes', 'nullable', 'boolean'],
+            'is_active' => ['sometimes', 'nullable', 'boolean'],
         ];
     }
 }

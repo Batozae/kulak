@@ -3,9 +3,7 @@
 namespace App\Services;
 
 use App\Models\Sale;
-use App\Models\SaleItem;
 use App\Repositories\SaleReturnRepository;
-use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
@@ -32,7 +30,7 @@ class ReturnAmountCalculator
         foreach ($requestedItems as $requested) {
             $item = $saleItems->get((int) $requested['sale_item_id']);
             $qty = (int) $requested['qty'];
-            if (!$item || $qty < 1) {
+            if (! $item || $qty < 1) {
                 throw ValidationException::withMessages(['items' => ['Item pengembalian tidak valid.']]);
             }
             $alreadyQty = (int) $returnedQty->get($item->id, 0);
@@ -58,15 +56,21 @@ class ReturnAmountCalculator
         foreach ($saleItems as $item) {
             $remainingByItem[$item->id] = $lineNet[$item->id] - $this->returns->returnedAmountForItem($item);
             $qtyForItem = 0;
-            foreach ($itemRows as $row) if ($row['item']->id === $item->id) $qtyForItem += $row['qty'];
-            if ((int) $returnedQty->get($item->id, 0) + $qtyForItem < (int) $item->qty) $allQtyReturned = false;
+            foreach ($itemRows as $row) {
+                if ($row['item']->id === $item->id) {
+                    $qtyForItem += $row['qty'];
+                }
+            }
+            if ((int) $returnedQty->get($item->id, 0) + $qtyForItem < (int) $item->qty) {
+                $allQtyReturned = false;
+            }
         }
 
         $amounts = [];
         $allocated = 0;
         foreach ($itemRows as $row) {
             $item = $row['item'];
-            $fullLine = $row['qty'] + $row['already_qty'] >= (int) $item->qty;
+            $fullLine = (int) $item->qty <= $row['qty'] + $row['already_qty'];
             $base = $fullLine
                 ? max(0, $remainingByItem[$item->id])
                 : intdiv($lineNet[$item->id] * $row['qty'], (int) $item->qty);

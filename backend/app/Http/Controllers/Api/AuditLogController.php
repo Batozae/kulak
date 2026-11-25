@@ -19,12 +19,12 @@ class AuditLogController extends Controller
         $businessId = (int) $request->user()->business_id;
         $filters = $request->validated();
 
-        if (!empty($filters['user_id'])) {
+        if (! empty($filters['user_id'])) {
             $userExists = User::where('business_id', $businessId)
                 ->whereKey($filters['user_id'])
                 ->exists();
 
-            if (!$userExists) {
+            if (! $userExists) {
                 throw new NotFoundHttpException('User tidak ditemukan.');
             }
         }
@@ -42,11 +42,11 @@ class AuditLogController extends Controller
             'data' => AuditLogResource::collection($paginator->items()),
             'meta' => [
                 'current_page' => $paginator->currentPage(),
-                'per_page'     => $paginator->perPage(),
-                'total'        => $paginator->total(),
-                'last_page'    => $paginator->lastPage(),
-                'from'         => $range['from_string'],
-                'to'           => $range['to_string'],
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+                'last_page' => $paginator->lastPage(),
+                'from' => $range['from_string'],
+                'to' => $range['to_string'],
             ],
         ]);
     }

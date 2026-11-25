@@ -65,9 +65,9 @@ class ReportController extends Controller
             'data' => $data,
             'meta' => [
                 'granularity' => $granularity,
-                'from'        => $range['from_string'],
-                'to'          => $range['to_string'],
-                'total'       => count($data),
+                'from' => $range['from_string'],
+                'to' => $range['to_string'],
+                'total' => count($data),
             ],
         ]);
     }
@@ -86,9 +86,9 @@ class ReportController extends Controller
         return response()->json([
             'data' => $data,
             'meta' => [
-                'note'  => 'Diskon transaksi tidak dialokasikan ke item; total penjualan per kategori dapat sedikit melebihi net_sales bersih transaksi.',
-                'from'  => $range['from_string'],
-                'to'    => $range['to_string'],
+                'note' => 'Diskon transaksi tidak dialokasikan ke item; total penjualan per kategori dapat sedikit melebihi net_sales bersih transaksi.',
+                'from' => $range['from_string'],
+                'to' => $range['to_string'],
                 'total' => count($data),
             ],
         ]);
@@ -112,10 +112,10 @@ class ReportController extends Controller
         return response()->json([
             'data' => $data,
             'meta' => [
-                'sort'  => $sort,
+                'sort' => $sort,
                 'limit' => $limit,
-                'from'  => $range['from_string'],
-                'to'    => $range['to_string'],
+                'from' => $range['from_string'],
+                'to' => $range['to_string'],
                 'total' => count($data),
             ],
         ]);
@@ -135,8 +135,8 @@ class ReportController extends Controller
         return response()->json([
             'data' => $data,
             'meta' => [
-                'from'  => $range['from_string'],
-                'to'    => $range['to_string'],
+                'from' => $range['from_string'],
+                'to' => $range['to_string'],
             ],
         ]);
     }
@@ -176,9 +176,9 @@ class ReportController extends Controller
             'data' => $result['data'],
             'meta' => [
                 'summary' => $result['summary'],
-                'from'    => $range['from_string'],
-                'to'      => $range['to_string'],
-                'total'   => count($result['data']),
+                'from' => $range['from_string'],
+                'to' => $range['to_string'],
+                'total' => count($result['data']),
             ],
         ]);
     }
@@ -202,11 +202,11 @@ class ReportController extends Controller
             'data' => $result['data'],
             'meta' => [
                 'summary' => $result['summary'],
-                'sort'    => $sort,
-                'limit'   => $limit,
-                'from'    => $range['from_string'],
-                'to'      => $range['to_string'],
-                'total'   => count($result['data']),
+                'sort' => $sort,
+                'limit' => $limit,
+                'from' => $range['from_string'],
+                'to' => $range['to_string'],
+                'total' => count($result['data']),
             ],
         ]);
     }
@@ -218,7 +218,7 @@ class ReportController extends Controller
 
         if ($userId !== null) {
             $userExists = User::where('business_id', $businessId)->where('id', $userId)->exists();
-            if (!$userExists) {
+            if (! $userExists) {
                 abort(404, 'Kasir tidak ditemukan');
             }
         }
@@ -235,7 +235,7 @@ class ReportController extends Controller
             'data' => $data,
             'meta' => [
                 'from' => $range['from_string'],
-                'to'   => $range['to_string'],
+                'to' => $range['to_string'],
             ],
         ]);
     }
@@ -247,7 +247,7 @@ class ReportController extends Controller
 
         if ($userId !== null) {
             $userExists = User::where('business_id', $businessId)->where('id', $userId)->exists();
-            if (!$userExists) {
+            if (! $userExists) {
                 abort(404, 'Kasir tidak ditemukan');
             }
         }
@@ -263,8 +263,8 @@ class ReportController extends Controller
         return response()->json([
             'data' => $result['data'],
             'meta' => [
-                'from'          => $range['from_string'],
-                'to'            => $range['to_string'],
+                'from' => $range['from_string'],
+                'to' => $range['to_string'],
                 'total_pay_all' => $result['total_pay_all'],
             ],
         ]);

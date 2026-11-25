@@ -7,7 +7,9 @@ use App\Models\CashierPaySetting;
 use App\Models\User;
 use App\Repositories\CashierPaySettingRepository;
 use App\Repositories\UserRepository;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class CashierService
@@ -28,15 +30,15 @@ class CashierService
         $tempPin = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
         $cashier = User::create([
-            'business_id'    => $owner->business_id,
-            'role'           => UserRole::Cashier,
-            'name'           => $data['name'],
-            'username'       => $data['username'],
-            'email'          => null,
-            'password'       => Hash::make(\Illuminate\Support\Str::random(32)),
-            'pin'            => Hash::make($tempPin),
+            'business_id' => $owner->business_id,
+            'role' => UserRole::Cashier,
+            'name' => $data['name'],
+            'username' => $data['username'],
+            'email' => null,
+            'password' => Hash::make(Str::random(32)),
+            'pin' => Hash::make($tempPin),
             'must_change_pin' => true,
-            'is_active'      => true,
+            'is_active' => true,
         ]);
 
         return ['cashier' => $cashier, 'temp_pin' => $tempPin];
@@ -60,7 +62,7 @@ class CashierService
         $tempPin = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
         $cashier->update([
-            'pin'            => Hash::make($tempPin),
+            'pin' => Hash::make($tempPin),
             'must_change_pin' => true,
         ]);
 
@@ -82,13 +84,13 @@ class CashierService
         $before = $this->paySettings->currentForUser($cashier->id);
 
         $effectiveFrom = isset($data['effective_from'])
-            ? \Carbon\Carbon::parse($data['effective_from'])
+            ? Carbon::parse($data['effective_from'])
             : now();
 
         $newSetting = $this->paySettings->create([
-            'business_id'    => $owner->business_id,
-            'user_id'        => $cashier->id,
-            'hourly_rate'    => $data['hourly_rate'],
+            'business_id' => $owner->business_id,
+            'user_id' => $cashier->id,
+            'hourly_rate' => $data['hourly_rate'],
             'commission_pct' => $data['commission_pct'],
             'effective_from' => $effectiveFrom,
         ]);
@@ -97,12 +99,12 @@ class CashierService
             'pay_setting.update',
             $newSetting,
             $before ? [
-                'hourly_rate'    => $before->hourly_rate,
+                'hourly_rate' => $before->hourly_rate,
                 'commission_pct' => $before->commission_pct,
                 'effective_from' => $before->effective_from?->toIso8601String(),
             ] : null,
             [
-                'hourly_rate'    => $newSetting->hourly_rate,
+                'hourly_rate' => $newSetting->hourly_rate,
                 'commission_pct' => $newSetting->commission_pct,
                 'effective_from' => $newSetting->effective_from->toIso8601String(),
             ],

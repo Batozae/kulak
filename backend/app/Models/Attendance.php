@@ -22,9 +22,9 @@ class Attendance extends Model
     protected function casts(): array
     {
         return [
-            'clock_in'   => 'datetime',
-            'clock_out'  => 'datetime',
-            'open_lock'  => 'integer',
+            'clock_in' => 'datetime',
+            'clock_out' => 'datetime',
+            'open_lock' => 'integer',
         ];
     }
 

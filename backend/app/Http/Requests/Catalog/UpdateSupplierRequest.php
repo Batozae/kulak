@@ -14,8 +14,8 @@ class UpdateSupplierRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'           => ['sometimes', 'required', 'string', 'max:255'],
-            'phone'          => ['nullable', 'string', 'max:50'],
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:50'],
             'lead_time_days' => ['sometimes', 'required', 'integer', 'min:0'],
         ];
     }

@@ -2,13 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Models\AuditLog;
-use App\Models\Category;
 use App\Models\CashMovement;
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\Sale;
 use App\Models\Shift;
-use App\Models\StockMovement;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -38,7 +36,7 @@ class VoidRefundApprovalTest extends TestCase
 
         Sanctum::actingAs($cashier);
         $response = $this->postJson('/api/sales', [
-            'idempotency_key' => 'return-fixture-' . uniqid(),
+            'idempotency_key' => 'return-fixture-'.uniqid(),
             'status' => 'completed',
             'items' => [['product_id' => $product->id, 'qty' => 2]],
             'payment' => ['method' => $cash ? 'cash' : 'qris', 'amount' => 20000],
@@ -111,7 +109,7 @@ class VoidRefundApprovalTest extends TestCase
         $shift->update(['status' => 'closed', 'open_lock' => null]);
 
         Sanctum::actingAs($owner);
-        $this->postJson('/api/approvals/' . $request->json('data.id') . '/approve')->assertStatus(409);
+        $this->postJson('/api/approvals/'.$request->json('data.id').'/approve')->assertStatus(409);
         $this->assertSame(8, $product->fresh()->stock_qty);
         $this->assertDatabaseMissing('cash_movements', ['type' => 'refund']);
         $this->assertSame('completed', $sale->fresh()->status);

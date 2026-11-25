@@ -51,6 +51,7 @@ class DailySalesPredictionDataTest extends TestCase
             'name_snapshot' => 'Produk', 'qty' => $qty, 'price' => 1000, 'cost_snapshot' => 500,
             'discount' => $discount,
         ]);
+
         return $sale;
     }
 

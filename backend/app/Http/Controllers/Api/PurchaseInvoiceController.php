@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Stock\SavePurchaseInvoiceRequest;
 use App\Http\Requests\Prediction\FromSuggestionsRequest;
+use App\Http\Requests\Stock\SavePurchaseInvoiceRequest;
 use App\Http\Resources\PurchaseInvoiceResource;
 use App\Repositories\PurchaseInvoiceRepository;
 use App\Services\PurchaseInvoiceService;
@@ -29,9 +29,9 @@ class PurchaseInvoiceController extends Controller
             'data' => PurchaseInvoiceResource::collection($p->items()),
             'meta' => [
                 'current_page' => $p->currentPage(),
-                'per_page'     => $p->perPage(),
-                'total'        => $p->total(),
-                'last_page'    => $p->lastPage(),
+                'per_page' => $p->perPage(),
+                'total' => $p->total(),
+                'last_page' => $p->lastPage(),
             ],
         ]);
     }
@@ -39,7 +39,7 @@ class PurchaseInvoiceController extends Controller
     public function show(Request $request, int $id): JsonResponse
     {
         $invoice = $this->repo->find($id, $request->user()->business_id);
-        if (!$invoice) {
+        if (! $invoice) {
             throw new NotFoundHttpException('Faktur tidak ditemukan.');
         }
 
@@ -78,6 +78,7 @@ class PurchaseInvoiceController extends Controller
     {
         $result = $this->suggestions->draft($request->user(), $request->validated());
         $created = $result['invoices'];
+
         return response()->json([
             'data' => PurchaseInvoiceResource::collection($created),
             'meta' => [

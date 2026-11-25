@@ -14,6 +14,13 @@ class ForecastBacktest extends Model
         return ['computed_on' => 'date', 'window_start' => 'date', 'window_end' => 'date', 'mae' => 'decimal:4', 'wape' => 'decimal:4', 'selected' => 'boolean'];
     }
 
-    public function business(): BelongsTo { return $this->belongsTo(Business::class); }
-    public function product(): BelongsTo { return $this->belongsTo(Product::class); }
+    public function business(): BelongsTo
+    {
+        return $this->belongsTo(Business::class);
+    }
+
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class);
+    }
 }

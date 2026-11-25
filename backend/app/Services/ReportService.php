@@ -53,19 +53,19 @@ class ReportService
 
             $delta[] = [
                 'field' => $field,
-                'abs'   => $abs,
-                'pct'   => $pct,
+                'abs' => $abs,
+                'pct' => $pct,
             ];
         }
 
         return [
             'current' => array_merge([
                 'from' => $fromCarbon->toDateString(),
-                'to'   => $toCarbon->toDateString(),
+                'to' => $toCarbon->toDateString(),
             ], $currentMetrics->toArray()),
             'previous' => array_merge([
                 'from' => $prevFromCarbon->toDateString(),
-                'to'   => $prevToCarbon->toDateString(),
+                'to' => $prevToCarbon->toDateString(),
             ], $prevMetrics->toArray()),
             'delta' => $delta,
         ];
@@ -83,9 +83,10 @@ class ReportService
 
         $bucketKeyFor = function (string $completedAt) use ($granularity): string {
             $dt = Carbon::parse($completedAt)->timezone('Asia/Jakarta');
+
             return match ($granularity) {
-                'day'   => $dt->format('Y-m-d'),
-                'week'  => $dt->format('o-\WW'),
+                'day' => $dt->format('Y-m-d'),
+                'week' => $dt->format('o-\WW'),
                 'month' => $dt->format('Y-m'),
             };
         };
@@ -121,8 +122,8 @@ class ReportService
         // Build complete time series
         $series = [];
         $cursor = match ($granularity) {
-            'day'   => $fromCarbon->copy()->startOfDay(),
-            'week'  => $fromCarbon->copy()->startOfWeek(Carbon::MONDAY)->startOfDay(),
+            'day' => $fromCarbon->copy()->startOfDay(),
+            'week' => $fromCarbon->copy()->startOfWeek(Carbon::MONDAY)->startOfDay(),
             'month' => $fromCarbon->copy()->startOfMonth()->startOfDay(),
         };
 
@@ -130,8 +131,8 @@ class ReportService
 
         while ($cursor->lte($endBoundary)) {
             $bucketKey = match ($granularity) {
-                'day'   => $cursor->format('Y-m-d'),
-                'week'  => $cursor->format('o-\WW'),
+                'day' => $cursor->format('Y-m-d'),
+                'week' => $cursor->format('o-\WW'),
                 'month' => $cursor->format('Y-m'),
             };
 
@@ -200,8 +201,8 @@ class ReportService
 
             // Increment cursor
             match ($granularity) {
-                'day'   => $cursor->addDay(),
-                'week'  => $cursor->addWeek(),
+                'day' => $cursor->addDay(),
+                'week' => $cursor->addWeek(),
                 'month' => $cursor->addMonth(),
             };
         }

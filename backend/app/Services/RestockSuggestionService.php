@@ -40,16 +40,18 @@ class RestockSuggestionService
 
             foreach ($candidates as $prediction) {
                 $product = $products->get($prediction->product_id);
-                if (!$product || !$product->is_active || (int) $product->stock_qty > (int) $prediction->reorder_point
+                if (! $product || ! $product->is_active || (int) $product->stock_qty > (int) $prediction->reorder_point
                     || (int) $prediction->suggested_qty <= 0) {
                     continue;
                 }
-                if (!$product->supplier_id) {
+                if (! $product->supplier_id) {
                     $skippedNoSupplier++;
+
                     continue;
                 }
                 if (isset($draftedSet[(int) $product->id])) {
                     $skippedAlreadyDrafted++;
+
                     continue;
                 }
 
@@ -86,7 +88,7 @@ class RestockSuggestionService
             $businessId = (int) $businessId;
             $owner = User::where('business_id', $businessId)->where('role', UserRole::Owner)
                 ->where('is_active', true)->orderBy('id')->first();
-            if (!$owner) {
+            if (! $owner) {
                 continue;
             }
 
@@ -115,12 +117,13 @@ class RestockSuggestionService
                 );
             }
         }
+
         return $totalCreated;
     }
 
     private function assertFiltersBelongToBusiness(int $businessId, array $filters): void
     {
-        if (isset($filters['supplier_id']) && !Supplier::where('business_id', $businessId)->whereKey($filters['supplier_id'])->exists()) {
+        if (isset($filters['supplier_id']) && ! Supplier::where('business_id', $businessId)->whereKey($filters['supplier_id'])->exists()) {
             throw new NotFoundHttpException('Pemasok tidak ditemukan.');
         }
         if (isset($filters['product_ids'])) {

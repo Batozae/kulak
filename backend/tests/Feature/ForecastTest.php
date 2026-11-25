@@ -38,6 +38,7 @@ class ForecastTest extends TestCase
             'name' => "Produk $tag", 'sell_price' => 1000, 'avg_cost' => 500, 'stock_qty' => $stock,
             'min_stock' => 0, 'target_cover_days' => $cover, 'is_active' => true,
         ]);
+
         return compact('business', 'user', 'category', 'supplier', 'product');
     }
 

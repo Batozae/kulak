@@ -18,8 +18,8 @@ class StoreAdjustmentRequest extends FormRequest
 
         return [
             'product_id' => ['required', 'integer', Rule::exists('products', 'id')->where('business_id', $b)],
-            'qty'        => ['required', 'integer', 'min:1'],
-            'reason'     => ['required', 'string', 'max:255'],
+            'qty' => ['required', 'integer', 'min:1'],
+            'reason' => ['required', 'string', 'max:255'],
         ];
     }
 }

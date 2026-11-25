@@ -10,6 +10,7 @@ class PredictionResource extends JsonResource
     public function toArray(Request $request): array
     {
         $product = $this->product;
+
         return [
             'product' => $product ? [
                 'id' => $product->id,

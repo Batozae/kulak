@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Business;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\Product;
@@ -11,6 +10,7 @@ use App\Models\Sale;
 use App\Models\Shift;
 use App\Models\StockMovement;
 use App\Models\User;
+use App\Services\CashLedgerService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -24,22 +24,22 @@ class TransactionTest extends TestCase
     {
         $owner = User::factory()->create();
         $cashier = User::factory()->cashier()->create([
-            'business_id'     => $owner->business_id,
+            'business_id' => $owner->business_id,
             'must_change_pin' => false,
         ]);
 
         $shift = Shift::create([
-            'business_id'  => $owner->business_id,
-            'user_id'      => $cashier->id,
-            'opened_at'    => now(),
+            'business_id' => $owner->business_id,
+            'user_id' => $cashier->id,
+            'opened_at' => now(),
             'opening_cash' => $openingCash,
-            'status'       => 'open',
-            'open_lock'    => 1,
+            'status' => 'open',
+            'open_lock' => 1,
         ]);
 
         $category = Category::create([
             'business_id' => $owner->business_id,
-            'name'        => 'Kategori Utama',
+            'name' => 'Kategori Utama',
         ]);
 
         return [$owner, $cashier, $shift, $category];
@@ -54,9 +54,9 @@ class TransactionTest extends TestCase
         $product = Product::create([
             'business_id' => $owner->business_id,
             'category_id' => $category->id,
-            'name'        => 'Biskuit Enak',
-            'sell_price'  => 10000,
-            'avg_cost'    => 7000,
+            'name' => 'Biskuit Enak',
+            'sell_price' => 10000,
+            'avg_cost' => 7000,
         ]);
         $product->forceFill(['stock_qty' => 50])->save();
 
@@ -64,11 +64,11 @@ class TransactionTest extends TestCase
 
         $res = $this->postJson('/api/sales', [
             'idempotency_key' => 'idem-checkout-success-01',
-            'status'          => 'completed',
-            'items'           => [
+            'status' => 'completed',
+            'items' => [
                 ['product_id' => $product->id, 'qty' => 3],
             ],
-            'payment'         => [
+            'payment' => [
                 'method' => 'cash',
                 'amount' => 50000,
             ],
@@ -96,18 +96,18 @@ class TransactionTest extends TestCase
         // Cek cash_movements type sale
         $this->assertDatabaseHas('cash_movements', [
             'shift_id' => $shift->id,
-            'type'     => 'sale',
-            'amount'   => 30000,
+            'type' => 'sale',
+            'amount' => 30000,
         ]);
 
         // Cek shift expected_cash realtime = 100000 + 30000 = 130000
-        $ledger = app(\App\Services\CashLedgerService::class);
+        $ledger = app(CashLedgerService::class);
         $this->assertSame(130000, $ledger->expected($shift));
 
         // Cek cost_snapshot tersimpan di sale_items
         $this->assertDatabaseHas('sale_items', [
-            'sale_id'       => $saleId,
-            'product_id'    => $product->id,
+            'sale_id' => $saleId,
+            'product_id' => $product->id,
             'cost_snapshot' => 7000,
         ]);
     }
@@ -121,9 +121,9 @@ class TransactionTest extends TestCase
         $product = Product::create([
             'business_id' => $owner->business_id,
             'category_id' => $category->id,
-            'name'        => 'Barang Langka',
-            'sell_price'  => 10000,
-            'avg_cost'    => 5000,
+            'name' => 'Barang Langka',
+            'sell_price' => 10000,
+            'avg_cost' => 5000,
         ]);
         $product->forceFill(['stock_qty' => 2])->save();
 
@@ -132,11 +132,11 @@ class TransactionTest extends TestCase
         // Beli 5 padahal stok 2 -> 409 insufficient_stock
         $res = $this->postJson('/api/sales', [
             'idempotency_key' => 'idem-stok-kurang-01',
-            'status'          => 'completed',
-            'items'           => [
+            'status' => 'completed',
+            'items' => [
                 ['product_id' => $product->id, 'qty' => 5],
             ],
-            'payment'         => [
+            'payment' => [
                 'method' => 'cash',
                 'amount' => 50000,
             ],
@@ -158,15 +158,15 @@ class TransactionTest extends TestCase
     {
         $owner = User::factory()->create();
         $cashier = User::factory()->cashier()->create([
-            'business_id'     => $owner->business_id,
+            'business_id' => $owner->business_id,
             'must_change_pin' => false,
         ]);
         $category = Category::create(['business_id' => $owner->business_id, 'name' => 'Cat']);
         $product = Product::create([
             'business_id' => $owner->business_id,
             'category_id' => $category->id,
-            'name'        => 'Item',
-            'sell_price'  => 5000,
+            'name' => 'Item',
+            'sell_price' => 5000,
         ]);
         $product->forceFill(['stock_qty' => 10])->save();
 
@@ -175,11 +175,11 @@ class TransactionTest extends TestCase
         // Belum open shift -> 409
         $this->postJson('/api/sales', [
             'idempotency_key' => 'idem-no-shift-01',
-            'status'          => 'completed',
-            'items'           => [
+            'status' => 'completed',
+            'items' => [
                 ['product_id' => $product->id, 'qty' => 1],
             ],
-            'payment'         => [
+            'payment' => [
                 'method' => 'cash',
                 'amount' => 5000,
             ],
@@ -195,8 +195,8 @@ class TransactionTest extends TestCase
         $product = Product::create([
             'business_id' => $owner->business_id,
             'category_id' => $category->id,
-            'name'        => 'Barang Idem',
-            'sell_price'  => 10000,
+            'name' => 'Barang Idem',
+            'sell_price' => 10000,
         ]);
         $product->forceFill(['stock_qty' => 20])->save();
 
@@ -205,11 +205,11 @@ class TransactionTest extends TestCase
         // Request 1 -> 201 Created
         $res1 = $this->postJson('/api/sales', [
             'idempotency_key' => 'idem-replay-001',
-            'status'          => 'completed',
-            'items'           => [
+            'status' => 'completed',
+            'items' => [
                 ['product_id' => $product->id, 'qty' => 2],
             ],
-            'payment'         => [
+            'payment' => [
                 'method' => 'cash',
                 'amount' => 20000,
             ],
@@ -220,11 +220,11 @@ class TransactionTest extends TestCase
         // Request 2 dengan key sama -> 200 OK (idempotent), stok tetap 18
         $res2 = $this->postJson('/api/sales', [
             'idempotency_key' => 'idem-replay-001',
-            'status'          => 'completed',
-            'items'           => [
+            'status' => 'completed',
+            'items' => [
                 ['product_id' => $product->id, 'qty' => 2],
             ],
-            'payment'         => [
+            'payment' => [
                 'method' => 'cash',
                 'amount' => 20000,
             ],
@@ -244,8 +244,8 @@ class TransactionTest extends TestCase
         $product = Product::create([
             'business_id' => $owner->business_id,
             'category_id' => $category->id,
-            'name'        => 'Barang Gabung',
-            'sell_price'  => 5000,
+            'name' => 'Barang Gabung',
+            'sell_price' => 5000,
         ]);
         $product->forceFill(['stock_qty' => 20])->save();
 
@@ -254,12 +254,12 @@ class TransactionTest extends TestCase
         // Kirim produk yang sama di baris berbeda (qty 2 dan 3) -> digabung jadi 5
         $res = $this->postJson('/api/sales', [
             'idempotency_key' => 'idem-merge-001',
-            'status'          => 'completed',
-            'items'           => [
+            'status' => 'completed',
+            'items' => [
                 ['product_id' => $product->id, 'qty' => 2],
                 ['product_id' => $product->id, 'qty' => 3],
             ],
-            'payment'         => [
+            'payment' => [
                 'method' => 'cash',
                 'amount' => 25000,
             ],
@@ -280,33 +280,33 @@ class TransactionTest extends TestCase
         $p1 = Product::create([
             'business_id' => $owner->business_id,
             'category_id' => $category->id,
-            'name'        => 'Produk Promo',
-            'sell_price'  => 10000,
+            'name' => 'Produk Promo',
+            'sell_price' => 10000,
         ]);
         $p1->forceFill(['stock_qty' => 50])->save();
 
         // Promo produk A: 10% (min_purchase 0) -> untuk subtotal 40000 = 4000
         $promoA = Promo::create([
-            'business_id'  => $owner->business_id,
-            'name'         => 'Diskon 10%',
-            'type'         => 'percent',
-            'scope'        => 'product',
-            'product_id'   => $p1->id,
-            'value'        => 10,
+            'business_id' => $owner->business_id,
+            'name' => 'Diskon 10%',
+            'type' => 'percent',
+            'scope' => 'product',
+            'product_id' => $p1->id,
+            'value' => 10,
             'min_purchase' => 0,
-            'is_active'    => true,
+            'is_active' => true,
         ]);
 
         // Promo produk B: nominal 1500 per unit -> min(1500, 10000)*4 = 6000 (Lebih besar, harus terpilih!)
         $promoB = Promo::create([
-            'business_id'  => $owner->business_id,
-            'name'         => 'Potongan 1500',
-            'type'         => 'nominal',
-            'scope'        => 'product',
-            'product_id'   => $p1->id,
-            'value'        => 1500,
+            'business_id' => $owner->business_id,
+            'name' => 'Potongan 1500',
+            'type' => 'nominal',
+            'scope' => 'product',
+            'product_id' => $p1->id,
+            'value' => 1500,
             'min_purchase' => 0,
-            'is_active'    => true,
+            'is_active' => true,
         ]);
 
         // Promo transaksi: 5% (min_purchase 30000)
@@ -314,25 +314,25 @@ class TransactionTest extends TestCase
         // Diskon transaksi = floor(34000 * 5 / 100) = 1700.
         // Total diskon = 6000 + 1700 = 7700. Total = 32300.
         $promoTx = Promo::create([
-            'business_id'  => $owner->business_id,
-            'name'         => 'Diskon Tx 5%',
-            'type'         => 'percent',
-            'scope'        => 'transaction',
-            'product_id'   => null,
-            'value'        => 5,
+            'business_id' => $owner->business_id,
+            'name' => 'Diskon Tx 5%',
+            'type' => 'percent',
+            'scope' => 'transaction',
+            'product_id' => null,
+            'value' => 5,
             'min_purchase' => 30000,
-            'is_active'    => true,
+            'is_active' => true,
         ]);
 
         Sanctum::actingAs($cashier);
 
         $res = $this->postJson('/api/sales', [
             'idempotency_key' => 'idem-promo-001',
-            'status'          => 'completed',
-            'items'           => [
+            'status' => 'completed',
+            'items' => [
                 ['product_id' => $p1->id, 'qty' => 4],
             ],
-            'payment'         => [
+            'payment' => [
                 'method' => 'cash',
                 'amount' => 35000,
             ],
@@ -354,33 +354,33 @@ class TransactionTest extends TestCase
         $p1 = Product::create([
             'business_id' => $owner->business_id,
             'category_id' => $category->id,
-            'name'        => 'Produk Exp Promo',
-            'sell_price'  => 10000,
+            'name' => 'Produk Exp Promo',
+            'sell_price' => 10000,
         ]);
         $p1->forceFill(['stock_qty' => 10])->save();
 
         Promo::create([
-            'business_id'  => $owner->business_id,
-            'name'         => 'Diskon Kedaluwarsa',
-            'type'         => 'percent',
-            'scope'        => 'product',
-            'product_id'   => $p1->id,
-            'value'        => 50,
+            'business_id' => $owner->business_id,
+            'name' => 'Diskon Kedaluwarsa',
+            'type' => 'percent',
+            'scope' => 'product',
+            'product_id' => $p1->id,
+            'value' => 50,
             'min_purchase' => 0,
-            'starts_at'    => now()->subDays(10),
-            'ends_at'      => now()->subDays(1),
-            'is_active'    => true,
+            'starts_at' => now()->subDays(10),
+            'ends_at' => now()->subDays(1),
+            'is_active' => true,
         ]);
 
         Sanctum::actingAs($cashier);
 
         $res = $this->postJson('/api/sales', [
             'idempotency_key' => 'idem-exp-promo',
-            'status'          => 'completed',
-            'items'           => [
+            'status' => 'completed',
+            'items' => [
                 ['product_id' => $p1->id, 'qty' => 1],
             ],
-            'payment'         => [
+            'payment' => [
                 'method' => 'cash',
                 'amount' => 10000,
             ],
@@ -399,8 +399,8 @@ class TransactionTest extends TestCase
         $p1 = Product::create([
             'business_id' => $owner->business_id,
             'category_id' => $category->id,
-            'name'        => 'Produk Bayar',
-            'sell_price'  => 15000,
+            'name' => 'Produk Bayar',
+            'sell_price' => 15000,
         ]);
         $p1->forceFill(['stock_qty' => 20])->save();
 
@@ -409,25 +409,25 @@ class TransactionTest extends TestCase
         // Cash kurang -> 422
         $this->postJson('/api/sales', [
             'idempotency_key' => 'idem-pay-cash-less',
-            'status'          => 'completed',
-            'items'           => [['product_id' => $p1->id, 'qty' => 1]],
-            'payment'         => ['method' => 'cash', 'amount' => 10000],
+            'status' => 'completed',
+            'items' => [['product_id' => $p1->id, 'qty' => 1]],
+            'payment' => ['method' => 'cash', 'amount' => 10000],
         ])->assertUnprocessable()->assertJsonValidationErrors('payment.amount');
 
         // QRIS tidak pas (lebih) -> 422
         $this->postJson('/api/sales', [
             'idempotency_key' => 'idem-pay-qris-more',
-            'status'          => 'completed',
-            'items'           => [['product_id' => $p1->id, 'qty' => 1]],
-            'payment'         => ['method' => 'qris', 'amount' => 20000],
+            'status' => 'completed',
+            'items' => [['product_id' => $p1->id, 'qty' => 1]],
+            'payment' => ['method' => 'qris', 'amount' => 20000],
         ])->assertUnprocessable()->assertJsonValidationErrors('payment.amount');
 
         // QRIS pas -> 201 OK
         $res = $this->postJson('/api/sales', [
             'idempotency_key' => 'idem-pay-qris-exact',
-            'status'          => 'completed',
-            'items'           => [['product_id' => $p1->id, 'qty' => 1]],
-            'payment'         => ['method' => 'qris', 'amount' => 15000, 'reference' => 'QRIS12345'],
+            'status' => 'completed',
+            'items' => [['product_id' => $p1->id, 'qty' => 1]],
+            'payment' => ['method' => 'qris', 'amount' => 15000, 'reference' => 'QRIS12345'],
         ])->assertCreated();
 
         $res->assertJsonPath('data.paid_total', 15000);
@@ -443,9 +443,9 @@ class TransactionTest extends TestCase
         $p1 = Product::create([
             'business_id' => $owner->business_id,
             'category_id' => $category->id,
-            'name'        => 'Barang Pending',
-            'sell_price'  => 10000,
-            'avg_cost'    => 6000,
+            'name' => 'Barang Pending',
+            'sell_price' => 10000,
+            'avg_cost' => 6000,
         ]);
         $p1->forceFill(['stock_qty' => 5])->save();
 
@@ -454,8 +454,8 @@ class TransactionTest extends TestCase
         // Buat sale status pending -> stok TIDAK berubah, invoice_no null
         $resPending = $this->postJson('/api/sales', [
             'idempotency_key' => 'idem-pending-01',
-            'status'          => 'pending',
-            'items'           => [['product_id' => $p1->id, 'qty' => 3]],
+            'status' => 'pending',
+            'items' => [['product_id' => $p1->id, 'qty' => 3]],
         ])->assertCreated();
 
         $saleId = $resPending->json('data.id');
@@ -483,8 +483,8 @@ class TransactionTest extends TestCase
         // Buat pending kedua lalu cancel
         $resPending2 = $this->postJson('/api/sales', [
             'idempotency_key' => 'idem-pending-02',
-            'status'          => 'pending',
-            'items'           => [['product_id' => $p1->id, 'qty' => 1]],
+            'status' => 'pending',
+            'items' => [['product_id' => $p1->id, 'qty' => 1]],
         ])->assertCreated();
 
         $saleId2 = $resPending2->json('data.id');
@@ -501,8 +501,8 @@ class TransactionTest extends TestCase
         $p1 = Product::create([
             'business_id' => $owner->business_id,
             'category_id' => $category->id,
-            'name'        => 'Barang Habis',
-            'sell_price'  => 10000,
+            'name' => 'Barang Habis',
+            'sell_price' => 10000,
         ]);
         $p1->forceFill(['stock_qty' => 3])->save();
 
@@ -511,8 +511,8 @@ class TransactionTest extends TestCase
         // Pending 3 item
         $resPending = $this->postJson('/api/sales', [
             'idempotency_key' => 'idem-pending-habis',
-            'status'          => 'pending',
-            'items'           => [['product_id' => $p1->id, 'qty' => 3]],
+            'status' => 'pending',
+            'items' => [['product_id' => $p1->id, 'qty' => 3]],
         ])->assertCreated();
         $saleId = $resPending->json('data.id');
 
@@ -536,8 +536,8 @@ class TransactionTest extends TestCase
         $p1 = Product::create([
             'business_id' => $owner->business_id,
             'category_id' => $category->id,
-            'name'        => 'Item Inv',
-            'sell_price'  => 1000,
+            'name' => 'Item Inv',
+            'sell_price' => 1000,
         ]);
         $p1->forceFill(['stock_qty' => 100])->save();
 
@@ -547,16 +547,16 @@ class TransactionTest extends TestCase
 
         $res1 = $this->postJson('/api/sales', [
             'idempotency_key' => 'idem-inv-1',
-            'status'          => 'completed',
-            'items'           => [['product_id' => $p1->id, 'qty' => 1]],
-            'payment'         => ['method' => 'cash', 'amount' => 1000],
+            'status' => 'completed',
+            'items' => [['product_id' => $p1->id, 'qty' => 1]],
+            'payment' => ['method' => 'cash', 'amount' => 1000],
         ])->assertCreated();
 
         $res2 = $this->postJson('/api/sales', [
             'idempotency_key' => 'idem-inv-2',
-            'status'          => 'completed',
-            'items'           => [['product_id' => $p1->id, 'qty' => 1]],
-            'payment'         => ['method' => 'cash', 'amount' => 1000],
+            'status' => 'completed',
+            'items' => [['product_id' => $p1->id, 'qty' => 1]],
+            'payment' => ['method' => 'cash', 'amount' => 1000],
         ])->assertCreated();
 
         $this->assertSame("INV-{$dateWib}-0001", $res1->json('data.invoice_no'));
@@ -574,13 +574,13 @@ class TransactionTest extends TestCase
         $productB = Product::create([
             'business_id' => $ownerB->business_id,
             'category_id' => $categoryB->id,
-            'name'        => 'Produk Toko B',
-            'sell_price'  => 5000,
+            'name' => 'Produk Toko B',
+            'sell_price' => 5000,
         ]);
         $customerB = Customer::create([
             'business_id' => $ownerB->business_id,
-            'name'        => 'Cust B',
-            'phone'       => '081299998888',
+            'name' => 'Cust B',
+            'phone' => '081299998888',
         ]);
 
         Sanctum::actingAs($cashierA);
@@ -588,25 +588,25 @@ class TransactionTest extends TestCase
         // Produk milik bisnis lain -> 422
         $this->postJson('/api/sales', [
             'idempotency_key' => 'idem-iso-prod',
-            'status'          => 'completed',
-            'items'           => [['product_id' => $productB->id, 'qty' => 1]],
-            'payment'         => ['method' => 'cash', 'amount' => 5000],
+            'status' => 'completed',
+            'items' => [['product_id' => $productB->id, 'qty' => 1]],
+            'payment' => ['method' => 'cash', 'amount' => 5000],
         ])->assertUnprocessable()->assertJsonValidationErrors('items.0.product_id');
 
         // Customer milik bisnis lain -> 422
         $this->postJson('/api/sales', [
             'idempotency_key' => 'idem-iso-cust',
-            'status'          => 'completed',
-            'customer_id'     => $customerB->id,
-            'items'           => [],
+            'status' => 'completed',
+            'customer_id' => $customerB->id,
+            'items' => [],
         ])->assertUnprocessable()->assertJsonValidationErrors('customer_id');
 
         // Owner POST /sales -> 403
         Sanctum::actingAs($ownerA);
         $this->postJson('/api/sales', [
             'idempotency_key' => 'idem-owner-post',
-            'status'          => 'completed',
-            'items'           => [],
+            'status' => 'completed',
+            'items' => [],
         ])->assertForbidden();
     }
 
@@ -619,9 +619,9 @@ class TransactionTest extends TestCase
         $p1 = Product::create([
             'business_id' => $owner->business_id,
             'category_id' => $category->id,
-            'name'        => 'Barang Rahasia Modal',
-            'sell_price'  => 10000,
-            'avg_cost'    => 7500,
+            'name' => 'Barang Rahasia Modal',
+            'sell_price' => 10000,
+            'avg_cost' => 7500,
         ]);
         $p1->forceFill(['stock_qty' => 10])->save();
 
@@ -629,9 +629,9 @@ class TransactionTest extends TestCase
 
         $res = $this->postJson('/api/sales', [
             'idempotency_key' => 'idem-hide-cost',
-            'status'          => 'completed',
-            'items'           => [['product_id' => $p1->id, 'qty' => 1]],
-            'payment'         => ['method' => 'cash', 'amount' => 10000],
+            'status' => 'completed',
+            'items' => [['product_id' => $p1->id, 'qty' => 1]],
+            'payment' => ['method' => 'cash', 'amount' => 10000],
         ])->assertCreated();
 
         // Kasir: cost_total dan items.*.cost_snapshot TIDAK ada

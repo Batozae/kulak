@@ -29,13 +29,13 @@ class Shift extends Model
     protected function casts(): array
     {
         return [
-            'opened_at'    => 'datetime',
-            'closed_at'    => 'datetime',
+            'opened_at' => 'datetime',
+            'closed_at' => 'datetime',
             'opening_cash' => 'integer',
-            'expected_cash'=> 'integer',
+            'expected_cash' => 'integer',
             'counted_cash' => 'integer',
-            'difference'   => 'integer',
-            'open_lock'    => 'integer',
+            'difference' => 'integer',
+            'open_lock' => 'integer',
         ];
     }
 

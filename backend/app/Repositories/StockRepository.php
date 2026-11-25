@@ -16,16 +16,16 @@ class StockRepository
         $q = StockMovement::where('business_id', $businessId)
             ->with(['product:id,name,unit', 'user:id,name']);
 
-        if (!empty($f['product_id'])) {
+        if (! empty($f['product_id'])) {
             $q->where('product_id', $f['product_id']);
         }
-        if (!empty($f['type'])) {
+        if (! empty($f['type'])) {
             $q->where('type', $f['type']);
         }
-        if (!empty($f['from'])) {
+        if (! empty($f['from'])) {
             $q->where('created_at', '>=', Carbon::parse($f['from'], 'Asia/Jakarta')->startOfDay()->utc());
         }
-        if (!empty($f['to'])) {
+        if (! empty($f['to'])) {
             $q->where('created_at', '<=', Carbon::parse($f['to'], 'Asia/Jakarta')->endOfDay()->utc());
         }
 
@@ -65,10 +65,10 @@ class StockRepository
                 COALESCE(SUM(products.stock_qty * products.avg_cost), 0) AS stock_value')
             ->get()
             ->map(fn ($r) => [
-                'category_id'    => (int) $r->id,
-                'name'           => $r->name,
+                'category_id' => (int) $r->id,
+                'name' => $r->name,
                 'products_count' => (int) $r->products_count,
-                'stock_value'    => (int) $r->stock_value,
+                'stock_value' => (int) $r->stock_value,
             ])->all();
 
         $low = Product::where('business_id', $businessId)->where('is_active', true)
@@ -76,22 +76,22 @@ class StockRepository
             ->orderBy('stock_qty')->limit(50)
             ->get(['id', 'name', 'unit', 'stock_qty', 'min_stock', 'avg_cost', 'first_stocked_at'])
             ->map(fn ($p) => [
-                'product_id'       => $p->id,
-                'name'             => $p->name,
-                'unit'             => $p->unit,
-                'stock_qty'        => $p->stock_qty,
-                'min_stock'        => $p->min_stock,
-                'avg_cost'         => $p->avg_cost,
+                'product_id' => $p->id,
+                'name' => $p->name,
+                'unit' => $p->unit,
+                'stock_qty' => $p->stock_qty,
+                'min_stock' => $p->min_stock,
+                'avg_cost' => $p->avg_cost,
                 'first_stocked_at' => $p->first_stocked_at?->toISOString(),
             ])->all();
 
         return [
-            'products_count'      => (int) $agg->products_count,
-            'total_stock_value'   => (int) $agg->total_value,
-            'out_of_stock_count'  => (int) $agg->out_of_stock,
-            'low_stock_count'     => (int) $agg->low_stock,
-            'value_by_category'   => $byCategory,
-            'low_stock_products'  => $low,
+            'products_count' => (int) $agg->products_count,
+            'total_stock_value' => (int) $agg->total_value,
+            'out_of_stock_count' => (int) $agg->out_of_stock,
+            'low_stock_count' => (int) $agg->low_stock,
+            'value_by_category' => $byCategory,
+            'low_stock_products' => $low,
         ];
     }
 }

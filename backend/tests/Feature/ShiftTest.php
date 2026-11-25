@@ -46,7 +46,7 @@ class ShiftTest extends TestCase
         // Tutup shift
         $this->postJson('/api/shifts/current/close', [
             'counted_cash' => 100000,
-            'close_note'   => null,
+            'close_note' => null,
         ])->assertOk();
 
         // Buka shift baru lagi -> 201 OK
@@ -73,49 +73,49 @@ class ShiftTest extends TestCase
         Sanctum::actingAs($cashier);
 
         $shift = Shift::create([
-            'business_id'  => $cashier->business_id,
-            'user_id'      => $cashier->id,
-            'opened_at'    => now(),
+            'business_id' => $cashier->business_id,
+            'user_id' => $cashier->id,
+            'opened_at' => now(),
             'opening_cash' => 100000,
-            'status'       => 'open',
-            'open_lock'    => 1,
+            'status' => 'open',
+            'open_lock' => 1,
         ]);
 
         // Sisipkan mutasi langsung: sale 50000, in 20000, out 10000, refund 5000
         // Expected = 100000 + 50000 + 20000 - 10000 - 5000 = 155000
         CashMovement::create([
             'business_id' => $shift->business_id,
-            'shift_id'    => $shift->id,
-            'type'        => 'sale',
-            'amount'      => 50000,
+            'shift_id' => $shift->id,
+            'type' => 'sale',
+            'amount' => 50000,
         ]);
         CashMovement::create([
             'business_id' => $shift->business_id,
-            'shift_id'    => $shift->id,
-            'type'        => 'in',
-            'amount'      => 20000,
-            'reason'      => 'Tambah uang kembalian',
+            'shift_id' => $shift->id,
+            'type' => 'in',
+            'amount' => 20000,
+            'reason' => 'Tambah uang kembalian',
         ]);
         CashMovement::create([
             'business_id' => $shift->business_id,
-            'shift_id'    => $shift->id,
-            'type'        => 'out',
-            'amount'      => 10000,
-            'reason'      => 'Beli sabun pembersih',
+            'shift_id' => $shift->id,
+            'type' => 'out',
+            'amount' => 10000,
+            'reason' => 'Beli sabun pembersih',
         ]);
         CashMovement::create([
             'business_id' => $shift->business_id,
-            'shift_id'    => $shift->id,
-            'type'        => 'refund',
-            'amount'      => 5000,
-            'reason'      => 'Refund barang rusak',
+            'shift_id' => $shift->id,
+            'type' => 'refund',
+            'amount' => 5000,
+            'reason' => 'Refund barang rusak',
         ]);
 
         // Kasir tutup shift dengan uang fisik 150000 (selisih -5000)
         // Tanpa close_note -> 422
         $this->postJson('/api/shifts/current/close', [
             'counted_cash' => 150000,
-            'close_note'   => '',
+            'close_note' => '',
         ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('close_note');
@@ -123,7 +123,7 @@ class ShiftTest extends TestCase
         // Dengan close_note -> 200 OK
         $res = $this->postJson('/api/shifts/current/close', [
             'counted_cash' => 150000,
-            'close_note'   => 'Selisih kurang 5000 karena salah kembalian',
+            'close_note' => 'Selisih kurang 5000 karena salah kembalian',
         ])->assertOk();
 
         $res->assertJsonPath('data.expected_cash', 155000);
@@ -137,12 +137,12 @@ class ShiftTest extends TestCase
         Sanctum::actingAs($cashier);
 
         Shift::create([
-            'business_id'  => $cashier->business_id,
-            'user_id'      => $cashier->id,
-            'opened_at'    => now(),
+            'business_id' => $cashier->business_id,
+            'user_id' => $cashier->id,
+            'opened_at' => now(),
             'opening_cash' => 100000,
-            'status'       => 'open',
-            'open_lock'    => 1,
+            'status' => 'open',
+            'open_lock' => 1,
         ]);
 
         // Selisih 0 tanpa close_note -> 200 OK
@@ -162,17 +162,17 @@ class ShiftTest extends TestCase
         Sanctum::actingAs($cashier);
 
         Shift::create([
-            'business_id'  => $cashier->business_id,
-            'user_id'      => $cashier->id,
-            'opened_at'    => now(),
+            'business_id' => $cashier->business_id,
+            'user_id' => $cashier->id,
+            'opened_at' => now(),
             'opening_cash' => 50000,
-            'status'       => 'open',
-            'open_lock'    => 1,
+            'status' => 'open',
+            'open_lock' => 1,
         ]);
 
         // Saldo kas hanya 50000, minta tarik 60000 -> 422
         $this->postJson('/api/cash-movements', [
-            'type'   => 'out',
+            'type' => 'out',
             'amount' => 60000,
             'reason' => 'Tarik tunai berlebih',
         ])
@@ -187,7 +187,7 @@ class ShiftTest extends TestCase
 
         // Belum buka shift -> 409
         $this->postJson('/api/cash-movements', [
-            'type'   => 'in',
+            'type' => 'in',
             'amount' => 20000,
             'reason' => 'Kas masuk tanpa shift',
         ])->assertStatus(409);
@@ -199,24 +199,24 @@ class ShiftTest extends TestCase
     {
         $owner = User::factory()->create();
         $cashier = User::factory()->cashier()->create([
-            'business_id'     => $owner->business_id,
+            'business_id' => $owner->business_id,
             'must_change_pin' => false,
         ]);
 
         $shift = Shift::create([
-            'business_id'  => $owner->business_id,
-            'user_id'      => $cashier->id,
-            'opened_at'    => now(),
+            'business_id' => $owner->business_id,
+            'user_id' => $cashier->id,
+            'opened_at' => now(),
             'opening_cash' => 100000,
-            'status'       => 'open',
-            'open_lock'    => 1,
+            'status' => 'open',
+            'open_lock' => 1,
         ]);
 
         CashMovement::create([
             'business_id' => $owner->business_id,
-            'shift_id'    => $shift->id,
-            'type'        => 'sale',
-            'amount'      => 50000,
+            'shift_id' => $shift->id,
+            'type' => 'sale',
+            'amount' => 50000,
         ]);
 
         // 1. Kasir cek GET /shifts/current saat open -> TIDAK ada expected_cash & difference
@@ -257,17 +257,17 @@ class ShiftTest extends TestCase
     {
         $owner = User::factory()->create();
         $cashier = User::factory()->cashier()->create([
-            'business_id'     => $owner->business_id,
+            'business_id' => $owner->business_id,
             'must_change_pin' => false,
         ]);
 
         $shift = Shift::create([
-            'business_id'  => $owner->business_id,
-            'user_id'      => $cashier->id,
-            'opened_at'    => now(),
+            'business_id' => $owner->business_id,
+            'user_id' => $cashier->id,
+            'opened_at' => now(),
             'opening_cash' => 100000,
-            'status'       => 'open',
-            'open_lock'    => 1,
+            'status' => 'open',
+            'open_lock' => 1,
         ]);
 
         Sanctum::actingAs($owner);
@@ -281,7 +281,7 @@ class ShiftTest extends TestCase
 
         // Force close sukses -> status force_closed, open_lock null, catat audit log
         $this->postJson("/api/shifts/{$shift->id}/force-close", [
-            'close_note'   => 'Kasir pulang darurat',
+            'close_note' => 'Kasir pulang darurat',
             'counted_cash' => 95000,
         ])->assertOk()->assertJsonPath('data.status', 'force_closed');
 
@@ -313,21 +313,21 @@ class ShiftTest extends TestCase
         $cashierB = User::factory()->cashier()->create(['business_id' => $ownerB->business_id, 'must_change_pin' => false]);
 
         $shiftA1 = Shift::create([
-            'business_id'  => $ownerA->business_id,
-            'user_id'      => $cashierA1->id,
-            'opened_at'    => now(),
+            'business_id' => $ownerA->business_id,
+            'user_id' => $cashierA1->id,
+            'opened_at' => now(),
             'opening_cash' => 50000,
-            'status'       => 'open',
-            'open_lock'    => 1,
+            'status' => 'open',
+            'open_lock' => 1,
         ]);
 
         $shiftB = Shift::create([
-            'business_id'  => $ownerB->business_id,
-            'user_id'      => $cashierB->id,
-            'opened_at'    => now(),
+            'business_id' => $ownerB->business_id,
+            'user_id' => $cashierB->id,
+            'opened_at' => now(),
             'opening_cash' => 50000,
-            'status'       => 'open',
-            'open_lock'    => 1,
+            'status' => 'open',
+            'open_lock' => 1,
         ]);
 
         // Kasir A2 mengakses shift milik Kasir A1 -> 404

@@ -13,6 +13,7 @@ use App\Models\SaleReturnItem;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -24,7 +25,7 @@ class ReportTest extends TestCase
     {
         $owner = User::factory()->create(['must_change_pin' => false]);
         $cashier = User::factory()->cashier()->create([
-            'business_id'     => $owner->business_id,
+            'business_id' => $owner->business_id,
             'must_change_pin' => false,
         ]);
 
@@ -34,168 +35,168 @@ class ReportTest extends TestCase
         $productA = Product::create([
             'business_id' => $owner->business_id,
             'category_id' => $catA->id,
-            'name'        => 'Biskuit',
-            'barcode'     => 'BISK-01',
-            'sell_price'  => 10000,
-            'avg_cost'    => 6000,
+            'name' => 'Biskuit',
+            'barcode' => 'BISK-01',
+            'sell_price' => 10000,
+            'avg_cost' => 6000,
         ]);
         $productB = Product::create([
             'business_id' => $owner->business_id,
             'category_id' => $catB->id,
-            'name'        => 'Kopi Botol',
-            'barcode'     => 'KOPI-02',
-            'sell_price'  => 20000,
-            'avg_cost'    => 12000,
+            'name' => 'Kopi Botol',
+            'barcode' => 'KOPI-02',
+            'sell_price' => 20000,
+            'avg_cost' => 12000,
         ]);
 
         // Sale 1: Normal completed
         $sale1 = Sale::create([
-            'business_id'     => $owner->business_id,
-            'cashier_id'      => $cashier->id,
-            'invoice_no'      => 'INV-001',
-            'status'          => 'completed',
-            'subtotal'        => 20000,
-            'discount_total'  => 0,
-            'total'           => 20000,
-            'cost_total'      => 12000,
-            'paid_total'      => 50000,
-            'change_amount'   => 30000,
-            'completed_at'    => Carbon::now('Asia/Jakarta'),
+            'business_id' => $owner->business_id,
+            'cashier_id' => $cashier->id,
+            'invoice_no' => 'INV-001',
+            'status' => 'completed',
+            'subtotal' => 20000,
+            'discount_total' => 0,
+            'total' => 20000,
+            'cost_total' => 12000,
+            'paid_total' => 50000,
+            'change_amount' => 30000,
+            'completed_at' => Carbon::now('Asia/Jakarta'),
             'idempotency_key' => 'idem-1',
         ]);
         SaleItem::create([
-            'business_id'   => $owner->business_id,
-            'sale_id'       => $sale1->id,
-            'product_id'    => $productA->id,
+            'business_id' => $owner->business_id,
+            'sale_id' => $sale1->id,
+            'product_id' => $productA->id,
             'name_snapshot' => $productA->name,
-            'qty'           => 2,
-            'price'         => 10000,
+            'qty' => 2,
+            'price' => 10000,
             'cost_snapshot' => 6000,
-            'discount'      => 0,
+            'discount' => 0,
         ]);
         SalePayment::create([
             'business_id' => $owner->business_id,
-            'sale_id'     => $sale1->id,
-            'method'      => 'cash',
-            'amount'      => 50000,
+            'sale_id' => $sale1->id,
+            'method' => 'cash',
+            'amount' => 50000,
         ]);
 
         // Sale 2: Completed with partial return (1 of 3 product B)
         $sale2 = Sale::create([
-            'business_id'     => $owner->business_id,
-            'cashier_id'      => $cashier->id,
-            'invoice_no'      => 'INV-002',
-            'status'          => 'completed',
-            'subtotal'        => 60000,
-            'discount_total'  => 0,
-            'total'           => 60000,
-            'cost_total'      => 36000,
-            'paid_total'      => 60000,
-            'change_amount'   => 0,
-            'completed_at'    => Carbon::now('Asia/Jakarta'),
+            'business_id' => $owner->business_id,
+            'cashier_id' => $cashier->id,
+            'invoice_no' => 'INV-002',
+            'status' => 'completed',
+            'subtotal' => 60000,
+            'discount_total' => 0,
+            'total' => 60000,
+            'cost_total' => 36000,
+            'paid_total' => 60000,
+            'change_amount' => 0,
+            'completed_at' => Carbon::now('Asia/Jakarta'),
             'idempotency_key' => 'idem-2',
         ]);
         $item2 = SaleItem::create([
-            'business_id'   => $owner->business_id,
-            'sale_id'       => $sale2->id,
-            'product_id'    => $productB->id,
+            'business_id' => $owner->business_id,
+            'sale_id' => $sale2->id,
+            'product_id' => $productB->id,
             'name_snapshot' => $productB->name,
-            'qty'           => 3,
-            'price'         => 20000,
+            'qty' => 3,
+            'price' => 20000,
             'cost_snapshot' => 12000,
-            'discount'      => 0,
+            'discount' => 0,
         ]);
         SalePayment::create([
             'business_id' => $owner->business_id,
-            'sale_id'     => $sale2->id,
-            'method'      => 'qris',
-            'amount'      => 60000,
+            'sale_id' => $sale2->id,
+            'method' => 'qris',
+            'amount' => 60000,
         ]);
-        $approvalId = \Illuminate\Support\Facades\DB::table('approval_requests')->insertGetId([
-            'business_id'  => $owner->business_id,
-            'type'         => 'refund',
+        $approvalId = DB::table('approval_requests')->insertGetId([
+            'business_id' => $owner->business_id,
+            'type' => 'refund',
             'requested_by' => $owner->id,
-            'status'       => 'approved',
+            'status' => 'approved',
             'subject_type' => $sale2::class,
-            'subject_id'   => $sale2->id,
-            'payload'      => json_encode([]),
-            'created_at'   => now(),
-            'updated_at'   => now(),
+            'subject_id' => $sale2->id,
+            'payload' => json_encode([]),
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
         $return2 = SaleReturn::forceCreate([
-            'business_id'         => $owner->business_id,
-            'sale_id'             => $sale2->id,
+            'business_id' => $owner->business_id,
+            'sale_id' => $sale2->id,
             'approval_request_id' => $approvalId,
-            'type'                => ReturnType::Refund,
-            'reason'              => 'Sebagian cacat',
-            'refund_amount'       => 20000,
-            'refund_method'       => 'qris',
+            'type' => ReturnType::Refund,
+            'reason' => 'Sebagian cacat',
+            'refund_amount' => 20000,
+            'refund_method' => 'qris',
         ]);
         SaleReturnItem::create([
-            'business_id'  => $owner->business_id,
-            'return_id'    => $return2->id,
+            'business_id' => $owner->business_id,
+            'return_id' => $return2->id,
             'sale_item_id' => $item2->id,
-            'qty'          => 1,
-            'amount'       => 20000,
+            'qty' => 1,
+            'amount' => 20000,
         ]);
 
         // Sale 3: Fully voided (1 product A)
         $sale3 = Sale::create([
-            'business_id'     => $owner->business_id,
-            'cashier_id'      => $cashier->id,
-            'invoice_no'      => 'INV-003',
-            'status'          => 'voided',
-            'subtotal'        => 10000,
-            'discount_total'  => 0,
-            'total'           => 10000,
-            'cost_total'      => 6000,
-            'paid_total'      => 10000,
-            'change_amount'   => 0,
-            'completed_at'    => Carbon::now('Asia/Jakarta'),
+            'business_id' => $owner->business_id,
+            'cashier_id' => $cashier->id,
+            'invoice_no' => 'INV-003',
+            'status' => 'voided',
+            'subtotal' => 10000,
+            'discount_total' => 0,
+            'total' => 10000,
+            'cost_total' => 6000,
+            'paid_total' => 10000,
+            'change_amount' => 0,
+            'completed_at' => Carbon::now('Asia/Jakarta'),
             'idempotency_key' => 'idem-3',
         ]);
         $item3 = SaleItem::create([
-            'business_id'   => $owner->business_id,
-            'sale_id'       => $sale3->id,
-            'product_id'    => $productA->id,
+            'business_id' => $owner->business_id,
+            'sale_id' => $sale3->id,
+            'product_id' => $productA->id,
             'name_snapshot' => $productA->name,
-            'qty'           => 1,
-            'price'         => 10000,
+            'qty' => 1,
+            'price' => 10000,
             'cost_snapshot' => 6000,
-            'discount'      => 0,
+            'discount' => 0,
         ]);
         SalePayment::create([
             'business_id' => $owner->business_id,
-            'sale_id'     => $sale3->id,
-            'method'      => 'cash',
-            'amount'      => 10000,
+            'sale_id' => $sale3->id,
+            'method' => 'cash',
+            'amount' => 10000,
         ]);
-        $approvalId3 = \Illuminate\Support\Facades\DB::table('approval_requests')->insertGetId([
-            'business_id'  => $owner->business_id,
-            'type'         => 'void',
+        $approvalId3 = DB::table('approval_requests')->insertGetId([
+            'business_id' => $owner->business_id,
+            'type' => 'void',
             'requested_by' => $owner->id,
-            'status'       => 'approved',
+            'status' => 'approved',
             'subject_type' => $sale3::class,
-            'subject_id'   => $sale3->id,
-            'payload'      => json_encode([]),
-            'created_at'   => now(),
-            'updated_at'   => now(),
+            'subject_id' => $sale3->id,
+            'payload' => json_encode([]),
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
         $return3 = SaleReturn::forceCreate([
-            'business_id'         => $owner->business_id,
-            'sale_id'             => $sale3->id,
+            'business_id' => $owner->business_id,
+            'sale_id' => $sale3->id,
             'approval_request_id' => $approvalId3,
-            'type'                => ReturnType::Void,
-            'reason'              => 'Pembatalan transaksi',
-            'refund_amount'       => 10000,
-            'refund_method'       => 'cash',
+            'type' => ReturnType::Void,
+            'reason' => 'Pembatalan transaksi',
+            'refund_amount' => 10000,
+            'refund_method' => 'cash',
         ]);
         SaleReturnItem::create([
-            'business_id'  => $owner->business_id,
-            'return_id'    => $return3->id,
+            'business_id' => $owner->business_id,
+            'return_id' => $return3->id,
             'sale_item_id' => $item3->id,
-            'qty'          => 1,
-            'amount'       => 10000,
+            'qty' => 1,
+            'amount' => 10000,
         ]);
 
         return [$owner, $cashier, $productA, $productB, $catA, $catB];
@@ -257,33 +258,33 @@ class ReportTest extends TestCase
 
         // Sale in Business A
         Sale::create([
-            'business_id'     => $ownerA->business_id,
-            'cashier_id'      => $ownerA->id,
-            'invoice_no'      => 'INV-A-1',
-            'status'          => 'completed',
-            'subtotal'        => 100000,
-            'discount_total'  => 0,
-            'total'           => 100000,
-            'cost_total'      => 60000,
-            'paid_total'      => 100000,
-            'change_amount'   => 0,
-            'completed_at'    => now(),
+            'business_id' => $ownerA->business_id,
+            'cashier_id' => $ownerA->id,
+            'invoice_no' => 'INV-A-1',
+            'status' => 'completed',
+            'subtotal' => 100000,
+            'discount_total' => 0,
+            'total' => 100000,
+            'cost_total' => 60000,
+            'paid_total' => 100000,
+            'change_amount' => 0,
+            'completed_at' => now(),
             'idempotency_key' => 'biz-a-1',
         ]);
 
         // Sale in Business B
         Sale::create([
-            'business_id'     => $ownerB->business_id,
-            'cashier_id'      => $ownerB->id,
-            'invoice_no'      => 'INV-B-1',
-            'status'          => 'completed',
-            'subtotal'        => 50000,
-            'discount_total'  => 0,
-            'total'           => 50000,
-            'cost_total'      => 30000,
-            'paid_total'      => 50000,
-            'change_amount'   => 0,
-            'completed_at'    => now(),
+            'business_id' => $ownerB->business_id,
+            'cashier_id' => $ownerB->id,
+            'invoice_no' => 'INV-B-1',
+            'status' => 'completed',
+            'subtotal' => 50000,
+            'discount_total' => 0,
+            'total' => 50000,
+            'cost_total' => 30000,
+            'paid_total' => 50000,
+            'change_amount' => 0,
+            'completed_at' => now(),
             'idempotency_key' => 'biz-b-1',
         ]);
 

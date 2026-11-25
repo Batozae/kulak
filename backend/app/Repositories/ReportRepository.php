@@ -130,9 +130,9 @@ class ReportRepository
             ->get();
 
         return [
-            'sales'          => $sales,
-            'returns'        => $returns,
-            'sold_items'     => $soldItems,
+            'sales' => $sales,
+            'returns' => $returns,
+            'sold_items' => $soldItems,
             'returned_items' => $returnedItems,
         ];
     }
@@ -175,11 +175,11 @@ class ReportRepository
             ->get();
 
         return $rows->map(fn ($r) => [
-            'category_id'   => (int) $r->category_id,
+            'category_id' => (int) $r->category_id,
             'category_name' => (string) $r->category_name,
-            'qty'           => (int) $r->qty,
-            'net_sales'     => (int) $r->net_sales,
-            'gross_profit'  => (int) $r->gross_profit,
+            'qty' => (int) $r->qty,
+            'net_sales' => (int) $r->net_sales,
+            'gross_profit' => (int) $r->gross_profit,
         ])->all();
     }
 
@@ -226,18 +226,18 @@ class ReportRepository
 
         $orderColumn = match ($sort) {
             'revenue' => 'revenue',
-            'profit'  => 'gross_profit',
-            default   => 'qty',
+            'profit' => 'gross_profit',
+            default => 'qty',
         };
 
         $rows = $query->orderByDesc($orderColumn)->orderBy('p.id')->limit($limit)->get();
 
         return $rows->map(fn ($r) => [
-            'product_id'   => (int) $r->product_id,
-            'name'         => (string) $r->name,
-            'barcode'      => $r->barcode !== null ? (string) $r->barcode : null,
-            'qty'          => (int) $r->qty,
-            'revenue'      => (int) $r->revenue,
+            'product_id' => (int) $r->product_id,
+            'name' => (string) $r->name,
+            'barcode' => $r->barcode !== null ? (string) $r->barcode : null,
+            'qty' => (int) $r->qty,
+            'revenue' => (int) $r->revenue,
             'gross_profit' => (int) $r->gross_profit,
         ])->all();
     }
@@ -316,9 +316,9 @@ class ReportRepository
                 continue;
             }
             $promosList[] = [
-                'promo_id'        => (int) $key,
-                'name'            => (string) ($promosMap[$key] ?? "Promo #{$key}"),
-                'transactions'    => count($promoSales[$key] ?? []),
+                'promo_id' => (int) $key,
+                'name' => (string) ($promosMap[$key] ?? "Promo #{$key}"),
+                'transactions' => count($promoSales[$key] ?? []),
                 'discount_amount' => (int) $amount,
             ];
         }
@@ -328,17 +328,17 @@ class ReportRepository
         $noneAmount = (int) ($promoUsage['__none__'] ?? 0);
         $noneCount = count($promoSales['__none__'] ?? []);
         $promosList[] = [
-            'promo_id'        => null,
-            'name'            => 'Tanpa Promo',
-            'transactions'    => $noneCount,
+            'promo_id' => null,
+            'name' => 'Tanpa Promo',
+            'transactions' => $noneCount,
             'discount_amount' => $noneAmount,
         ];
 
         return [
-            'total_discount'          => $totalDiscount,
+            'total_discount' => $totalDiscount,
             'discounted_transactions' => $discountedTransactions,
-            'promos'                  => $promosList,
-            'by_promo'                => $promosList,
+            'promos' => $promosList,
+            'by_promo' => $promosList,
         ];
     }
 
@@ -354,7 +354,7 @@ class ReportRepository
             ->with([
                 'sale',
                 'approvalRequest.requester',
-                'approvalRequest.decider'
+                'approvalRequest.decider',
             ])
             ->orderByDesc('sale_returns.created_at')
             ->orderByDesc('sale_returns.id');
@@ -367,25 +367,25 @@ class ReportRepository
             $decider = $ar?->decider;
 
             return [
-                'id'            => $ret->id,
-                'invoice_no'    => $ret->sale?->invoice_no,
-                'type'          => $ret->type instanceof ReturnType ? $ret->type->value : (string) $ret->type,
-                'reason'        => $ret->reason,
+                'id' => $ret->id,
+                'invoice_no' => $ret->sale?->invoice_no,
+                'type' => $ret->type instanceof ReturnType ? $ret->type->value : (string) $ret->type,
+                'reason' => $ret->reason,
                 'refund_amount' => (int) $ret->refund_amount,
                 'refund_method' => $ret->refund_method,
-                'cashier'       => $requester ? [
-                    'id'   => $requester->id,
+                'cashier' => $requester ? [
+                    'id' => $requester->id,
                     'name' => $requester->name,
                 ] : null,
-                'cashier_name'  => $requester?->name,
-                'decided_by'    => $decider ? [
-                    'id'   => $decider->id,
+                'cashier_name' => $requester?->name,
+                'decided_by' => $decider ? [
+                    'id' => $decider->id,
                     'name' => $decider->name,
                 ] : null,
                 'decided_by_name' => $decider?->name,
-                'requested_at'  => $ar?->created_at?->toISOString() ?? (string) $ar?->created_at,
-                'decided_at'    => $ar?->decided_at?->toISOString() ?? (string) $ar?->decided_at,
-                'created_at'    => $ret->created_at?->toISOString() ?? (string) $ret->created_at,
+                'requested_at' => $ar?->created_at?->toISOString() ?? (string) $ar?->created_at,
+                'decided_at' => $ar?->decided_at?->toISOString() ?? (string) $ar?->decided_at,
+                'created_at' => $ret->created_at?->toISOString() ?? (string) $ret->created_at,
             ];
         })->all();
 
@@ -418,10 +418,10 @@ class ReportRepository
             ->get();
 
         $byCashier = $cashierRows->map(fn ($r) => [
-            'cashier_id'   => $r->cashier_id !== null ? (int) $r->cashier_id : null,
+            'cashier_id' => $r->cashier_id !== null ? (int) $r->cashier_id : null,
             'cashier_name' => (string) ($r->cashier_name ?? 'Tidak diketahui'),
-            'count'        => (int) $r->count,
-            'total'        => (int) $r->total,
+            'count' => (int) $r->count,
+            'total' => (int) $r->total,
         ])->all();
 
         $rejectedCount = (int) DB::table('approval_requests')
@@ -434,17 +434,17 @@ class ReportRepository
             'data' => $items,
             'meta' => [
                 'current_page' => $paginator->currentPage(),
-                'per_page'     => $paginator->perPage(),
-                'total'        => $paginator->total(),
-                'last_page'    => $paginator->lastPage(),
-                'summary'      => [
-                    'total_count'    => $voidCount + $refundCount,
-                    'total_amount'   => $voidTotal + $refundTotal,
-                    'by_type'        => [
-                        'void'   => ['count' => $voidCount, 'total' => $voidTotal],
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+                'last_page' => $paginator->lastPage(),
+                'summary' => [
+                    'total_count' => $voidCount + $refundCount,
+                    'total_amount' => $voidTotal + $refundTotal,
+                    'by_type' => [
+                        'void' => ['count' => $voidCount, 'total' => $voidTotal],
                         'refund' => ['count' => $refundCount, 'total' => $refundTotal],
                     ],
-                    'by_cashier'     => $byCashier,
+                    'by_cashier' => $byCashier,
                     'rejected_count' => $rejectedCount,
                 ],
             ],
@@ -472,39 +472,39 @@ class ReportRepository
             $countedCash = $isOpen ? null : ($shift->counted_cash !== null ? (int) $shift->counted_cash : null);
             $difference = $isOpen ? null : ($shift->difference !== null ? (int) $shift->difference : ($countedCash !== null ? $countedCash - $expected : null));
 
-            if (!$isOpen && $difference !== null && $difference !== 0) {
+            if (! $isOpen && $difference !== null && $difference !== 0) {
                 $differenceShiftsCount++;
                 $totalDifference += $difference;
             }
 
             $shiftData[] = [
-                'id'            => $shift->id,
-                'cashier'       => $shift->user ? [
-                    'id'   => $shift->user->id,
+                'id' => $shift->id,
+                'cashier' => $shift->user ? [
+                    'id' => $shift->user->id,
                     'name' => $shift->user->name,
                 ] : null,
-                'cashier_name'  => $shift->user?->name,
-                'status'        => $shift->status,
-                'opened_at'     => $shift->opened_at?->toISOString() ?? (string) $shift->opened_at,
-                'closed_at'     => $shift->closed_at?->toISOString() ?? (string) $shift->closed_at,
-                'opening_cash'  => (int) $shift->opening_cash,
-                'cash_sales'    => $summary['cash_sales'],
-                'cash_in'       => $summary['cash_in'],
-                'cash_out'      => $summary['cash_out'],
-                'refund'        => $summary['refund'],
+                'cashier_name' => $shift->user?->name,
+                'status' => $shift->status,
+                'opened_at' => $shift->opened_at?->toISOString() ?? (string) $shift->opened_at,
+                'closed_at' => $shift->closed_at?->toISOString() ?? (string) $shift->closed_at,
+                'opening_cash' => (int) $shift->opening_cash,
+                'cash_sales' => $summary['cash_sales'],
+                'cash_in' => $summary['cash_in'],
+                'cash_out' => $summary['cash_out'],
+                'refund' => $summary['refund'],
                 'expected_cash' => $expected,
-                'counted_cash'  => $countedCash,
-                'difference'    => $difference,
-                'close_note'    => $shift->close_note,
+                'counted_cash' => $countedCash,
+                'difference' => $difference,
+                'close_note' => $shift->close_note,
             ];
         }
 
         return [
-            'data'    => $shiftData,
+            'data' => $shiftData,
             'summary' => [
-                'total_shifts'            => count($shiftData),
+                'total_shifts' => count($shiftData),
                 'difference_shifts_count' => $differenceShiftsCount,
-                'total_difference'        => $totalDifference,
+                'total_difference' => $totalDifference,
             ],
         ];
     }
@@ -555,12 +555,12 @@ class ReportRepository
             $lastPurchase = $r->last_purchase_at ? Carbon::parse($r->last_purchase_at)->toISOString() : null;
 
             return [
-                'customer_id'      => (int) $r->customer_id,
-                'name'             => (string) $r->name,
-                'phone'            => (string) $r->phone,
-                'transactions'     => $trans,
-                'net_spend'        => $netSpend,
-                'avg_basket'       => $avgBasket,
+                'customer_id' => (int) $r->customer_id,
+                'name' => (string) $r->name,
+                'phone' => (string) $r->phone,
+                'transactions' => $trans,
+                'net_spend' => $netSpend,
+                'avg_basket' => $avgBasket,
                 'last_purchase_at' => $lastPurchase,
             ];
         })->all();
@@ -585,12 +585,12 @@ class ReportRepository
         $customerPct = $totalCompleted > 0 ? round(($withCustomer / $totalCompleted) * 100, 2) : 0.0;
 
         return [
-            'data'    => $customersList,
+            'data' => $customersList,
             'summary' => [
-                'new_customers'             => $newCustomers,
+                'new_customers' => $newCustomers,
                 'customer_transactions_pct' => $customerPct,
-                'total_transactions'        => $totalCompleted,
-                'customer_transactions'     => $withCustomer,
+                'total_transactions' => $totalCompleted,
+                'customer_transactions' => $withCustomer,
             ],
         ];
     }
@@ -621,7 +621,7 @@ class ReportRepository
         $cashiers = $usersQuery->orderBy('id')->get()->keyBy('id');
 
         foreach ($groupedShifts as $uid => $userShifts) {
-            if (!$cashiers->has($uid)) {
+            if (! $cashiers->has($uid)) {
                 $user = User::find($uid);
                 if ($user) {
                     $cashiers->put($uid, $user);
@@ -640,7 +640,7 @@ class ReportRepository
         $shiftIds = $shifts->pluck('id')->all();
         $shiftOmzetMap = [];
 
-        if (!empty($shiftIds)) {
+        if (! empty($shiftIds)) {
             $returnsSub = DB::table('sale_returns')
                 ->where('business_id', $businessId)
                 ->groupBy('sale_id')
@@ -708,16 +708,16 @@ class ReportRepository
                 $cashierTotalPay += $totalPay;
 
                 $rows[] = [
-                    'shift_id'       => (int) $shift->id,
-                    'opened_at'      => Carbon::parse($shift->opened_at)->toISOString(),
-                    'closed_at'      => $shift->closed_at ? Carbon::parse($shift->closed_at)->toISOString() : null,
-                    'hours'          => $hours,
-                    'hourly_rate'    => $hourlyRate,
+                    'shift_id' => (int) $shift->id,
+                    'opened_at' => Carbon::parse($shift->opened_at)->toISOString(),
+                    'closed_at' => $shift->closed_at ? Carbon::parse($shift->closed_at)->toISOString() : null,
+                    'hours' => $hours,
+                    'hourly_rate' => $hourlyRate,
                     'commission_pct' => $commissionPct,
-                    'omzet'          => $omzet,
-                    'wage'           => $wage,
-                    'commission'     => $commission,
-                    'total_pay'      => $totalPay,
+                    'omzet' => $omzet,
+                    'wage' => $wage,
+                    'commission' => $commission,
+                    'total_pay' => $totalPay,
                     'no_pay_setting' => $noPaySetting,
                 ];
             }
@@ -726,21 +726,21 @@ class ReportRepository
 
             $reportData[] = [
                 'user' => [
-                    'id'   => (int) $user->id,
+                    'id' => (int) $user->id,
                     'name' => (string) $user->name,
                 ],
-                'shifts'     => count($rows),
-                'hours'      => round($cashierHours, 2),
-                'omzet'      => $cashierOmzet,
-                'wage'       => $cashierWage,
+                'shifts' => count($rows),
+                'hours' => round($cashierHours, 2),
+                'omzet' => $cashierOmzet,
+                'wage' => $cashierWage,
                 'commission' => $cashierCommission,
-                'total_pay'  => $cashierTotalPay,
-                'rows'       => $rows,
+                'total_pay' => $cashierTotalPay,
+                'rows' => $rows,
             ];
         }
 
         return [
-            'data'          => $reportData,
+            'data' => $reportData,
             'total_pay_all' => $totalPayAll,
         ];
     }

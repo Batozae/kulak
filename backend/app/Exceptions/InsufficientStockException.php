@@ -18,10 +18,10 @@ class InsufficientStockException extends Exception
     public function render($request): JsonResponse
     {
         return response()->json([
-            'message'    => $this->getMessage(),
-            'code'       => 'insufficient_stock',
+            'message' => $this->getMessage(),
+            'code' => 'insufficient_stock',
             'product_id' => $this->productId,
-            'available'  => $this->available,
+            'available' => $this->available,
         ], 409);
     }
 }

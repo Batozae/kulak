@@ -19,9 +19,28 @@ class SaleReturn extends Model
         return ['type' => ReturnType::class, 'refund_amount' => 'integer'];
     }
 
-    public function business(): BelongsTo { return $this->belongsTo(Business::class); }
-    public function sale(): BelongsTo { return $this->belongsTo(Sale::class); }
-    public function approvalRequest(): BelongsTo { return $this->belongsTo(ApprovalRequest::class); }
-    public function shift(): BelongsTo { return $this->belongsTo(Shift::class); }
-    public function items(): HasMany { return $this->hasMany(SaleReturnItem::class, 'return_id'); }
+    public function business(): BelongsTo
+    {
+        return $this->belongsTo(Business::class);
+    }
+
+    public function sale(): BelongsTo
+    {
+        return $this->belongsTo(Sale::class);
+    }
+
+    public function approvalRequest(): BelongsTo
+    {
+        return $this->belongsTo(ApprovalRequest::class);
+    }
+
+    public function shift(): BelongsTo
+    {
+        return $this->belongsTo(Shift::class);
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(SaleReturnItem::class, 'return_id');
+    }
 }

@@ -4,8 +4,8 @@ namespace App\Repositories;
 
 use App\Models\ApprovalRequest;
 use App\Models\Sale;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 
 class ApprovalRequestRepository
 {
@@ -36,7 +36,10 @@ class ApprovalRequestRepository
     {
         $query = ApprovalRequest::where('business_id', $businessId)
             ->with(['requester', 'decider', 'subject']);
-        if ($status !== null && $status !== '') $query->where('status', $status);
+        if ($status !== null && $status !== '') {
+            $query->where('status', $status);
+        }
+
         return $query->orderByDesc('id')->paginate($perPage);
     }
 }

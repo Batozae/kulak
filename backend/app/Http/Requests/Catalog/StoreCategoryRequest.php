@@ -23,7 +23,7 @@ class StoreCategoryRequest extends FormRequest
                 'max:255',
                 Rule::unique('categories', 'name')->where('business_id', $businessId),
             ],
-            'product_ids'   => ['nullable', 'array'],
+            'product_ids' => ['nullable', 'array'],
             'product_ids.*' => [
                 'integer',
                 'distinct',

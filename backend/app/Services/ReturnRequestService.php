@@ -24,13 +24,23 @@ class ReturnRequestService
     {
         return DB::transaction(function () use ($sale, $user, $data) {
             $sale = Sale::where('business_id', $user->business_id)->whereKey($sale->id)->lockForUpdate()->first();
-            if (!$sale || (int) $sale->cashier_id !== (int) $user->id) throw new NotFoundHttpException('Transaksi tidak ditemukan.');
-            if ($sale->status !== 'completed') throw new ConflictHttpException('Hanya transaksi selesai yang dapat dikembalikan.');
-            if ($this->approvals->pendingForSale($sale)) throw new ConflictHttpException('Sudah ada pengajuan pengembalian yang menunggu persetujuan.');
+            if (! $sale || (int) $sale->cashier_id !== (int) $user->id) {
+                throw new NotFoundHttpException('Transaksi tidak ditemukan.');
+            }
+            if ($sale->status !== 'completed') {
+                throw new ConflictHttpException('Hanya transaksi selesai yang dapat dikembalikan.');
+            }
+            if ($this->approvals->pendingForSale($sale)) {
+                throw new ConflictHttpException('Sudah ada pengajuan pengembalian yang menunggu persetujuan.');
+            }
 
             $type = (string) ($data['type'] ?? '');
-            if (!in_array($type, ['void', 'refund'], true)) throw ValidationException::withMessages(['type' => ['Jenis pengembalian tidak valid.']]);
-            if ($type === 'void' && $this->returns->existsForSale($sale)) throw new ConflictHttpException('Transaksi sudah memiliki pengembalian; ajukan refund.');
+            if (! in_array($type, ['void', 'refund'], true)) {
+                throw ValidationException::withMessages(['type' => ['Jenis pengembalian tidak valid.']]);
+            }
+            if ($type === 'void' && $this->returns->existsForSale($sale)) {
+                throw new ConflictHttpException('Transaksi sudah memiliki pengembalian; ajukan refund.');
+            }
             $items = $data['items'] ?? [];
             if ($type === 'void') {
                 $items = $sale->items->map(fn ($item) => ['sale_item_id' => $item->id, 'qty' => $item->qty])->all();
@@ -38,7 +48,9 @@ class ReturnRequestService
                 throw ValidationException::withMessages(['items' => ['Item refund wajib diisi.']]);
             }
             $payment = $sale->payments()->first();
-            if (!$payment) throw new ConflictHttpException('Metode pembayaran transaksi tidak ditemukan.');
+            if (! $payment) {
+                throw new ConflictHttpException('Metode pembayaran transaksi tidak ditemukan.');
+            }
             $computed = $this->calculator->calculate($sale->load('items'), $type, $items);
             $payload = [
                 'type' => $type,
@@ -58,9 +70,10 @@ class ReturnRequestService
                 "Kasir {$user->name} mengajukan {$type} untuk transaksi.",
                 [
                     'approval_id' => $approval->id,
-                    'sale_id'     => $sale->id,
+                    'sale_id' => $sale->id,
                 ]
             );
+
             return $approval->refresh();
         });
     }

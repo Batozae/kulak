@@ -20,13 +20,14 @@ class PromoService
     public function create(User $user, array $data): Promo
     {
         $data['business_id'] = $user->business_id;
+
         return $this->promos->create($data);
     }
 
     public function update(User $user, int $id, array $data): Promo
     {
         $promo = $this->promos->findInBusiness($id, $user->business_id);
-        if (!$promo) {
+        if (! $promo) {
             throw new NotFoundHttpException('Promo tidak ditemukan.');
         }
 
@@ -36,7 +37,7 @@ class PromoService
     public function delete(User $user, int $id): Promo
     {
         $promo = $this->promos->findInBusiness($id, $user->business_id);
-        if (!$promo) {
+        if (! $promo) {
             throw new NotFoundHttpException('Promo tidak ditemukan.');
         }
 

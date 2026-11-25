@@ -15,7 +15,7 @@ class PinChangedMiddleware
         if ($user && $user->must_change_pin) {
             return response()->json([
                 'message' => 'Anda harus mengganti PIN sebelum melanjutkan.',
-                'code'    => 'pin_change_required',
+                'code' => 'pin_change_required',
             ], 403);
         }
 

@@ -14,6 +14,13 @@ class RestockPrediction extends Model
         return ['computed_on' => 'date', 'daily_rate' => 'decimal:4', 'days_left' => 'integer', 'safety_stock' => 'integer', 'reorder_point' => 'integer', 'suggested_qty' => 'integer', 'est_cost' => 'integer', 'confidence' => 'string', 'fallback_used' => 'boolean'];
     }
 
-    public function business(): BelongsTo { return $this->belongsTo(Business::class); }
-    public function product(): BelongsTo { return $this->belongsTo(Product::class); }
+    public function business(): BelongsTo
+    {
+        return $this->belongsTo(Business::class);
+    }
+
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class);
+    }
 }

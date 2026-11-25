@@ -8,10 +8,10 @@ use App\Http\Requests\Prediction\VsActualRequest;
 use App\Http\Resources\PredictionResource;
 use App\Models\Product;
 use App\Models\Supplier;
-use App\Services\AbcClassifier;
 use App\Repositories\ForecastBacktestRepository;
 use App\Repositories\ProductDailySaleRepository;
 use App\Repositories\RestockPredictionRepository;
+use App\Services\AbcClassifier;
 use App\Services\ForecastService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -33,7 +33,7 @@ class PredictionController extends Controller
         $businessId = (int) $request->user()->business_id;
         $filters = $request->validated();
         if (isset($filters['supplier_id'])
-            && !Supplier::where('business_id', $businessId)->whereKey($filters['supplier_id'])->exists()) {
+            && ! Supplier::where('business_id', $businessId)->whereKey($filters['supplier_id'])->exists()) {
             throw new NotFoundHttpException('Pemasok tidak ditemukan.');
         }
         $abc = $this->abcClassifier->classifyBusiness($businessId);
@@ -47,6 +47,7 @@ class PredictionController extends Controller
         foreach ($page->items() as $prediction) {
             $prediction->setAttribute('abc', $abc[$prediction->product_id]['abc'] ?? 'C');
         }
+
         return response()->json([
             'data' => PredictionResource::collection($page->items()),
             'meta' => [
@@ -61,7 +62,7 @@ class PredictionController extends Controller
     public function show(Request $request, int $product): JsonResponse
     {
         $prediction = $this->predictions->latestForProduct($request->user()->business_id, $product);
-        if (!$prediction) {
+        if (! $prediction) {
             throw new NotFoundHttpException('Prediksi produk tidak ditemukan.');
         }
         $abc = $this->abcClassifier->classifyBusiness($request->user()->business_id);
@@ -101,6 +102,7 @@ class PredictionController extends Controller
             (int) $request->user()->business_id,
             Carbon::now('Asia/Jakarta')->startOfDay(),
         );
+
         return response()->json(['data' => ['count' => $count]]);
     }
 
@@ -115,7 +117,7 @@ class PredictionController extends Controller
     {
         $businessId = (int) $request->user()->business_id;
         $productId = $request->validated('product_id');
-        if ($productId !== null && !Product::where('business_id', $businessId)->whereKey($productId)->exists()) {
+        if ($productId !== null && ! Product::where('business_id', $businessId)->whereKey($productId)->exists()) {
             throw new NotFoundHttpException('Produk tidak ditemukan.');
         }
 
@@ -147,11 +149,11 @@ class PredictionController extends Controller
                     $complete = false;
                     break;
                 }
-                if (!$rows->first()->stockout_flag) {
+                if (! $rows->first()->stockout_flag) {
                     $values[] = (int) $rows->first()->qty_sold;
                 }
             }
-            if (!$complete || $values === []) {
+            if (! $complete || $values === []) {
                 continue;
             }
 

@@ -10,7 +10,7 @@ class AttendanceFilterRequest extends ReportDateFilterRequest
     {
         return array_merge(parent::rules(), [
             'user_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
-            'page'    => ['sometimes', 'nullable', 'integer', 'min:1'],
+            'page' => ['sometimes', 'nullable', 'integer', 'min:1'],
         ]);
     }
 
@@ -18,7 +18,7 @@ class AttendanceFilterRequest extends ReportDateFilterRequest
     {
         return array_merge(parent::messages(), [
             'user_id.integer' => 'User ID harus berupa angka.',
-            'page.integer'    => 'Page harus berupa angka.',
+            'page.integer' => 'Page harus berupa angka.',
         ]);
     }
 }

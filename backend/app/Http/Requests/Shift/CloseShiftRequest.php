@@ -15,7 +15,7 @@ class CloseShiftRequest extends FormRequest
     {
         return [
             'counted_cash' => ['required', 'integer', 'min:0'],
-            'close_note'   => ['nullable', 'string'],
+            'close_note' => ['nullable', 'string'],
         ];
     }
 }

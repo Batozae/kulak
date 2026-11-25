@@ -52,7 +52,7 @@ class ProductService
     public function update(User $user, int $id, array $data): Product
     {
         $product = $this->products->findInBusiness($id, $user->business_id);
-        if (!$product) {
+        if (! $product) {
             throw new NotFoundHttpException('Produk tidak ditemukan.');
         }
 
@@ -71,7 +71,7 @@ class ProductService
         $priceChanged = false;
         $beforePrice = [
             'sell_price' => $product->sell_price,
-            'avg_cost'   => $product->avg_cost,
+            'avg_cost' => $product->avg_cost,
         ];
 
         if (
@@ -86,7 +86,7 @@ class ProductService
         if ($priceChanged) {
             $afterPrice = [
                 'sell_price' => $updatedProduct->sell_price,
-                'avg_cost'   => $updatedProduct->avg_cost,
+                'avg_cost' => $updatedProduct->avg_cost,
             ];
 
             $this->auditLogger->log('product.price_update', $updatedProduct, $beforePrice, $afterPrice);
@@ -98,7 +98,7 @@ class ProductService
     public function delete(User $user, int $id): Product
     {
         $product = $this->products->findInBusiness($id, $user->business_id);
-        if (!$product) {
+        if (! $product) {
             throw new NotFoundHttpException('Produk tidak ditemukan.');
         }
 
@@ -108,7 +108,7 @@ class ProductService
     public function uploadImage(User $user, int $id, UploadedFile $file): Product
     {
         $product = $this->products->findInBusiness($id, $user->business_id);
-        if (!$product) {
+        if (! $product) {
             throw new NotFoundHttpException('Produk tidak ditemukan.');
         }
 
@@ -118,7 +118,7 @@ class ProductService
         }
 
         $extension = $file->getClientOriginalExtension() ?: $file->extension();
-        $filename = (string) Str::ulid() . '.' . $extension;
+        $filename = (string) Str::ulid().'.'.$extension;
         $folder = "products/{$user->business_id}";
         $path = $file->storeAs($folder, $filename, 'local');
 
@@ -128,7 +128,7 @@ class ProductService
     public function deleteImage(User $user, int $id): Product
     {
         $product = $this->products->findInBusiness($id, $user->business_id);
-        if (!$product) {
+        if (! $product) {
             throw new NotFoundHttpException('Produk tidak ditemukan.');
         }
 

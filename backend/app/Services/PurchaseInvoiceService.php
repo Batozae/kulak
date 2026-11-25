@@ -21,14 +21,14 @@ class PurchaseInvoiceService
     {
         return DB::transaction(function () use ($user, $data, $source) {
             $invoice = PurchaseInvoice::create([
-                'business_id'  => $user->business_id,
-                'supplier_id'  => $data['supplier_id'],
-                'status'       => 'draft',
-                'source'       => $source,
+                'business_id' => $user->business_id,
+                'supplier_id' => $data['supplier_id'],
+                'status' => 'draft',
+                'source' => $source,
                 'reference_no' => $data['reference_no'] ?? null,
                 'invoice_date' => $data['invoice_date'],
-                'total'        => 0,
-                'created_by'   => $user->id,
+                'total' => 0,
+                'created_by' => $user->id,
             ]);
 
             $this->syncItems($invoice, $data['items']);
@@ -44,7 +44,7 @@ class PurchaseInvoiceService
             $this->assertDraft($invoice, 'Faktur yang sudah diterima tidak dapat diubah.');
 
             $invoice->update([
-                'supplier_id'  => $data['supplier_id'],
+                'supplier_id' => $data['supplier_id'],
                 'invoice_date' => $data['invoice_date'],
                 'reference_no' => $data['reference_no'] ?? null,
             ]);
@@ -111,7 +111,7 @@ class PurchaseInvoiceService
         $invoice = PurchaseInvoice::where('id', $id)
             ->where('business_id', $user->business_id)->lockForUpdate()->first();
 
-        if (!$invoice) {
+        if (! $invoice) {
             throw new NotFoundHttpException('Faktur tidak ditemukan.');
         }
 
@@ -133,10 +133,10 @@ class PurchaseInvoiceService
         foreach ($items as $it) {
             PurchaseInvoiceItem::create([
                 'business_id' => $invoice->business_id,
-                'invoice_id'  => $invoice->id,
-                'product_id'  => (int) $it['product_id'],
-                'qty'         => (int) $it['qty'],
-                'unit_cost'   => (int) $it['unit_cost'],
+                'invoice_id' => $invoice->id,
+                'product_id' => (int) $it['product_id'],
+                'qty' => (int) $it['qty'],
+                'unit_cost' => (int) $it['unit_cost'],
             ]);
             $total += (int) $it['qty'] * (int) $it['unit_cost'];
         }

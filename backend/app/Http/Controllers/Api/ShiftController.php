@@ -34,7 +34,7 @@ class ShiftController extends Controller
     {
         $shift = $this->shiftService->getCurrent($request->user());
 
-        if (!$shift) {
+        if (! $shift) {
             return response()->json([
                 'data' => null,
             ]);
@@ -83,9 +83,9 @@ class ShiftController extends Controller
             'data' => ShiftResource::collection($paginator->items()),
             'meta' => [
                 'current_page' => $paginator->currentPage(),
-                'per_page'     => $paginator->perPage(),
-                'total'        => $paginator->total(),
-                'last_page'    => $paginator->lastPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+                'last_page' => $paginator->lastPage(),
             ],
         ]);
     }

@@ -13,13 +13,13 @@ use App\Models\SaleItem;
 use App\Repositories\SaleRepository;
 use App\Services\PricingService;
 use App\Services\SaleService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Barryvdh\DomPDF\Facade\Pdf;
 
 class SaleController extends Controller
 {
@@ -39,6 +39,7 @@ class SaleController extends Controller
         $existing = $this->saleRepo->findByIdempotencyKey($user->business_id, $key);
         if ($existing) {
             $existing->load(['customer', 'items', 'payments', 'cashier']);
+
             return response()->json([
                 'data' => new SaleResource($existing),
             ], 200);
@@ -53,7 +54,7 @@ class SaleController extends Controller
         foreach ($itemsData as $it) {
             $pid = (int) $it['product_id'];
             $qty = (int) $it['qty'];
-            if (!isset($mergedItems[$pid])) {
+            if (! isset($mergedItems[$pid])) {
                 $mergedItems[$pid] = 0;
             }
             $mergedItems[$pid] += $qty;
@@ -68,11 +69,11 @@ class SaleController extends Controller
             ->keyBy('id');
 
         foreach ($productIds as $pid) {
-            if (!$products->has($pid)) {
+            if (! $products->has($pid)) {
                 throw new HttpException(422, "Produk dengan ID {$pid} tidak ditemukan.");
             }
             $p = $products->get($pid);
-            if (!$p->is_active) {
+            if (! $p->is_active) {
                 throw new HttpException(422, "Produk {$p->name} sudah tidak aktif.");
             }
         }
@@ -87,34 +88,34 @@ class SaleController extends Controller
 
             $sale = DB::transaction(function () use ($user, $key, $customerId, $priced) {
                 $sale = Sale::create([
-                    'business_id'     => $user->business_id,
-                    'cashier_id'      => $user->id,
-                    'customer_id'     => $customerId,
-                    'promo_id'        => $priced['transaction_promo_id'],
-                    'invoice_no'      => null,
-                    'status'          => 'pending',
-                    'subtotal'        => $priced['subtotal'],
-                    'discount_total'  => $priced['discount_total'],
-                    'total'           => $priced['total'],
-                    'cost_total'      => 0,
-                    'paid_total'      => 0,
-                    'change_amount'   => 0,
-                    'completed_at'    => null,
+                    'business_id' => $user->business_id,
+                    'cashier_id' => $user->id,
+                    'customer_id' => $customerId,
+                    'promo_id' => $priced['transaction_promo_id'],
+                    'invoice_no' => null,
+                    'status' => 'pending',
+                    'subtotal' => $priced['subtotal'],
+                    'discount_total' => $priced['discount_total'],
+                    'total' => $priced['total'],
+                    'cost_total' => 0,
+                    'paid_total' => 0,
+                    'change_amount' => 0,
+                    'completed_at' => null,
                     'idempotency_key' => $key,
                 ]);
 
                 foreach ($priced['items'] as $line) {
                     $p = $line['product'];
                     SaleItem::create([
-                        'business_id'   => $user->business_id,
-                        'sale_id'       => $sale->id,
-                        'product_id'    => $p->id,
+                        'business_id' => $user->business_id,
+                        'sale_id' => $sale->id,
+                        'product_id' => $p->id,
                         'name_snapshot' => $p->name,
-                        'qty'           => $line['qty'],
-                        'price'         => $line['price'],
+                        'qty' => $line['qty'],
+                        'price' => $line['price'],
                         'cost_snapshot' => (int) $p->avg_cost,
-                        'discount'      => $line['discount'],
-                        'promo_id'      => $line['promo_id'],
+                        'discount' => $line['discount'],
+                        'promo_id' => $line['promo_id'],
                     ]);
                 }
 
@@ -122,6 +123,7 @@ class SaleController extends Controller
             });
 
             $sale->load(['customer', 'items', 'payments', 'cashier']);
+
             return response()->json([
                 'data' => new SaleResource($sale),
             ], 201);
@@ -137,10 +139,10 @@ class SaleController extends Controller
             }
 
             $sale = Sale::create([
-                'business_id'     => $user->business_id,
-                'cashier_id'      => $user->id,
-                'customer_id'     => $customerId,
-                'status'          => 'pending',
+                'business_id' => $user->business_id,
+                'cashier_id' => $user->id,
+                'customer_id' => $customerId,
+                'status' => 'pending',
                 'idempotency_key' => $key,
             ]);
 
@@ -148,6 +150,7 @@ class SaleController extends Controller
         });
 
         $sale->load(['customer', 'items', 'payments', 'cashier']);
+
         return response()->json([
             'data' => new SaleResource($sale),
         ], 201);
@@ -166,7 +169,7 @@ class SaleController extends Controller
                 ->lockForUpdate()
                 ->first();
 
-            if (!$sale) {
+            if (! $sale) {
                 throw new NotFoundHttpException('Transaksi tidak ditemukan.');
             }
 
@@ -200,7 +203,7 @@ class SaleController extends Controller
                 ->lockForUpdate()
                 ->first();
 
-            if (!$sale) {
+            if (! $sale) {
                 throw new NotFoundHttpException('Transaksi tidak ditemukan.');
             }
 
@@ -230,9 +233,9 @@ class SaleController extends Controller
             'data' => SaleResource::collection($paginator->items()),
             'meta' => [
                 'current_page' => $paginator->currentPage(),
-                'per_page'     => $paginator->perPage(),
-                'total'        => $paginator->total(),
-                'last_page'    => $paginator->lastPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+                'last_page' => $paginator->lastPage(),
             ],
         ]);
     }
@@ -242,7 +245,7 @@ class SaleController extends Controller
         $user = $request->user();
         $sale = $this->saleRepo->findInBusiness($id, $user->business_id);
 
-        if (!$sale) {
+        if (! $sale) {
             throw new NotFoundHttpException('Transaksi tidak ditemukan.');
         }
 
@@ -266,7 +269,7 @@ class SaleController extends Controller
         $sale = $this->saleRepo->findInBusiness($id, $user->business_id);
 
         // Visibilitas sama dengan show(): kasir hanya miliknya + pending
-        if (!$sale || ($user->role === UserRole::Cashier
+        if (! $sale || ($user->role === UserRole::Cashier
             && $sale->cashier_id !== $user->id
             && $sale->status !== 'pending')) {
             throw new NotFoundHttpException('Transaksi tidak ditemukan.');
@@ -279,14 +282,14 @@ class SaleController extends Controller
         $sale->load(['business', 'customer', 'items', 'payments', 'cashier']);
 
         // Kertas 80 mm (226.77 pt); tinggi diperkirakan dari jumlah item
-            $height = 340 + $sale->items->count() * 34 + ($sale->customer ? 14 : 0);
+        $height = 340 + $sale->items->count() * 34 + ($sale->customer ? 14 : 0);
 
         $pdf = Pdf::loadView('receipts.sale', ['sale' => $sale])
             ->setPaper([0, 0, 226.77, $height], 'portrait');
 
         return response($pdf->output(), 200, [
-            'Content-Type'        => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="' . $sale->invoice_no . '.pdf"',
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.$sale->invoice_no.'.pdf"',
         ]);
     }
 }

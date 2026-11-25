@@ -24,6 +24,7 @@ class ForecastService
     {
         $result = $this->calculate($product, $asOf);
         $attributes = $result['prediction'];
+
         return DB::transaction(function () use ($product, $attributes, $result) {
             $this->backtests->upsertForProductDate(
                 (int) $product->business_id,
@@ -31,6 +32,7 @@ class ForecastService
                 $attributes['computed_on'],
                 $attributes['fallback_used'] ? [] : $result['backtests'],
             );
+
             return $this->predictions->upsert($attributes);
         });
     }
@@ -76,7 +78,7 @@ class ForecastService
         $suggestedQty = max(0, (int) ceil($dailyRate * ($leadTime + $coverDays)) + $safetyStock - $stockQty);
         $daysLeft = $dailyRate > 0 ? (int) floor(max(0, $stockQty) / $dailyRate) : null;
         $confidence = 'low';
-        if (!$fallbackUsed && $wape !== null) {
+        if (! $fallbackUsed && $wape !== null) {
             if ($prepared['non_stockout_count'] >= 28 && $wape <= 0.35) {
                 $confidence = 'high';
             } elseif ($prepared['non_stockout_count'] >= 14 && $wape <= 0.6) {
@@ -111,6 +113,7 @@ class ForecastService
         foreach ($products as $product) {
             $this->compute($product, $asOf);
         }
+
         return $products->count();
     }
 
@@ -122,6 +125,7 @@ class ForecastService
             $records[$date] = ['qty' => (float) $row->qty_sold, 'stockout' => (bool) $row->stockout_flag];
         }
         ksort($records);
+
         return $records;
     }
 
@@ -129,7 +133,7 @@ class ForecastService
     {
         $rawValues = [];
         foreach ($records as $date => $record) {
-            if (!$record['stockout']) {
+            if (! $record['stockout']) {
                 $rawValues[] = max(0.0, (float) $record['qty']);
             }
         }
@@ -139,15 +143,16 @@ class ForecastService
         $overallMean = $this->mean($nonStockout);
         $values = [];
         foreach ($records as $date => $record) {
-            if (!$record['stockout']) {
+            if (! $record['stockout']) {
                 $values[$date] = min($cap, max(0.0, (float) $record['qty']));
+
                 continue;
             }
 
             $previous = [];
             for ($offset = 1; $offset <= 7; $offset++) {
                 $previousDate = Carbon::parse($date, 'Asia/Jakarta')->subDays($offset)->toDateString();
-                if (isset($records[$previousDate]) && !$records[$previousDate]['stockout']) {
+                if (isset($records[$previousDate]) && ! $records[$previousDate]['stockout']) {
                     $previous[] = min($cap, max(0.0, (float) $records[$previousDate]['qty']));
                 }
             }
@@ -183,7 +188,7 @@ class ForecastService
                 for ($offset = 0; $offset < 7; $offset++) {
                     $date = $origin->copy()->addDays($offset)->toDateString();
                     $actual = $records[$date] ?? null;
-                    if (!$actual || $actual['stockout']) {
+                    if (! $actual || $actual['stockout']) {
                         continue;
                     }
                     $actualQty = min($fit['cap'], max(0.0, (float) $actual['qty']));
@@ -236,6 +241,7 @@ class ForecastService
         if ($model === 'moving_average') {
             $start = $origin->copy()->subDays(7)->toDateString();
             $recent = array_values(array_filter($values, fn ($date) => $date >= $start && $date <= $lastDate, ARRAY_FILTER_USE_KEY));
+
             return array_fill(0, 7, $this->mean($recent === [] ? [$fallback] : $recent));
         }
 
@@ -244,6 +250,7 @@ class ForecastService
             foreach ($values as $value) {
                 $level = $level === null ? $value : 0.3 * $value + 0.7 * $level;
             }
+
             return array_fill(0, 7, $level ?? $fallback);
         }
 
@@ -261,6 +268,7 @@ class ForecastService
             }
             $forecast[] = $this->mean($seasonal === [] ? [$fallback] : $seasonal);
         }
+
         return $forecast;
     }
 
@@ -271,6 +279,7 @@ class ForecastService
         }
         sort($values, SORT_NUMERIC);
         $index = max(0, (int) ceil(0.95 * count($values)) - 1);
+
         return (float) $values[$index];
     }
 
@@ -285,6 +294,7 @@ class ForecastService
             return 0.0;
         }
         $mean = $this->mean($values);
+
         return sqrt(array_sum(array_map(fn ($value) => ($value - $mean) ** 2, $values)) / count($values));
     }
 }

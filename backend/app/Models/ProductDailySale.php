@@ -14,6 +14,13 @@ class ProductDailySale extends Model
         return ['date' => 'date', 'qty_sold' => 'integer', 'revenue' => 'integer', 'stockout_flag' => 'boolean', 'is_simulated' => 'boolean'];
     }
 
-    public function business(): BelongsTo { return $this->belongsTo(Business::class); }
-    public function product(): BelongsTo { return $this->belongsTo(Product::class); }
+    public function business(): BelongsTo
+    {
+        return $this->belongsTo(Business::class);
+    }
+
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class);
+    }
 }

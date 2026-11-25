@@ -71,7 +71,7 @@ class AttendanceRepository
 
         // Include any user who has attendance in range even if not active cashier
         foreach ($grouped as $uid => $atts) {
-            if (!$cashiers->has($uid)) {
+            if (! $cashiers->has($uid)) {
                 $user = $atts->first()?->user ?? User::find($uid);
                 if ($user) {
                     $cashiers->put($uid, $user);
@@ -100,12 +100,12 @@ class AttendanceRepository
 
             $report[] = [
                 'user' => [
-                    'id'   => $user->id,
+                    'id' => $user->id,
                     'name' => $user->name,
                 ],
-                'days_present'  => $daysPresent,
+                'days_present' => $daysPresent,
                 'total_minutes' => $totalMinutes,
-                'open_count'    => $openCount,
+                'open_count' => $openCount,
             ];
         }
 

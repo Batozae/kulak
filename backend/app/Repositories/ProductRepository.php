@@ -15,20 +15,20 @@ class ProductRepository
     ): LengthAwarePaginator {
         $query = Product::where('business_id', $businessId);
 
-        $includeInactive = $canIncludeInactive && !empty($filters['include_inactive']);
-        if (!$includeInactive) {
+        $includeInactive = $canIncludeInactive && ! empty($filters['include_inactive']);
+        if (! $includeInactive) {
             $query->where('is_active', true);
         }
 
-        if (!empty($filters['barcode'])) {
+        if (! empty($filters['barcode'])) {
             $query->where('barcode', $filters['barcode']);
         }
 
-        if (!empty($filters['category_id'])) {
+        if (! empty($filters['category_id'])) {
             $query->where('category_id', $filters['category_id']);
         }
 
-        if (!empty($filters['q'])) {
+        if (! empty($filters['q'])) {
             $q = $filters['q'];
             $query->where(function ($sub) use ($q) {
                 $sub->where('name', 'like', "%{$q}%")
@@ -52,6 +52,7 @@ class ProductRepository
     public function update(Product $product, array $data): Product
     {
         $product->update($data);
+
         return $product->fresh();
     }
 }

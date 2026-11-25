@@ -14,7 +14,7 @@ class CreateCashierRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'     => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'regex:/^[a-z0-9._]{3,30}$/', 'unique:users,username'],
         ];
     }
@@ -26,4 +26,3 @@ class CreateCashierRequest extends FormRequest
         ];
     }
 }
-

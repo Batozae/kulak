@@ -2,12 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Enums\UserRole;
 use App\Models\Business;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Sale;
-use App\Models\Shift;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -22,13 +20,13 @@ class SeedDemoSalesCommandTest extends TestCase
         $business = Business::find($owner->business_id);
 
         $cashier = User::factory()->cashier()->create([
-            'business_id'     => $owner->business_id,
+            'business_id' => $owner->business_id,
             'must_change_pin' => false,
         ]);
 
         $category = Category::create([
             'business_id' => $owner->business_id,
-            'name'        => 'Kategori Tes',
+            'name' => 'Kategori Tes',
         ]);
 
         // Buat 3 produk dengan stok memadai
@@ -36,13 +34,13 @@ class SeedDemoSalesCommandTest extends TestCase
             $product = Product::create([
                 'business_id' => $owner->business_id,
                 'category_id' => $category->id,
-                'name'        => "Produk {$i}",
-                'sell_price'  => 10000 * $i,
-                'avg_cost'    => 7000 * $i,
-                'is_active'   => true,
+                'name' => "Produk {$i}",
+                'sell_price' => 10000 * $i,
+                'avg_cost' => 7000 * $i,
+                'is_active' => true,
             ]);
             $product->forceFill([
-                'stock_qty'        => 500,
+                'stock_qty' => 500,
                 'first_stocked_at' => now(),
             ])->save();
         }
@@ -58,7 +56,7 @@ class SeedDemoSalesCommandTest extends TestCase
 
         $this->artisan('kulak:seed-demo-sales', [
             'business_id' => $business->id,
-            '--days'      => 2,
+            '--days' => 2,
         ])->assertExitCode(0);
 
         // Harus ada transaksi (paling tidak 1, kemungkinan sampai 10 untuk 2 hari)
@@ -79,7 +77,7 @@ class SeedDemoSalesCommandTest extends TestCase
         // Jalankan pertama kali
         $this->artisan('kulak:seed-demo-sales', [
             'business_id' => $business->id,
-            '--days'      => 2,
+            '--days' => 2,
         ])->assertExitCode(0);
 
         $countAfterFirst = Sale::where('business_id', $business->id)->count();
@@ -88,7 +86,7 @@ class SeedDemoSalesCommandTest extends TestCase
         // Jalankan kedua kali
         $this->artisan('kulak:seed-demo-sales', [
             'business_id' => $business->id,
-            '--days'      => 2,
+            '--days' => 2,
         ])->assertExitCode(0);
 
         $countAfterSecond = Sale::where('business_id', $business->id)->count();
@@ -106,7 +104,7 @@ class SeedDemoSalesCommandTest extends TestCase
 
         $this->artisan('kulak:seed-demo-sales', [
             'business_id' => $business->id,
-            '--days'      => 1,
+            '--days' => 1,
         ])->assertExitCode(1);
 
         // Kembalikan ke testing
@@ -119,7 +117,7 @@ class SeedDemoSalesCommandTest extends TestCase
     {
         $this->artisan('kulak:seed-demo-sales', [
             'business_id' => 99999,
-            '--days'      => 1,
+            '--days' => 1,
         ])->assertExitCode(1);
     }
 
@@ -131,12 +129,12 @@ class SeedDemoSalesCommandTest extends TestCase
 
         $this->artisan('kulak:seed-demo-sales', [
             'business_id' => $business->id,
-            '--days'      => 1,
+            '--days' => 1,
         ])->assertExitCode(0);
 
         $this->assertDatabaseHas('shifts', [
             'business_id' => $business->id,
-            'user_id'     => $cashier->id,
+            'user_id' => $cashier->id,
             'opening_cash' => 500000,
         ]);
     }

@@ -69,8 +69,8 @@ class StockService
 
             $opname = StockOpname::create([
                 'business_id' => $user->business_id,
-                'user_id'     => $user->id,
-                'note'        => $data['note'] ?? null,
+                'user_id' => $user->id,
+                'note' => $data['note'] ?? null,
             ]);
 
             $changes = [];
@@ -82,12 +82,12 @@ class StockService
 
                 StockOpnameItem::create([
                     'business_id' => $user->business_id,
-                    'opname_id'   => $opname->id,
-                    'product_id'  => $p->id,
-                    'system_qty'  => $system,
+                    'opname_id' => $opname->id,
+                    'product_id' => $p->id,
+                    'system_qty' => $system,
                     'counted_qty' => $counted,
-                    'diff'        => $diff,
-                    'reason'      => $it['reason'] ?? null,
+                    'diff' => $diff,
+                    'reason' => $it['reason'] ?? null,
                 ]);
 
                 if ($diff !== 0) {
@@ -104,7 +104,7 @@ class StockService
 
             $this->audit->log('stock.opname', $opname, null, [
                 'items_count' => $items->count(),
-                'changes'     => $changes,
+                'changes' => $changes,
             ]);
 
             return $opname->load(['user:id,name', 'items.product:id,name,unit'])->loadCount('items');

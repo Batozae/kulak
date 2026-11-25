@@ -57,7 +57,7 @@ class StockController extends Controller
     public function showOpname(Request $request, int $id): JsonResponse
     {
         $opname = $this->repo->findOpname($id, $request->user()->business_id);
-        if (!$opname) {
+        if (! $opname) {
             throw new NotFoundHttpException('Opname tidak ditemukan.');
         }
 
@@ -73,9 +73,9 @@ class StockController extends Controller
     {
         return [
             'current_page' => $p->currentPage(),
-            'per_page'     => $p->perPage(),
-            'total'        => $p->total(),
-            'last_page'    => $p->lastPage(),
+            'per_page' => $p->perPage(),
+            'total' => $p->total(),
+            'last_page' => $p->lastPage(),
         ];
     }
 }

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Mail\OtpMail;
 use App\Models\Business;
 use App\Models\OtpCode;
 use App\Models\User;
@@ -20,12 +21,12 @@ class AuthTest extends TestCase
     public function test_login_owner_success_returns_token_and_safe_user(): void
     {
         $user = User::factory()->create([
-            'email'    => 'a@kulak.test',
+            'email' => 'a@kulak.test',
             'password' => Hash::make('rahasia123'),
         ]);
 
         $this->postJson('/api/login', [
-            'email'    => 'a@kulak.test',
+            'email' => 'a@kulak.test',
             'password' => 'rahasia123',
         ])
             ->assertOk()
@@ -54,7 +55,7 @@ class AuthTest extends TestCase
     public function test_inactive_owner_cannot_login(): void
     {
         User::factory()->inactive()->create([
-            'email'    => 'a@kulak.test',
+            'email' => 'a@kulak.test',
             'password' => Hash::make('rahasia123'),
         ]);
 
@@ -68,13 +69,13 @@ class AuthTest extends TestCase
     {
         $cashier = User::factory()->cashier()->create([
             'username' => 'kasir_test',
-            'pin'      => Hash::make('123456'),
+            'pin' => Hash::make('123456'),
             'must_change_pin' => false,
         ]);
 
         $this->postJson('/api/login/cashier', [
             'username' => 'kasir_test',
-            'pin'      => '123456',
+            'pin' => '123456',
         ])
             ->assertOk()
             ->assertJsonStructure(['data' => ['token', 'user']]);
@@ -84,12 +85,12 @@ class AuthTest extends TestCase
     {
         User::factory()->cashier()->create([
             'username' => 'kasir_test',
-            'pin'      => Hash::make('123456'),
+            'pin' => Hash::make('123456'),
         ]);
 
         $this->postJson('/api/login/cashier', [
             'username' => 'kasir_test',
-            'pin'      => '999999',
+            'pin' => '999999',
         ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('username'); // pesan generik pada field username
@@ -99,12 +100,12 @@ class AuthTest extends TestCase
     {
         User::factory()->cashier()->inactive()->create([
             'username' => 'kasir_nonaktif',
-            'pin'      => Hash::make('123456'),
+            'pin' => Hash::make('123456'),
         ]);
 
         $this->postJson('/api/login/cashier', [
             'username' => 'kasir_nonaktif',
-            'pin'      => '123456',
+            'pin' => '123456',
         ])->assertUnprocessable();
     }
 
@@ -112,7 +113,7 @@ class AuthTest extends TestCase
     {
         User::factory()->cashier()->create([
             'username' => 'kasir_throttle',
-            'pin'      => Hash::make('123456'),
+            'pin' => Hash::make('123456'),
         ]);
 
         for ($i = 0; $i < 5; $i++) {
@@ -157,7 +158,7 @@ class AuthTest extends TestCase
         $user = User::factory()->create();
         $token = $user->createToken('t')->plainTextToken;
 
-        $this->withHeader('Authorization', 'Bearer ' . $token)
+        $this->withHeader('Authorization', 'Bearer '.$token)
             ->postJson('/api/logout')
             ->assertOk();
 
@@ -173,15 +174,15 @@ class AuthTest extends TestCase
         Mail::fake();
 
         $this->postJson('/api/register', [
-            'business_name'         => 'Toko Baru',
-            'name'                  => 'User Baru',
-            'email'                 => 'baru@kulak.test',
-            'password'              => 'rahasia12',
+            'business_name' => 'Toko Baru',
+            'name' => 'User Baru',
+            'email' => 'baru@kulak.test',
+            'password' => 'rahasia12',
             'password_confirmation' => 'rahasia12',
         ])->assertOk();
 
         $this->assertDatabaseHas('otp_codes', ['email' => 'baru@kulak.test']);
-        Mail::assertSent(\App\Mail\OtpMail::class);
+        Mail::assertSent(OtpMail::class);
     }
 
     public function test_register_rejects_duplicate_email(): void
@@ -189,10 +190,10 @@ class AuthTest extends TestCase
         User::factory()->create(['email' => 'ada@kulak.test']);
 
         $this->postJson('/api/register', [
-            'business_name'         => 'Toko X',
-            'name'                  => 'User X',
-            'email'                 => 'ada@kulak.test',
-            'password'              => 'rahasia12',
+            'business_name' => 'Toko X',
+            'name' => 'User X',
+            'email' => 'ada@kulak.test',
+            'password' => 'rahasia12',
             'password_confirmation' => 'rahasia12',
         ])->assertUnprocessable()->assertJsonValidationErrors('email');
     }
@@ -201,12 +202,12 @@ class AuthTest extends TestCase
     {
         $business = Business::factory()->create();
         $otp = OtpCode::create([
-            'email'      => 'verify@kulak.test',
-            'code_hash'  => Hash::make('123456'),
-            'payload'    => [
+            'email' => 'verify@kulak.test',
+            'code_hash' => Hash::make('123456'),
+            'payload' => [
                 'business_name' => 'Toko Verify',
-                'name'          => 'User Verify',
-                'email'         => 'verify@kulak.test',
+                'name' => 'User Verify',
+                'email' => 'verify@kulak.test',
                 'password_hash' => Hash::make('password123'),
             ],
             'expires_at' => now()->addMinutes(5),
@@ -214,7 +215,7 @@ class AuthTest extends TestCase
 
         $this->postJson('/api/register/verify', [
             'email' => 'verify@kulak.test',
-            'code'  => '123456',
+            'code' => '123456',
         ])
             ->assertCreated()
             ->assertJsonStructure(['data' => ['token', 'user']]);
@@ -225,47 +226,47 @@ class AuthTest extends TestCase
     public function test_verify_otp_expired_returns_422(): void
     {
         OtpCode::create([
-            'email'      => 'exp@kulak.test',
-            'code_hash'  => Hash::make('111111'),
-            'payload'    => ['business_name' => 'X', 'name' => 'Y', 'email' => 'exp@kulak.test', 'password_hash' => 'h'],
+            'email' => 'exp@kulak.test',
+            'code_hash' => Hash::make('111111'),
+            'payload' => ['business_name' => 'X', 'name' => 'Y', 'email' => 'exp@kulak.test', 'password_hash' => 'h'],
             'expires_at' => now()->subMinute(),
         ]);
 
         $this->postJson('/api/register/verify', [
             'email' => 'exp@kulak.test',
-            'code'  => '111111',
+            'code' => '111111',
         ])->assertUnprocessable();
     }
 
     public function test_verify_otp_max_attempts_returns_422(): void
     {
         OtpCode::create([
-            'email'      => 'max@kulak.test',
-            'code_hash'  => Hash::make('999999'),
-            'payload'    => ['business_name' => 'X', 'name' => 'Y', 'email' => 'max@kulak.test', 'password_hash' => 'h'],
+            'email' => 'max@kulak.test',
+            'code_hash' => Hash::make('999999'),
+            'payload' => ['business_name' => 'X', 'name' => 'Y', 'email' => 'max@kulak.test', 'password_hash' => 'h'],
             'expires_at' => now()->addMinutes(5),
-            'attempts'   => 5,
+            'attempts' => 5,
         ]);
 
         $this->postJson('/api/register/verify', [
             'email' => 'max@kulak.test',
-            'code'  => '999999',
+            'code' => '999999',
         ])->assertUnprocessable();
     }
 
     public function test_verify_otp_used_otp_returns_422(): void
     {
         OtpCode::create([
-            'email'      => 'used@kulak.test',
-            'code_hash'  => Hash::make('123456'),
-            'payload'    => ['business_name' => 'X', 'name' => 'Y', 'email' => 'used@kulak.test', 'password_hash' => 'h'],
+            'email' => 'used@kulak.test',
+            'code_hash' => Hash::make('123456'),
+            'payload' => ['business_name' => 'X', 'name' => 'Y', 'email' => 'used@kulak.test', 'password_hash' => 'h'],
             'expires_at' => now()->addMinutes(5),
-            'used_at'    => now(),
+            'used_at' => now(),
         ]);
 
         $this->postJson('/api/register/verify', [
             'email' => 'used@kulak.test',
-            'code'  => '123456',
+            'code' => '123456',
         ])->assertUnprocessable();
     }
 
@@ -280,16 +281,16 @@ class AuthTest extends TestCase
         Mail::fake();
 
         $oldOtp = OtpCode::create([
-            'email'      => 'resend@kulak.test',
-            'code_hash'  => Hash::make('123456'),
-            'payload'    => ['business_name' => 'X', 'name' => 'Y', 'email' => 'resend@kulak.test', 'password_hash' => 'h'],
+            'email' => 'resend@kulak.test',
+            'code_hash' => Hash::make('123456'),
+            'payload' => ['business_name' => 'X', 'name' => 'Y', 'email' => 'resend@kulak.test', 'password_hash' => 'h'],
             'expires_at' => now()->addMinutes(5),
         ]);
 
         $this->postJson('/api/register/resend', ['email' => 'resend@kulak.test'])
             ->assertOk();
 
-        Mail::assertSent(\App\Mail\OtpMail::class);
+        Mail::assertSent(OtpMail::class);
 
         // Tepat 1 baris otp_codes untuk email tersebut yang used_at null dan belum kedaluwarsa
         $this->assertSame(
@@ -330,8 +331,8 @@ class AuthTest extends TestCase
         Sanctum::actingAs($user);
 
         $this->postJson('/api/me/pin', [
-            'pin'                  => '654321',
-            'pin_confirmation'     => '654321',
+            'pin' => '654321',
+            'pin_confirmation' => '654321',
         ])->assertOk();
     }
 }

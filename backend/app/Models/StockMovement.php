@@ -26,10 +26,10 @@ class StockMovement extends Model
     protected function casts(): array
     {
         return [
-            'qty_change'  => 'integer',
-            'unit_cost'   => 'integer',
+            'qty_change' => 'integer',
+            'unit_cost' => 'integer',
             'stock_after' => 'integer',
-            'ref_id'      => 'integer',
+            'ref_id' => 'integer',
         ];
     }
 

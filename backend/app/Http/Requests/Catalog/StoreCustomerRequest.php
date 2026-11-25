@@ -17,7 +17,7 @@ class StoreCustomerRequest extends FormRequest
         if ($this->has('phone')) {
             $phone = preg_replace('/\D/', '', (string) $this->input('phone'));
             if (str_starts_with($phone, '62')) {
-                $phone = '0' . substr($phone, 2);
+                $phone = '0'.substr($phone, 2);
             }
             $this->merge(['phone' => $phone]);
         }
@@ -28,7 +28,7 @@ class StoreCustomerRequest extends FormRequest
         $businessId = $this->user()->business_id;
 
         return [
-            'name'  => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
             'phone' => [
                 'required',
                 'string',

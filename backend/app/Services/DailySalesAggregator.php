@@ -67,6 +67,7 @@ class DailySalesAggregator
         foreach ($rows as $row) {
             $written += $this->dailySales->upsertRealIfNotSimulated($row) ? 1 : 0;
         }
+
         return $written;
     }
 }

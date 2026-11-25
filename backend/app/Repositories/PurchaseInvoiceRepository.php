@@ -13,16 +13,16 @@ class PurchaseInvoiceRepository
         $q = PurchaseInvoice::where('business_id', $businessId)
             ->with('supplier:id,name')->withCount('items');
 
-        if (!empty($f['status'])) {
+        if (! empty($f['status'])) {
             $q->where('status', $f['status']);
         }
-        if (!empty($f['supplier_id'])) {
+        if (! empty($f['supplier_id'])) {
             $q->where('supplier_id', $f['supplier_id']);
         }
-        if (!empty($f['from'])) {
+        if (! empty($f['from'])) {
             $q->whereDate('invoice_date', '>=', $f['from']);
         }
-        if (!empty($f['to'])) {
+        if (! empty($f['to'])) {
             $q->whereDate('invoice_date', '<=', $f['to']);
         }
 

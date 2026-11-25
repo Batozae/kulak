@@ -28,7 +28,7 @@ class StockLedgerService
         $oldStock = (int) $lockedProduct->stock_qty;
         $newStock = $oldStock + $qtyChange;
 
-// Assignment langsung (melewati $fillable); stock_qty sengaja tidak mass-assignable
+        // Assignment langsung (melewati $fillable); stock_qty sengaja tidak mass-assignable
         $lockedProduct->stock_qty = $newStock;
         $lockedProduct->save();
 
@@ -47,15 +47,15 @@ class StockLedgerService
 
         return StockMovement::create([
             'business_id' => $lockedProduct->business_id,
-            'product_id'  => $lockedProduct->id,
-            'type'        => $type,
-            'qty_change'  => $qtyChange,
-            'unit_cost'   => $unitCost ?? $lockedProduct->avg_cost,
+            'product_id' => $lockedProduct->id,
+            'type' => $type,
+            'qty_change' => $qtyChange,
+            'unit_cost' => $unitCost ?? $lockedProduct->avg_cost,
             'stock_after' => $newStock,
-            'ref_type'    => $ref ? get_class($ref) : null,
-            'ref_id'      => $ref?->getKey(),
-            'reason'      => $reason,
-            'user_id'     => $user?->id ?? auth()->id(),
+            'ref_type' => $ref ? get_class($ref) : null,
+            'ref_id' => $ref?->getKey(),
+            'reason' => $reason,
+            'user_id' => $user?->id ?? auth()->id(),
         ]);
     }
 }

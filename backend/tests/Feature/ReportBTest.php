@@ -13,7 +13,6 @@ use App\Models\Product;
 use App\Models\Promo;
 use App\Models\Sale;
 use App\Models\SaleItem;
-use App\Models\SalePayment;
 use App\Models\SaleReturn;
 use App\Models\Shift;
 use App\Models\User;
@@ -30,7 +29,7 @@ class ReportBTest extends TestCase
     {
         $owner = User::factory()->create(['must_change_pin' => false]);
         $cashier = User::factory()->cashier()->create([
-            'business_id'     => $owner->business_id,
+            'business_id' => $owner->business_id,
             'must_change_pin' => false,
         ]);
 
@@ -61,7 +60,7 @@ class ReportBTest extends TestCase
     {
         $owner = User::factory()->create(['must_change_pin' => false]);
         $cashier = User::factory()->cashier()->create([
-            'business_id'     => $owner->business_id,
+            'business_id' => $owner->business_id,
             'must_change_pin' => false,
         ]);
 
@@ -69,85 +68,85 @@ class ReportBTest extends TestCase
         $product = Product::create([
             'business_id' => $owner->business_id,
             'category_id' => $category->id,
-            'name'        => 'Barang A',
-            'sell_price'  => 20000,
-            'avg_cost'    => 10000,
+            'name' => 'Barang A',
+            'sell_price' => 20000,
+            'avg_cost' => 10000,
         ]);
 
         $promoProduct = Promo::create([
-            'business_id'  => $owner->business_id,
-            'name'         => 'Diskon Produk A',
-            'type'         => 'nominal',
-            'scope'        => 'product',
-            'product_id'   => $product->id,
-            'value'        => 2000,
+            'business_id' => $owner->business_id,
+            'name' => 'Diskon Produk A',
+            'type' => 'nominal',
+            'scope' => 'product',
+            'product_id' => $product->id,
+            'value' => 2000,
             'min_purchase' => 0,
-            'is_active'    => true,
+            'is_active' => true,
         ]);
 
         $promoTx = Promo::create([
-            'business_id'  => $owner->business_id,
-            'name'         => 'Diskon Transaksi 10rb',
-            'type'         => 'nominal',
-            'scope'        => 'transaction',
-            'product_id'   => null,
-            'value'        => 10000,
+            'business_id' => $owner->business_id,
+            'name' => 'Diskon Transaksi 10rb',
+            'type' => 'nominal',
+            'scope' => 'transaction',
+            'product_id' => null,
+            'value' => 10000,
             'min_purchase' => 0,
-            'is_active'    => true,
+            'is_active' => true,
         ]);
 
         // Sale 1: only product promo (2 qty * 2000 = 4000)
         $sale1 = Sale::create([
-            'business_id'     => $owner->business_id,
-            'cashier_id'      => $cashier->id,
-            'promo_id'        => null,
-            'status'          => 'completed',
-            'subtotal'        => 40000,
-            'discount_total'  => 4000,
-            'total'           => 36000,
-            'cost_total'      => 20000,
-            'paid_total'      => 36000,
-            'change_amount'   => 0,
-            'completed_at'    => Carbon::now('Asia/Jakarta'),
+            'business_id' => $owner->business_id,
+            'cashier_id' => $cashier->id,
+            'promo_id' => null,
+            'status' => 'completed',
+            'subtotal' => 40000,
+            'discount_total' => 4000,
+            'total' => 36000,
+            'cost_total' => 20000,
+            'paid_total' => 36000,
+            'change_amount' => 0,
+            'completed_at' => Carbon::now('Asia/Jakarta'),
             'idempotency_key' => 'disc-1',
         ]);
         SaleItem::create([
-            'business_id'   => $owner->business_id,
-            'sale_id'       => $sale1->id,
-            'product_id'    => $product->id,
+            'business_id' => $owner->business_id,
+            'sale_id' => $sale1->id,
+            'product_id' => $product->id,
             'name_snapshot' => $product->name,
-            'qty'           => 2,
-            'price'         => 20000,
+            'qty' => 2,
+            'price' => 20000,
             'cost_snapshot' => 10000,
-            'discount'      => 4000,
-            'promo_id'      => $promoProduct->id,
+            'discount' => 4000,
+            'promo_id' => $promoProduct->id,
         ]);
 
         // Sale 2: product promo (3 qty * 2000 = 6000) + tx promo (10000) -> total discount = 16000
         $sale2 = Sale::create([
-            'business_id'     => $owner->business_id,
-            'cashier_id'      => $cashier->id,
-            'promo_id'        => $promoTx->id,
-            'status'          => 'completed',
-            'subtotal'        => 60000,
-            'discount_total'  => 16000,
-            'total'           => 44000,
-            'cost_total'      => 30000,
-            'paid_total'      => 44000,
-            'change_amount'   => 0,
-            'completed_at'    => Carbon::now('Asia/Jakarta'),
+            'business_id' => $owner->business_id,
+            'cashier_id' => $cashier->id,
+            'promo_id' => $promoTx->id,
+            'status' => 'completed',
+            'subtotal' => 60000,
+            'discount_total' => 16000,
+            'total' => 44000,
+            'cost_total' => 30000,
+            'paid_total' => 44000,
+            'change_amount' => 0,
+            'completed_at' => Carbon::now('Asia/Jakarta'),
             'idempotency_key' => 'disc-2',
         ]);
         SaleItem::create([
-            'business_id'   => $owner->business_id,
-            'sale_id'       => $sale2->id,
-            'product_id'    => $product->id,
+            'business_id' => $owner->business_id,
+            'sale_id' => $sale2->id,
+            'product_id' => $product->id,
             'name_snapshot' => $product->name,
-            'qty'           => 3,
-            'price'         => 20000,
+            'qty' => 3,
+            'price' => 20000,
             'cost_snapshot' => 10000,
-            'discount'      => 6000,
-            'promo_id'      => $promoProduct->id,
+            'discount' => 6000,
+            'promo_id' => $promoProduct->id,
         ]);
 
         Sanctum::actingAs($owner);
@@ -180,96 +179,96 @@ class ReportBTest extends TestCase
     {
         $owner = User::factory()->create(['must_change_pin' => false]);
         $cashier1 = User::factory()->cashier()->create([
-            'business_id'     => $owner->business_id,
+            'business_id' => $owner->business_id,
             'must_change_pin' => false,
-            'name'            => 'Kasir Satu',
+            'name' => 'Kasir Satu',
         ]);
         $cashier2 = User::factory()->cashier()->create([
-            'business_id'     => $owner->business_id,
+            'business_id' => $owner->business_id,
             'must_change_pin' => false,
-            'name'            => 'Kasir Dua',
+            'name' => 'Kasir Dua',
         ]);
 
         $sale1 = Sale::create([
-            'business_id'     => $owner->business_id,
-            'cashier_id'      => $cashier1->id,
-            'invoice_no'      => 'INV-01',
-            'status'          => 'completed',
-            'subtotal'        => 30000,
-            'discount_total'  => 0,
-            'total'           => 30000,
-            'paid_total'      => 30000,
-            'change_amount'   => 0,
-            'completed_at'    => now(),
+            'business_id' => $owner->business_id,
+            'cashier_id' => $cashier1->id,
+            'invoice_no' => 'INV-01',
+            'status' => 'completed',
+            'subtotal' => 30000,
+            'discount_total' => 0,
+            'total' => 30000,
+            'paid_total' => 30000,
+            'change_amount' => 0,
+            'completed_at' => now(),
             'idempotency_key' => 'void-sale-1',
         ]);
         $approvalRefund = ApprovalRequest::create([
-            'business_id'  => $owner->business_id,
-            'type'         => ReturnType::Refund,
+            'business_id' => $owner->business_id,
+            'type' => ReturnType::Refund,
             'requested_by' => $cashier1->id,
-            'status'       => ApprovalStatus::Approved,
+            'status' => ApprovalStatus::Approved,
             'subject_type' => Sale::class,
-            'subject_id'   => $sale1->id,
-            'payload'      => ['reason' => 'Rusak', 'refund_amount' => 15000],
-            'decided_by'   => $owner->id,
-            'decided_at'   => now(),
+            'subject_id' => $sale1->id,
+            'payload' => ['reason' => 'Rusak', 'refund_amount' => 15000],
+            'decided_by' => $owner->id,
+            'decided_at' => now(),
         ]);
         SaleReturn::create([
-            'business_id'         => $owner->business_id,
-            'sale_id'             => $sale1->id,
+            'business_id' => $owner->business_id,
+            'sale_id' => $sale1->id,
             'approval_request_id' => $approvalRefund->id,
-            'type'                => ReturnType::Refund,
-            'reason'              => 'Rusak',
-            'refund_amount'       => 15000,
-            'refund_method'       => 'cash',
+            'type' => ReturnType::Refund,
+            'reason' => 'Rusak',
+            'refund_amount' => 15000,
+            'refund_method' => 'cash',
         ]);
 
         $sale2 = Sale::create([
-            'business_id'     => $owner->business_id,
-            'cashier_id'      => $cashier2->id,
-            'invoice_no'      => 'INV-02',
-            'status'          => 'voided',
-            'subtotal'        => 50000,
-            'discount_total'  => 0,
-            'total'           => 50000,
-            'paid_total'      => 50000,
-            'change_amount'   => 0,
-            'completed_at'    => now(),
+            'business_id' => $owner->business_id,
+            'cashier_id' => $cashier2->id,
+            'invoice_no' => 'INV-02',
+            'status' => 'voided',
+            'subtotal' => 50000,
+            'discount_total' => 0,
+            'total' => 50000,
+            'paid_total' => 50000,
+            'change_amount' => 0,
+            'completed_at' => now(),
             'idempotency_key' => 'void-sale-2',
         ]);
         $approvalVoid = ApprovalRequest::create([
-            'business_id'  => $owner->business_id,
-            'type'         => ReturnType::Void,
+            'business_id' => $owner->business_id,
+            'type' => ReturnType::Void,
             'requested_by' => $cashier2->id,
-            'status'       => ApprovalStatus::Approved,
+            'status' => ApprovalStatus::Approved,
             'subject_type' => Sale::class,
-            'subject_id'   => $sale2->id,
-            'payload'      => ['reason' => 'Batal', 'refund_amount' => 50000],
-            'decided_by'   => $owner->id,
-            'decided_at'   => now(),
+            'subject_id' => $sale2->id,
+            'payload' => ['reason' => 'Batal', 'refund_amount' => 50000],
+            'decided_by' => $owner->id,
+            'decided_at' => now(),
         ]);
         SaleReturn::create([
-            'business_id'         => $owner->business_id,
-            'sale_id'             => $sale2->id,
+            'business_id' => $owner->business_id,
+            'sale_id' => $sale2->id,
             'approval_request_id' => $approvalVoid->id,
-            'type'                => ReturnType::Void,
-            'reason'              => 'Batal',
-            'refund_amount'       => 50000,
-            'refund_method'       => 'cash',
+            'type' => ReturnType::Void,
+            'reason' => 'Batal',
+            'refund_amount' => 50000,
+            'refund_method' => 'cash',
         ]);
 
         // 1 rejected approval request
         ApprovalRequest::create([
-            'business_id'  => $owner->business_id,
-            'type'         => ReturnType::Refund,
+            'business_id' => $owner->business_id,
+            'type' => ReturnType::Refund,
             'requested_by' => $cashier1->id,
-            'status'       => ApprovalStatus::Rejected,
+            'status' => ApprovalStatus::Rejected,
             'subject_type' => Sale::class,
-            'subject_id'   => $sale1->id,
-            'payload'      => ['reason' => 'Salah barang', 'refund_amount' => 10000],
-            'decided_by'   => $owner->id,
-            'decided_at'   => now(),
-            'note'         => 'Tidak sesuai ketentuan',
+            'subject_id' => $sale1->id,
+            'payload' => ['reason' => 'Salah barang', 'refund_amount' => 10000],
+            'decided_by' => $owner->id,
+            'decided_at' => now(),
+            'note' => 'Tidak sesuai ketentuan',
         ]);
 
         Sanctum::actingAs($owner);
@@ -295,48 +294,48 @@ class ReportBTest extends TestCase
     {
         $owner = User::factory()->create(['must_change_pin' => false]);
         $cashier = User::factory()->cashier()->create([
-            'business_id'     => $owner->business_id,
+            'business_id' => $owner->business_id,
             'must_change_pin' => false,
         ]);
 
         // Shift 1: closed with difference
         $shift1 = Shift::create([
-            'business_id'   => $owner->business_id,
-            'user_id'       => $cashier->id,
-            'status'        => 'closed',
-            'opening_cash'  => 100000,
+            'business_id' => $owner->business_id,
+            'user_id' => $cashier->id,
+            'status' => 'closed',
+            'opening_cash' => 100000,
             'expected_cash' => 120000,
-            'counted_cash'  => 110000,
-            'difference'    => -10000,
-            'opened_at'     => now()->subHours(8),
-            'closed_at'     => now()->subHours(2),
-            'closed_by'     => $cashier->id,
-            'close_note'    => 'Selisih 10rb',
+            'counted_cash' => 110000,
+            'difference' => -10000,
+            'opened_at' => now()->subHours(8),
+            'closed_at' => now()->subHours(2),
+            'closed_by' => $cashier->id,
+            'close_note' => 'Selisih 10rb',
         ]);
         CashMovement::create([
             'business_id' => $owner->business_id,
-            'shift_id'    => $shift1->id,
-            'type'        => 'in',
-            'amount'      => 20000,
+            'shift_id' => $shift1->id,
+            'type' => 'in',
+            'amount' => 20000,
         ]);
 
         // Shift 2: open
         $shift2 = Shift::create([
-            'business_id'   => $owner->business_id,
-            'user_id'       => $cashier->id,
-            'status'        => 'open',
-            'opening_cash'  => 200000,
+            'business_id' => $owner->business_id,
+            'user_id' => $cashier->id,
+            'status' => 'open',
+            'opening_cash' => 200000,
             'expected_cash' => null,
-            'counted_cash'  => null,
-            'difference'    => null,
-            'opened_at'     => now()->subHour(),
-            'open_lock'     => 1,
+            'counted_cash' => null,
+            'difference' => null,
+            'opened_at' => now()->subHour(),
+            'open_lock' => 1,
         ]);
         CashMovement::create([
             'business_id' => $owner->business_id,
-            'shift_id'    => $shift2->id,
-            'type'        => 'in',
-            'amount'      => 50000,
+            'shift_id' => $shift2->id,
+            'type' => 'in',
+            'amount' => 50000,
         ]);
 
         Sanctum::actingAs($owner);
@@ -363,83 +362,83 @@ class ReportBTest extends TestCase
     {
         $owner = User::factory()->create(['must_change_pin' => false]);
         $cashier = User::factory()->cashier()->create([
-            'business_id'     => $owner->business_id,
+            'business_id' => $owner->business_id,
             'must_change_pin' => false,
         ]);
 
         $customer1 = Customer::create([
             'business_id' => $owner->business_id,
-            'name'        => 'Pelanggan Satu',
-            'phone'       => '081234567891',
+            'name' => 'Pelanggan Satu',
+            'phone' => '081234567891',
         ]);
         $customer2 = Customer::create([
             'business_id' => $owner->business_id,
-            'name'        => 'Pelanggan Dua',
-            'phone'       => '081234567892',
+            'name' => 'Pelanggan Dua',
+            'phone' => '081234567892',
         ]);
 
         // Customer 1: sale 100,000, return 25,000 -> net spend 75,000
         $sale1 = Sale::create([
-            'business_id'     => $owner->business_id,
-            'cashier_id'      => $cashier->id,
-            'customer_id'     => $customer1->id,
-            'status'          => 'completed',
-            'subtotal'        => 100000,
-            'discount_total'  => 0,
-            'total'           => 100000,
-            'paid_total'      => 100000,
-            'change_amount'   => 0,
-            'completed_at'    => now(),
+            'business_id' => $owner->business_id,
+            'cashier_id' => $cashier->id,
+            'customer_id' => $customer1->id,
+            'status' => 'completed',
+            'subtotal' => 100000,
+            'discount_total' => 0,
+            'total' => 100000,
+            'paid_total' => 100000,
+            'change_amount' => 0,
+            'completed_at' => now(),
             'idempotency_key' => 'cust-sale-1',
         ]);
         $approvalRefund = ApprovalRequest::create([
-            'business_id'  => $owner->business_id,
-            'type'         => ReturnType::Refund,
+            'business_id' => $owner->business_id,
+            'type' => ReturnType::Refund,
             'requested_by' => $cashier->id,
-            'status'       => ApprovalStatus::Approved,
+            'status' => ApprovalStatus::Approved,
             'subject_type' => Sale::class,
-            'subject_id'   => $sale1->id,
-            'payload'      => ['reason' => 'Retur pelanggan', 'refund_amount' => 25000],
-            'decided_by'   => $owner->id,
-            'decided_at'   => now(),
+            'subject_id' => $sale1->id,
+            'payload' => ['reason' => 'Retur pelanggan', 'refund_amount' => 25000],
+            'decided_by' => $owner->id,
+            'decided_at' => now(),
         ]);
         SaleReturn::create([
-            'business_id'         => $owner->business_id,
-            'sale_id'             => $sale1->id,
+            'business_id' => $owner->business_id,
+            'sale_id' => $sale1->id,
             'approval_request_id' => $approvalRefund->id,
-            'type'                => ReturnType::Refund,
-            'reason'              => 'Retur pelanggan',
-            'refund_amount'       => 25000,
-            'refund_method'       => 'cash',
+            'type' => ReturnType::Refund,
+            'reason' => 'Retur pelanggan',
+            'refund_amount' => 25000,
+            'refund_method' => 'cash',
         ]);
 
         // Customer 2: sale 50,000, no return -> net spend 50,000
         Sale::create([
-            'business_id'     => $owner->business_id,
-            'cashier_id'      => $cashier->id,
-            'customer_id'     => $customer2->id,
-            'status'          => 'completed',
-            'subtotal'        => 50000,
-            'discount_total'  => 0,
-            'total'           => 50000,
-            'paid_total'      => 50000,
-            'change_amount'   => 0,
-            'completed_at'    => now(),
+            'business_id' => $owner->business_id,
+            'cashier_id' => $cashier->id,
+            'customer_id' => $customer2->id,
+            'status' => 'completed',
+            'subtotal' => 50000,
+            'discount_total' => 0,
+            'total' => 50000,
+            'paid_total' => 50000,
+            'change_amount' => 0,
+            'completed_at' => now(),
             'idempotency_key' => 'cust-sale-2',
         ]);
 
         // Sale without customer: 30,000
         Sale::create([
-            'business_id'     => $owner->business_id,
-            'cashier_id'      => $cashier->id,
-            'customer_id'     => null,
-            'status'          => 'completed',
-            'subtotal'        => 30000,
-            'discount_total'  => 0,
-            'total'           => 30000,
-            'paid_total'      => 30000,
-            'change_amount'   => 0,
-            'completed_at'    => now(),
+            'business_id' => $owner->business_id,
+            'cashier_id' => $cashier->id,
+            'customer_id' => null,
+            'status' => 'completed',
+            'subtotal' => 30000,
+            'discount_total' => 0,
+            'total' => 30000,
+            'paid_total' => 30000,
+            'change_amount' => 0,
+            'completed_at' => now(),
             'idempotency_key' => 'cust-sale-3',
         ]);
 
@@ -466,47 +465,47 @@ class ReportBTest extends TestCase
     {
         $ownerA = User::factory()->create(['must_change_pin' => false]);
         $userA1 = User::factory()->cashier()->create([
-            'business_id'     => $ownerA->business_id,
+            'business_id' => $ownerA->business_id,
             'must_change_pin' => false,
         ]);
 
         $ownerB = User::factory()->create(['must_change_pin' => false]);
         $userB1 = User::factory()->cashier()->create([
-            'business_id'     => $ownerB->business_id,
+            'business_id' => $ownerB->business_id,
             'must_change_pin' => false,
         ]);
 
         // Log 1: Business A, User A1, sensitive fields
         AuditLog::create([
-            'business_id'  => $ownerA->business_id,
-            'user_id'      => $userA1->id,
-            'action'       => 'product.price_change',
+            'business_id' => $ownerA->business_id,
+            'user_id' => $userA1->id,
+            'action' => 'product.price_change',
             'subject_type' => Product::class,
-            'subject_id'   => 1,
-            'before'       => ['price' => 10000, 'password' => 'secret_123'],
-            'after'        => ['price' => 12000, 'pin' => '999999'],
+            'subject_id' => 1,
+            'before' => ['price' => 10000, 'password' => 'secret_123'],
+            'after' => ['price' => 12000, 'pin' => '999999'],
         ]);
 
         // Log 2: Business A, Owner A, different action
         AuditLog::create([
-            'business_id'  => $ownerA->business_id,
-            'user_id'      => $ownerA->id,
-            'action'       => 'stock.opname',
+            'business_id' => $ownerA->business_id,
+            'user_id' => $ownerA->id,
+            'action' => 'stock.opname',
             'subject_type' => null,
-            'subject_id'   => null,
-            'before'       => ['qty' => 5],
-            'after'        => ['qty' => 4],
+            'subject_id' => null,
+            'before' => ['qty' => 5],
+            'after' => ['qty' => 4],
         ]);
 
         // Log 3: Business B
         AuditLog::create([
-            'business_id'  => $ownerB->business_id,
-            'user_id'      => $userB1->id,
-            'action'       => 'product.price_change',
+            'business_id' => $ownerB->business_id,
+            'user_id' => $userB1->id,
+            'action' => 'product.price_change',
             'subject_type' => Product::class,
-            'subject_id'   => 1,
-            'before'       => ['price' => 50000],
-            'after'        => ['price' => 60000],
+            'subject_id' => 1,
+            'before' => ['price' => 50000],
+            'after' => ['price' => 60000],
         ]);
 
         Sanctum::actingAs($ownerA);

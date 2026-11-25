@@ -6,13 +6,16 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class VerifyOtpRequest extends FormRequest
 {
-    public function authorize(): bool { return true; }
+    public function authorize(): bool
+    {
+        return true;
+    }
 
     public function rules(): array
     {
         return [
             'email' => ['required', 'email'],
-            'code'  => ['required', 'string', 'digits:6'],
+            'code' => ['required', 'string', 'digits:6'],
         ];
     }
 }

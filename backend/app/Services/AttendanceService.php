@@ -28,10 +28,10 @@ class AttendanceService
             try {
                 $att = $this->attendances->create([
                     'business_id' => $user->business_id,
-                    'user_id'     => $user->id,
-                    'clock_in'    => Carbon::now('Asia/Jakarta'),
-                    'note'        => $note,
-                    'open_lock'   => 1,
+                    'user_id' => $user->id,
+                    'clock_in' => Carbon::now('Asia/Jakarta'),
+                    'note' => $note,
+                    'open_lock' => 1,
                 ]);
 
                 return $att->refresh();
@@ -48,7 +48,7 @@ class AttendanceService
     {
         return DB::transaction(function () use ($user) {
             $att = $this->attendances->findOpenForUser($user->id, $user->business_id, true);
-            if (!$att) {
+            if (! $att) {
                 throw new ConflictHttpException('Tidak ada absensi aktif yang dapat ditutup.');
             }
 
@@ -76,7 +76,7 @@ class AttendanceService
                     ->whereKey($filterUserId)
                     ->exists();
 
-                if (!$exists) {
+                if (! $exists) {
                     throw new NotFoundHttpException('User tidak ditemukan.');
                 }
             }
@@ -97,7 +97,7 @@ class AttendanceService
                 ->whereKey($filterUserId)
                 ->exists();
 
-            if (!$exists) {
+            if (! $exists) {
                 throw new NotFoundHttpException('User tidak ditemukan.');
             }
         }

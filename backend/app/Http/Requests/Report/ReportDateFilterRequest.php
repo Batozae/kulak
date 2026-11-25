@@ -17,7 +17,7 @@ class ReportDateFilterRequest extends FormRequest
     {
         return [
             'from' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
-            'to'   => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+            'to' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
         ];
     }
 
@@ -25,7 +25,7 @@ class ReportDateFilterRequest extends FormRequest
     {
         return [
             'from.date_format' => 'Format tanggal awal (from) harus Y-m-d.',
-            'to.date_format'   => 'Format tanggal akhir (to) harus Y-m-d.',
+            'to.date_format' => 'Format tanggal akhir (to) harus Y-m-d.',
         ];
     }
 
@@ -94,12 +94,12 @@ class ReportDateFilterRequest extends FormRequest
 
         return [
             'from_string' => $effectiveFrom->toDateString(),
-            'to_string'   => $effectiveTo->toDateString(),
+            'to_string' => $effectiveTo->toDateString(),
             'from_carbon' => $effectiveFrom,
-            'to_carbon'   => $effectiveTo,
-            'start_utc'   => $effectiveFrom->copy()->utc(),
-            'end_utc'     => $effectiveTo->copy()->endOfDay()->utc(),
-            'days'        => (int) ($effectiveFrom->diffInDays($effectiveTo) + 1),
+            'to_carbon' => $effectiveTo,
+            'start_utc' => $effectiveFrom->copy()->utc(),
+            'end_utc' => $effectiveTo->copy()->endOfDay()->utc(),
+            'days' => (int) ($effectiveFrom->diffInDays($effectiveTo) + 1),
         ];
     }
 }

@@ -18,7 +18,7 @@ class CashierPaySetting extends Model
     protected function casts(): array
     {
         return [
-            'hourly_rate'    => 'integer',
+            'hourly_rate' => 'integer',
             'commission_pct' => 'float',
             'effective_from' => 'datetime',
         ];

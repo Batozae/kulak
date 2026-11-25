@@ -12,18 +12,18 @@ class MediaController extends Controller
     public function showProductImage(Request $request, string $businessId, string $filename): BinaryFileResponse
     {
         // Tolak path traversal (filename hanya [A-Za-z0-9._-])
-        if (!preg_match('/^[A-Za-z0-9._-]+$/', $filename)) {
+        if (! preg_match('/^[A-Za-z0-9._-]+$/', $filename)) {
             abort(404);
         }
 
         // Sanitasi businessId
-        if (!ctype_digit($businessId)) {
+        if (! ctype_digit($businessId)) {
             abort(404);
         }
 
         $path = "products/{$businessId}/{$filename}";
 
-        if (!Storage::disk('local')->exists($path)) {
+        if (! Storage::disk('local')->exists($path)) {
             abort(404);
         }
 

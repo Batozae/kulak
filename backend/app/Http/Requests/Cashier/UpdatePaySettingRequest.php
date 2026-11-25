@@ -14,10 +14,9 @@ class UpdatePaySettingRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'hourly_rate'    => ['required', 'integer', 'min:0'],
+            'hourly_rate' => ['required', 'integer', 'min:0'],
             'commission_pct' => ['required', 'numeric', 'min:0', 'max:100'],
             'effective_from' => ['nullable', 'date'],
         ];
     }
 }
-

@@ -26,7 +26,7 @@ class UpdateCategoryRequest extends FormRequest
                     ->where('business_id', $businessId)
                     ->ignore($categoryId),
             ],
-            'product_ids'   => ['nullable', 'array'],
+            'product_ids' => ['nullable', 'array'],
             'product_ids.*' => [
                 'integer',
                 'distinct',

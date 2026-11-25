@@ -21,13 +21,14 @@ class SupplierService
     public function create(User $user, array $data): Supplier
     {
         $data['business_id'] = $user->business_id;
+
         return $this->suppliers->create($data);
     }
 
     public function update(User $user, int $id, array $data): Supplier
     {
         $supplier = $this->suppliers->findInBusiness($id, $user->business_id);
-        if (!$supplier) {
+        if (! $supplier) {
             throw new NotFoundHttpException('Supplier tidak ditemukan.');
         }
 
@@ -37,7 +38,7 @@ class SupplierService
     public function delete(User $user, int $id): void
     {
         $supplier = $this->suppliers->findInBusiness($id, $user->business_id);
-        if (!$supplier) {
+        if (! $supplier) {
             throw new NotFoundHttpException('Supplier tidak ditemukan.');
         }
 
