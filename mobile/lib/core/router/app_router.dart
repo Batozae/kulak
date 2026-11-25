@@ -11,6 +11,8 @@ import '../../features/catalog/presentation/pages/inventory_page.dart';
 import '../../features/shift/presentation/pages/cashier_shift_page.dart';
 import '../../features/shift/presentation/pages/owner_shift_detail_page.dart';
 import '../../features/shift/presentation/pages/owner_shift_list_page.dart';
+import '../../features/transaction/presentation/pages/pos_page.dart';
+import '../../features/transaction/presentation/pages/sales_history_page.dart';
 import '../session/session_provider.dart';
 import '../shell/cashier_shell.dart';
 import '../shell/more_tab_page.dart';
@@ -26,6 +28,7 @@ const Set<String> ownerRoutes = {
   '/reports',
   '/settings',
   '/shifts',
+  '/sales-history',
 };
 
 /// Kumpulan rute khusus kasir
@@ -210,10 +213,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/pos',
-                builder: (_, _) => const PlaceholderTabPage(
-                  title: 'Jual',
-                  icon: Icons.point_of_sale_outlined,
-                ),
+                builder: (_, _) => const PosPage(),
               ),
             ],
           ),
@@ -221,10 +221,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/orders',
-                builder: (_, _) => const PlaceholderTabPage(
-                  title: 'Riwayat',
-                  icon: Icons.receipt_long_outlined,
-                ),
+                builder: (_, _) => const SalesHistoryPage(),
               ),
             ],
           ),
@@ -262,6 +259,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             },
           ),
         ],
+      ),
+
+      // Rute Khusus Pemilik: Riwayat Transaksi
+      GoRoute(
+        path: '/sales-history',
+        builder: (_, _) => const SalesHistoryPage(),
       ),
     ],
   );

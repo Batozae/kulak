@@ -127,6 +127,47 @@ class MoreTabPage extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
+              KCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
+                onTap: () => context.push('/sales-history'),
+                child: Row(
+                  children: [
+                    const CircleAvatar(
+                      radius: 20,
+                      backgroundColor: AppColors.secondaryTint,
+                      child: Icon(
+                        Icons.receipt_long_outlined,
+                        color: AppColors.secondary,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Riwayat Transaksi',
+                            style: AppTextStyles.bodyBold,
+                          ),
+                          Text(
+                            'Lihat seluruh transaksi penjualan, diskon, dan modal usaha',
+                            style: AppTextStyles.caption,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right,
+                      color: AppColors.textMuted,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
             ],
 
             KCard(
