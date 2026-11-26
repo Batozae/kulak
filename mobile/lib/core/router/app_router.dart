@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/approval/presentation/pages/approval_list_page.dart';
 import '../../features/auth/presentation/auth_controller.dart';
 import '../../features/auth/presentation/login_page.dart';
 import '../../features/auth/presentation/pages/change_pin_page.dart';
@@ -29,6 +30,7 @@ const Set<String> ownerRoutes = {
   '/settings',
   '/shifts',
   '/sales-history',
+  '/approvals',
 };
 
 /// Kumpulan rute khusus kasir
@@ -265,6 +267,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/sales-history',
         builder: (_, _) => const SalesHistoryPage(),
+      ),
+
+      // Rute Khusus Pemilik: Persetujuan Void & Refund
+      GoRoute(
+        path: '/approvals',
+        builder: (_, _) => const ApprovalListPage(),
       ),
     ],
   );

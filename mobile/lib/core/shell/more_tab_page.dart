@@ -168,6 +168,47 @@ class MoreTabPage extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
+              KCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
+                onTap: () => context.push('/approvals'),
+                child: const Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 20,
+                      backgroundColor: AppColors.secondaryTint,
+                      child: Icon(
+                        Icons.fact_check_outlined,
+                        color: AppColors.secondary,
+                        size: 20,
+                      ),
+                    ),
+                    SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Persetujuan Void & Refund',
+                            style: AppTextStyles.bodyBold,
+                          ),
+                          Text(
+                            'Setujui atau tolak pengajuan retur dan pembatalan dari kasir',
+                            style: AppTextStyles.caption,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right,
+                      color: AppColors.textMuted,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
             ],
 
             KCard(

@@ -11,6 +11,7 @@ import '../../../../core/widgets/k_bottom_sheet.dart';
 import '../../../../core/widgets/k_button.dart';
 import '../../../../core/widgets/k_card.dart';
 import '../../../../core/widgets/money_text.dart';
+import '../../../approval/presentation/widgets/return_request_sheet.dart';
 import '../../domain/entities/sale.dart';
 import '../controllers/checkout_controller.dart';
 
@@ -323,6 +324,30 @@ class SaleDetailSheet extends ConsumerWidget {
                   }
                 },
               ),
+              if (!isOwner && sale.returnRequest?.status != 'pending') ...[
+                const SizedBox(height: AppSpacing.sm),
+                KButton(
+                  text: 'Ajukan Void / Refund',
+                  icon: Icons.assignment_return_outlined,
+                  variant: KButtonVariant.danger,
+                  onPressed: () async {
+                    final submitted = await ReturnRequestSheet.show(
+                      context,
+                      sale: sale,
+                    );
+                    if (submitted != null && context.mounted) {
+                      Navigator.of(context).pop();
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Pengajuan void/refund berhasil dikirim.',
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                ),
+              ],
             ],
           ],
         ),
