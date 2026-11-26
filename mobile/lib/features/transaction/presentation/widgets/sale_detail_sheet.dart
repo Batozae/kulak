@@ -17,10 +17,7 @@ import '../controllers/checkout_controller.dart';
 /// Bottom sheet detail transaksi untuk Kasir dan Pemilik.
 /// Kasir tidak pernah melihat field modal ([Sale.costTotal]).
 class SaleDetailSheet extends ConsumerWidget {
-  const SaleDetailSheet({
-    super.key,
-    required this.sale,
-  });
+  const SaleDetailSheet({super.key, required this.sale});
 
   final Sale sale;
 
@@ -38,17 +35,11 @@ class SaleDetailSheet extends ConsumerWidget {
       case 'completed':
         return KBadge.success('Selesai');
       case 'pending':
-        return const KBadge(
-          text: 'Tertunda',
-          variant: KBadgeVariant.secondary,
-        );
+        return const KBadge(text: 'Tertunda', variant: KBadgeVariant.secondary);
       case 'voided':
         return KBadge.danger('Void');
       case 'cancelled':
-        return const KBadge(
-          text: 'Dibatalkan',
-          variant: KBadgeVariant.neutral,
-        );
+        return const KBadge(text: 'Dibatalkan', variant: KBadgeVariant.neutral);
       default:
         return KBadge(text: status);
     }
@@ -143,7 +134,10 @@ class SaleDetailSheet extends ConsumerWidget {
                 children: [
                   for (var i = 0; i < sale.items.length; i++) ...[
                     if (i > 0)
-                      const Divider(height: AppSpacing.md, color: AppColors.outline),
+                      const Divider(
+                        height: AppSpacing.md,
+                        color: AppColors.outline,
+                      ),
                     _SaleItemRow(item: sale.items[i]),
                   ],
                 ],
@@ -191,7 +185,7 @@ class SaleDetailSheet extends ConsumerWidget {
                         padding: const EdgeInsets.only(top: AppSpacing.xs),
                         child: _SummaryRow(
                           label:
-                              'Bayar (${p.method == 'qris' ? 'QRIS' : 'Tunai'}${p.reference != null ? ' • ${p.reference}' : ''})',
+                              'Bayar (${p.method == 'qris' ? 'QRIS' : 'Tunai'}${p.reference != null ? ' │ ${p.reference}' : ''})',
                           child: MoneyText(amount: p.amount),
                         ),
                       ),

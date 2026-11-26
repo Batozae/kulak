@@ -278,7 +278,7 @@ class _HistoryTab extends ConsumerWidget {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  '${time != null ? formatDateTime(time.toLocal()) : '-'} • ${sale.items.length} item',
+                                  '${time != null ? formatDateTime(time.toLocal()) : '-'} │ ${sale.items.length} item',
                                   style: AppTextStyles.caption,
                                 ),
                                 if (sale.returnRequest != null) ...[
@@ -500,7 +500,7 @@ class _PendingTab extends ConsumerWidget {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                '${created != null ? formatDateTime(created.toLocal()) : '-'} • ${sale.items.length} item',
+                                '${created != null ? formatDateTime(created.toLocal()) : '-'} │ ${sale.items.length} item',
                                 style: AppTextStyles.caption,
                               ),
                               if (sale.customer != null)

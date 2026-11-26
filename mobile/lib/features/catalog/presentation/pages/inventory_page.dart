@@ -21,6 +21,8 @@ import '../../data/models/supplier_model.dart';
 import '../widgets/category_sheet.dart';
 import '../widgets/product_card.dart';
 import '../widgets/supplier_sheet.dart';
+import '../../../stock/presentation/widgets/purchase_invoice_tab.dart';
+import '../../../stock/presentation/widgets/stock_tab.dart';
 import 'product_form_page.dart';
 
 /// Halaman utama manajemen Inventori untuk Pemilik Usaha (Dokumen 05 Bagian 4 & 5).
@@ -40,7 +42,7 @@ class _InventoryPageState extends ConsumerState<InventoryPage>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 5, vsync: this);
   }
 
   @override
@@ -58,6 +60,8 @@ class _InventoryPageState extends ConsumerState<InventoryPage>
         title: const Text('Inventori'),
         bottom: TabBar(
           controller: _tabController,
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
           labelColor: AppColors.primary,
           unselectedLabelColor: AppColors.textMuted,
           indicatorColor: AppColors.primary,
@@ -68,6 +72,8 @@ class _InventoryPageState extends ConsumerState<InventoryPage>
             Tab(text: 'Produk'),
             Tab(text: 'Kategori'),
             Tab(text: 'Supplier'),
+            Tab(text: 'Faktur'),
+            Tab(text: 'Stok'),
           ],
         ),
       ),
@@ -77,6 +83,8 @@ class _InventoryPageState extends ConsumerState<InventoryPage>
           _buildProductsTab(),
           _buildCategoriesTab(),
           _buildSuppliersTab(),
+          const PurchaseInvoiceTab(),
+          const StockTab(),
         ],
       ),
     );
