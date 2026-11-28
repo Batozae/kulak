@@ -41,6 +41,7 @@ dependencies:
   flutter_svg: ^2.0.17
   intl: 0.20.3
   image_picker: ^1.1.2
+  fl_chart: ^0.70.2
 
 dev_dependencies:
   flutter_test:

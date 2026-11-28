@@ -9,6 +9,8 @@ import '../../features/auth/presentation/login_page.dart';
 import '../../features/auth/presentation/pages/change_pin_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/catalog/presentation/pages/inventory_page.dart';
+import '../../features/prediction/presentation/pages/prediction_detail_page.dart';
+import '../../features/prediction/presentation/pages/prediction_page.dart';
 import '../../features/shift/presentation/pages/cashier_shift_page.dart';
 import '../../features/shift/presentation/pages/owner_shift_detail_page.dart';
 import '../../features/shift/presentation/pages/owner_shift_list_page.dart';
@@ -25,6 +27,7 @@ import '../widgets/widget_gallery_page.dart';
 const Set<String> ownerRoutes = {
   '/dashboard',
   '/inventory',
+  '/prediction',
   '/predictions',
   '/reports',
   '/settings',
@@ -166,7 +169,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/inventory',
-                builder: (_, _) => const InventoryPage(),
+                builder: (_, state) {
+                  final tabIndex =
+                      int.tryParse(state.uri.queryParameters['tab'] ?? '') ?? 0;
+                  return InventoryPage(initialTabIndex: tabIndex);
+                },
               ),
             ],
           ),
@@ -174,10 +181,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/predictions',
-                builder: (_, _) => const PlaceholderTabPage(
-                  title: 'Prediksi',
-                  icon: Icons.trending_up_outlined,
-                ),
+                builder: (_, _) => const PredictionPage(),
               ),
             ],
           ),
@@ -273,6 +277,22 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/approvals',
         builder: (_, _) => const ApprovalListPage(),
+      ),
+
+      // Rute Khusus Pemilik: Prediksi & Detail Prediksi
+      GoRoute(
+        path: '/prediction',
+        builder: (_, _) => const PredictionPage(),
+        routes: [
+          GoRoute(
+            path: ':productId',
+            builder: (_, state) {
+              final id =
+                  int.tryParse(state.pathParameters['productId'] ?? '') ?? 0;
+              return PredictionDetailPage(productId: id);
+            },
+          ),
+        ],
       ),
     ],
   );

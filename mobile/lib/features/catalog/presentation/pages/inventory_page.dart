@@ -28,7 +28,9 @@ import 'product_form_page.dart';
 /// Halaman utama manajemen Inventori untuk Pemilik Usaha (Dokumen 05 Bagian 4 & 5).
 /// Memiliki 3 tab: Produk, Kategori, Supplier.
 class InventoryPage extends ConsumerStatefulWidget {
-  const InventoryPage({super.key});
+  const InventoryPage({super.key, this.initialTabIndex = 0});
+
+  final int initialTabIndex;
 
   @override
   ConsumerState<InventoryPage> createState() => _InventoryPageState();
@@ -42,7 +44,12 @@ class _InventoryPageState extends ConsumerState<InventoryPage>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 5, vsync: this);
+    final safeIndex = widget.initialTabIndex.clamp(0, 4);
+    _tabController = TabController(
+      length: 5,
+      vsync: this,
+      initialIndex: safeIndex,
+    );
   }
 
   @override
