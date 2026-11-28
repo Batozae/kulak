@@ -1,11 +1,11 @@
 # 02_SYSTEM_DESIGN
 
-Diperbarui: 2026-11-17 | Rancangan final sesuai back-end yang sudah selesai (Fase 3). Dokumen ini satu-satunya sumber kontrak API, skema, dan aturan bisnis. Sumber kebenaran tertinggi tetap kode (`routes/api.php`, Resource); bila ada selisih, kode menang dan dokumen ini diperbaiki.
+Diperbarui: 2026-11-28 | Rancangan final sesuai back-end yang sudah selesai (Fase 3); penyesuaian kecil dari implementasi Fase 5. Dokumen ini satu-satunya sumber kontrak API, skema, dan aturan bisnis. Sumber kebenaran tertinggi tetap kode (`routes/api.php`, Resource); bila ada selisih, kode menang dan dokumen ini diperbaiki.
 
 ## 1. Use case
 
 Pemilik: daftar+OTP, kelola usaha/profil, kelola kasir dan tarif upah/komisi, kelola produk/kategori/supplier/promo, setujui/tolak void-refund, tutup paksa shift, faktur pembelian (buat/terima), opname, kurangi stok, prediksi dan papan akurasi, laporan, audit log, absensi (lihat), notifikasi.
-Kasir: login username+PIN (ganti PIN pertama), kunci layar, absen, buka/tutup shift, transaksi (keranjang, barcode, promo, tunai/QRIS, struk, tunda), kas masuk/keluar, ajukan void/refund, kelola pelanggan, riwayat, notifikasi.
+Kasir: login username+PIN (ganti PIN pertama), kunci layar, absen, buka/tutup shift, transaksi (keranjang, barcode, promo, tunai/QRIS, struk, tunda), kas masuk/keluar, ajukan void/refund, tambah pelanggan (ubah data: pemilik), riwayat, notifikasi.
 Sistem (Scheduler): agregasi harian, prediksi, draf faktur otomatis, notifikasi prediksi.
 Kasir TIDAK menerima field modal/laba (avg_cost, cost_snapshot, unit_cost, cost_total, laba) dan tidak mengakses prediksi/laporan/faktur/stok. Pemilik tidak membuka shift dan tidak bertransaksi.
 
@@ -47,7 +47,7 @@ Prefix `/api`, Bearer (Sanctum, token 24 jam). Sukses `{data}`; daftar `{data, m
 ## 4. Kontrak API
 
 - Publik: POST /register, /register/verify, /register/resend, /login (email+password), /login/cashier (username+PIN, throttle); GET /media/products/{business_id}/{filename}.
-- Akun: POST /logout; GET,PUT /me; POST /me/pin, /me/pin/verify (kunci layar; PIN pemilik opsional); GET /business (semua), PUT /business (O); GET,POST /cashiers; PUT /cashiers/{id}; POST /cashiers/{id}/reset-pin (PIN sementara tampil sekali, mencabut token); GET,PUT /cashiers/{id}/pay-setting (semua O).
+- Akun: POST /logout; GET,PUT /me; POST /me/pin (body kasir: current_pin, pin, pin_confirmation), /me/pin/verify (kunci layar; PIN pemilik opsional); GET /business (semua), PUT /business (O); GET,POST /cashiers; PUT /cashiers/{id}; POST /cashiers/{id}/reset-pin (PIN sementara tampil sekali, mencabut token); GET,PUT /cashiers/{id}/pay-setting (semua O).
 - Katalog: /categories, /suppliers, /promos (GET semua; POST/PUT/DELETE O; kategori/supplier 409 bila dipakai produk; promo dinonaktifkan); /customers (GET, POST semua; PUT O; tanpa DELETE); /products?q=&category_id=&barcode= (GET semua; POST/PUT/DELETE O, DELETE=nonaktifkan; stock_qty read-only; avg_cost via PUT hanya saat stok 0); POST,DELETE /products/{id}/image (O; jpg/png/webp maks 2 MB). POST/PUT /categories menerima product_ids[]. Kasir melihat produk hanya 9 field: id, category_id, barcode, name, sell_price, stock_qty, unit, image_url, is_active.
 - Shift/Kas: K: POST /shifts/open, GET /shifts/current, POST /shifts/current/close, POST /cash-movements; O: POST /shifts/{id}/force-close (catatan wajib); semua: GET /shifts, /shifts/{id}, /shifts/{id}/cash.
 - Transaksi: K: POST /sales (checkout atau status=pending; idempotency_key), POST /sales/{id}/pay, POST /sales/{id}/cancel (pending saja); semua: GET /sales, /sales/{id}, /sales/{id}/receipt (PDF 80 mm, completed saja). Kasir melihat transaksi miliknya + semua pending bisnis. Resource sale memuat `return_request` (type, status, reason, note keputusan) dan `returns` (type, refund_amount, refund_method); `cost_total` dan `items[].cost_snapshot` hanya untuk pemilik.
@@ -68,7 +68,7 @@ Approval: pending --approve--> approved (membuat sale_returns) | pending --rejec
 
 ## 6. Aturan lintas modul
 
-1. **Checkout** (satu DB::transaction): shift open wajib (409); produk dikunci urut id; stok kurang -> 409; harga dan promo dihitung server (harga/diskon klien diabaikan); simpan cost_snapshot = avg_cost; invoice `INV-YYYYMMDD-####` (WIB); movement type sale; cash_movements type sale = total (tunai). Tunai >= total (kembalian), QRIS harus pas. POST /sales idempoten lewat idempotency_key (replay 200); /pay idempoten berdasarkan status. Transaksi pending: tanpa potong stok/shift/invoice, harga dan promo dihitung ulang saat dibayar, kasir mana pun boleh membayar.
+1. **Checkout** (satu DB::transaction): shift open wajib (409); produk dikunci urut id; stok kurang -> 409; harga dan promo dihitung server (harga/diskon klien diabaikan); simpan cost_snapshot = avg_cost; invoice `INV-YYYYMMDD-####` (WIB); movement type sale; cash_movements type sale = total (tunai). Tunai >= total (kembalian), QRIS harus pas. POST /sales idempoten lewat idempotency_key (replay 200); /pay idempoten berdasarkan status. Transaksi pending: tanpa potong stok/shift/invoice, harga dan promo dihitung ulang saat dibayar, kasir mana pun boleh membayar. Tidak ada endpoint pratinjau harga: layar Bayar membuat pending lebih dulu, memakai total/promo dari respons, lalu /pay; menutup sheet memanggil /cancel.
 2. **Promo**: satu terbaik per cakupan (produk, transaksi), kedua cakupan bertumpuk. Promo produk: min_purchase vs subtotal baris; persen = floor(subtotal*value/100); nominal = min(value,harga)*qty. Promo transaksi: min_purchase vs subtotal sebelum diskon, dihitung atas subtotal setelah diskon produk. Seri dimenangkan id terkecil. Diskon transaksi tidak dialokasikan ke item.
 3. **Faktur**: receive menghitung avg_cost = round((stok_lama*avg_lama + qty*harga_baru)/(stok_lama+qty)), movement purchase, first_stocked_at bila kosong, audit log. Satu produk sekali per faktur (422); harga jual tidak berubah otomatis.
 4. **Opname**: system_qty diambil saat pengiriman; alasan wajib bila selisih != 0; boleh sebagian; final; selisih dicatat sebagai movement type opname bernilai avg_cost.
@@ -83,7 +83,7 @@ Approval: pending --approve--> approved (membuat sale_returns) | pending --rejec
 ## 7. Prediksi (ringkas; nilai aktual parameter ada di kode)
 
 - **Data harian**: Scheduler mengisi product_daily_sales dari sale completed (voided dikecualikan, refund parsial dikurangi), termasuk hari 0 penjualan untuk produk aktif sejak first_stocked_at. stockout_flag = ada movement hari itu dengan stock_after 0 atau stok akhir hari 0 (penjualan tersensor, bukan permintaan nol). Baris simulasi (is_simulated=true) tidak ditimpa agregator; simulator tidak menimpa baris nyata.
-- **Model per produk**: jendela latih 56 hari; kandidat moving average (7 hari), exponential smoothing (alpha 0.3), naif musiman (4 minggu); seleksi lewat uji mundur rolling-origin 28 hari (WAPE terendah, hari stockout dikeluarkan); lonjakan di-winsorize persentil 95; produk < 14 hari data non-stockout memakai aturan sederhana (confidence low, fallback_used).
+- **Model per produk**: jendela latih 56 hari; kandidat moving average (7 hari), exponential smoothing (alpha 0.3), naif musiman (4 minggu); seleksi lewat uji mundur rolling-origin 28 hari (WAPE terendah, hari stockout dikeluarkan); hari stockout pada data latih diimputasi (rata-rata 7 hari non-stockout sebelumnya); lonjakan di-winsorize persentil 95; produk < 14 hari data non-stockout memakai aturan sederhana (confidence low, fallback_used).
 - **Hasil**: daily_rate (rata-rata ramalan 7 hari); safety_stock = ceil(z*sigma*sqrt(lead_time)), z=1.65; reorder_point = ceil(daily_rate*lead_time)+safety_stock; days_left = stok/daily_rate; suggested_qty = max(0, ceil(daily_rate*(lead_time+target_cover))+safety_stock-stok); est_cost = suggested_qty\*avg_cost. Confidence: high (>= 28 hari dan WAPE <= 0.35), medium (>= 14 hari dan WAPE <= 0.6), selain itu low. needs_restock = stock_qty <= reorder_point.
 - **Faktur otomatis** (from-suggestions dan `kulak:auto-draft`): per supplier, source=auto, draft; melewati produk tanpa supplier dan produk yang sudah ada di faktur draft.
 - **ABC**: dari revenue 90 hari; A kumulatif <= 80%, B <= 95%, sisanya C.
@@ -98,8 +98,8 @@ Approval: pending --approve--> approved (membuat sale_returns) | pending --rejec
 
 ## 9. Wireframe layar kritis (Chrome, landscape)
 
-- Checkout: kiri grid produk (nama, harga, stok) + pencarian/scan + filter kategori; kanan keranjang (item, qty, pelanggan opsional, promo, total) + [Tunda] [Bayar]. Bayar: Tunai/QRIS, nominal, kembalian, struk PDF. Tanpa shift terbuka -> ajakan buka shift. Daftar tertunda di header.
-- Shift: belum buka = modal awal + [Buka Shift]; buka = ringkasan (modal, tunai, kas masuk/keluar, refund; kas seharusnya disembunyikan dari kasir) + [Kas masuk] [Kas keluar] [Tutup Shift]; tutup = isi kas fisik, selisih tampil, konfirmasi. Pemilik: daftar shift + Tutup paksa.
+- Checkout: kiri grid produk (nama, harga, stok) + pencarian/scan + filter kategori; kanan keranjang (item, qty, pelanggan opsional, promo, total) + [Tunda] [Bayar]. Bayar: Tunai/QRIS, nominal, kembalian, struk PDF. Tanpa shift terbuka -> ajakan buka shift. Daftar tertunda di tab Riwayat (segmen Tertunda).
+- Shift: belum buka = modal awal + [Buka Shift]; buka = ringkasan (modal awal, kas masuk/keluar/refund; saldo kas yang diharapkan dan selisih disembunyikan dari kasir sampai shift ditutup) + [Kas masuk] [Kas keluar] [Tutup Shift]; tutup = isi kas fisik, selisih tampil, konfirmasi. Pemilik: daftar shift + Tutup paksa.
 - Prediksi (pemilik): tab Perlu Belanja / Semua / Prediksi vs Realisasi / Akurasi; filter supplier, ABC, status; kolom produk, stok, sisa hari, ROP, saran qty, est. biaya, keyakinan, ABC; baris merah bila stok <= ROP; badge "aturan sederhana" bila data sedikit; detail = grafik history + model terpilih + backtest; aksi buat draf faktur per supplier.
 - Faktur pembelian: daftar (no, supplier, tanggal, total, status, sumber); detail draft (supplier, tanggal, item qty+harga beli, total, [Simpan draft] [Terima barang]); diterima = baca saja.
 - Approval: tab Menunggu/Disetujui/Ditolak; kartu (no. transaksi, kasir, waktu, alasan, item+nominal, metode refund) + [Tolak (catatan)] [Setujui]; peringatan bila refund tunai dan kasir pengaju tidak punya shift terbuka.

@@ -1,14 +1,14 @@
 # 01_FOUNDATION
 
-Diperbarui: 2026-11-17 | Fondasi (Fase 1) dirapikan setelah Fase 3 selesai. Kontrak API dan skema: 02_SYSTEM_DESIGN; status implementasi: 03_BACKEND.
+Diperbarui: 2026-11-28 | Fondasi (Fase 1) dirapikan setelah Fase 3 selesai. Kontrak API dan skema: 02_SYSTEM_DESIGN; status implementasi: 03_BACKEND; front-end: 05_FRONTEND.
 
 ## Struktur repo
 
 kulak/ (monorepo, path lokal D:\Flutter Project\kulak)
 
 - backend/ Laravel 13.39.0, PHP 8.3.35, MySQL 8.0.30 (Laragon)
-- mobile/ Flutter (target utama Chrome/web); masih kode Fase 1, belum diadaptasi ke kontrak terbaru
-- docs/context/ dokumen konteks proyek
+- mobile/ Flutter (target utama Chrome/web); fondasi dan modul 0-6 sudah mengikuti kontrak terbaru (rincian: 05_FRONTEND)
+- docs/ dokumen konteks proyek
 - AGENTS.md aturan untuk AI Agent
 
 ## Menjalankan
@@ -36,4 +36,4 @@ kulak/ (monorepo, path lokal D:\Flutter Project\kulak)
 ## Keterbatasan yang diketahui
 
 - Belum diuji di Android (opsional bila waktu ada).
-- Aplikasi Flutter belum diuji terhadap kontrak API terbaru (Fase 5).
+- Front-end belum lengkap (Prediksi, Laporan/Dasbor, Notifikasi, Pegawai, Promo/pelanggan); status di 05_FRONTEND.

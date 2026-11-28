@@ -1,6 +1,6 @@
 # MASTER CONTEXT: Kulak (UAS Individu Mobile)
 
-Versi: 2.0 | Diperbarui: 2026-11-17 | Posisi: Fase 4 selesai; Fase 5 belum dimulai
+Versi: 2.1 | Diperbarui: 2026-11-28 | Posisi: Fase 4 selesai; Fase 5 berlangsung (modul 0-6 selesai; rincian di 05_FRONTEND bagian 6)
 Bahasa kerja: Bahasa Indonesia.
 Set dokumen: 00_MASTER_CONTEXT, STATUS, 01_FOUNDATION, 02_SYSTEM_DESIGN, 03_BACKEND. DECISIONS_LOG tidak dipakai lagi: keputusan hidup di dokumen ini dan 01-03; bila keputusan berubah, ubah teks di dokumen terkait (tanpa log).
 Legenda: [FINAL] sudah diputuskan | [PERLU VERIFIKASI] belum terbukti.
@@ -98,19 +98,19 @@ Catatan desain: Majoo menampilkan PIN bawaan di layar login (praktik lemah), mak
 
 ## 9. Peta fase
 
-| Fase | Isi                                                              | Status / berkas                 |
-| ---- | ---------------------------------------------------------------- | ------------------------------- |
-| 0    | Perencanaan                                                      | Selesai (00, STATUS)            |
-| 1    | Fondasi                                                          | Selesai (01_FOUNDATION)         |
-| 2    | Perancangan sistem                                               | Selesai (02_SYSTEM_DESIGN)      |
-| 3    | Back-end                                                         | Selesai (03_BACKEND)            |
-| 4    | Prediksi, data simulasi, evaluasi                                | Selesai (04_PREDICTION_EVAL)    |
-| 5    | Front-end Flutter                                                | Belum dimulai -> 05_FRONTEND.md |
-| 6    | Pengujian dan perbaikan                                          | 06_TESTING.md                   |
-| 7    | Artikel ilmiah (tahap A bisa lebih awal; B setelah Fase 4 dan 6) | 07_ARTICLE.md                   |
-| 8    | Finalisasi: video, README, deploy opsional, audit commit         | 08_FINALIZATION.md              |
+| Fase | Isi                                                              | Status / berkas                                   |
+| ---- | ---------------------------------------------------------------- | ------------------------------------------------- |
+| 0    | Perencanaan                                                      | Selesai (00, STATUS)                              |
+| 1    | Fondasi                                                          | Selesai (01_FOUNDATION)                           |
+| 2    | Perancangan sistem                                               | Selesai (02_SYSTEM_DESIGN)                        |
+| 3    | Back-end                                                         | Selesai (03_BACKEND)                              |
+| 4    | Prediksi, data simulasi, evaluasi                                | Selesai (04_PREDICTION_EVAL)                      |
+| 5    | Front-end Flutter                                                | Berlangsung (modul 0-6 selesai) -> 05_FRONTEND.md |
+| 6    | Pengujian dan perbaikan                                          | 06_TESTING.md                                     |
+| 7    | Artikel ilmiah (tahap A bisa lebih awal; B setelah Fase 4 dan 6) | 07_ARTICLE.md                                     |
+| 8    | Finalisasi: video, README, deploy opsional, audit commit         | 08_FINALIZATION.md                                |
 
-Lampiran per sesi: 00_MASTER_CONTEXT + STATUS + dokumen fase yang relevan (Fase 5: 02 dan 03 + kode mobile; analisis evaluasi: 03 + JSON hasil) + berkas kode yang dikerjakan. Template artikel .docx hanya di Fase 7.
+Lampiran per sesi: 00_MASTER_CONTEXT + STATUS + dokumen fase yang relevan (Fase 5: 05_FRONTEND + 02, 03 hanya bila perlu perilaku back-end, kode mobile hanya untuk debug; analisis evaluasi: 03 + JSON hasil) + berkas kode yang dikerjakan. Template artikel .docx hanya di Fase 7.
 
 ## 10. Aturan sesi (untuk Claude)
 
@@ -124,9 +124,7 @@ Lampiran per sesi: 00_MASTER_CONTEXT + STATUS + dokumen fase yang relevan (Fase 
 
 ## 11. Risiko utama
 
-1. Seluruh front-end (Fase 5) belum ada padahal back-end lengkap; pemotongan mengikuti urutan di bagian 4.
-2. Commit menumpuk di akhir.
-3. Evaluasi pada data simulasi buatan sendiri: wajib dinyatakan sebagai keterbatasan.
-4. Kode hasil AI tidak dipahami pemilik proyek sehingga sulit dijelaskan ke dosen.
-5. Keterbatasan Flutter web (paket, penyimpanan token, gambar lintas origin, kamera barcode, PDF).
-6. Dokumen konteks usang bila tidak diperbarui di akhir sesi.
+1. Front-end (Fase 5) belum lengkap: sisa Prediksi, Laporan + Dasbor, Notifikasi, Pegawai/profil, Promo/pelanggan; pemotongan mengikuti urutan di bagian 4.
+2. Evaluasi pada data simulasi buatan sendiri: wajib dinyatakan sebagai keterbatasan.
+3. Keterbatasan Flutter web (paket, penyimpanan token, gambar lintas origin, kamera barcode, PDF).
+4. Dokumen konteks usang bila tidak diperbarui di akhir sesi.

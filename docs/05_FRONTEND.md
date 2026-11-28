@@ -6,7 +6,7 @@ Legenda: [FINAL] diputuskan | [USULAN] belum disetujui | [PERLU VERIFIKASI] belu
 ## 1. Kondisi awal
 
 - Kode ada: `main.dart`, `core/{config,network,router,storage}`, `features/auth` (data/domain/presentation) dan `features/home`. Semua memakai kontrak lama (login `{token,user}`, tanpa login kasir). Tulis ulang auth mengikuti 02; pertahankan struktur folder dan pola Riverpod.
-- pubspec: flutter_riverpod, dio, go_router, shared_preferences. Tambahan (hanya saat dibutuhkan modul, harus mendukung Web): `intl` (format rupiah/tanggal), `flutter_svg` (logo), `fl_chart` (grafik laporan/prediksi), `image_picker` (foto produk), `url_launcher` (buka struk PDF). Pemindai barcode ditunda (prioritas rendah, lihat Master Context bagian 4). [USULAN]
+- pubspec: flutter_riverpod, dio, go_router, shared_preferences. Tambahan (hanya saat dibutuhkan modul, harus mendukung Web): `intl` (format rupiah/tanggal), `flutter_svg` (logo), `fl_chart` (grafik laporan/prediksi), `image_picker` (foto produk), `url_launcher` (buka Blob URL struk). Pemindai barcode ditunda (prioritas rendah, lihat Master Context bagian 4). [FINAL]
 - Target: Chrome (Flutter web) sebagai demo utama; Android opsional. Base URL lewat `--dart-define`.
 
 ## 2. Arsitektur [FINAL]
@@ -28,7 +28,7 @@ Per fitur: `features/<modul>/{data,domain,presentation}`.
 - 401: hapus token, arahkan ke login. 422: tampilkan di bawah field terkait. 409 stok: pesan jelas di keranjang. Tidak ada `catch` kosong; tidak ada `print`.
 - Token di shared_preferences (keterbatasan web dicatat untuk artikel). Interceptor menambah `Authorization: Bearer`.
 - Uang integer rupiah, stok integer; format lewat satu fungsi `formatRupiah`.
-- Polling notifikasi: interval 30 detik saat aplikasi aktif, berhenti saat logout. [USULAN]
+- Polling notifikasi: interval 30 detik saat aplikasi aktif, berhenti saat logout. [FINAL]
 
 ## 4. Routing dan peran [FINAL]
 
@@ -86,7 +86,7 @@ Logo buatan pengguna: `assets/brand/kulak_mark.svg` (satu berkas; varian mono ti
 
 `GlassContainer` (nav/sheet saja), `KButton` (primary/secondary/danger/text, state loading), `KTextField` (label, galat per field, varian PIN dan rupiah), `KCard` (surface sand + outline), `KBadge` (stok, status, diskon), `StateView` (loading / error+coba lagi / kosong), `KBottomSheet`, `KConfirmDialog`, `MoneyText`, `KLogo`, `AppScaffold` (latar linen + app bar solid). Modul memakai komponen ini; dilarang menata warna/radius langsung di halaman.
 
-## 6. Urutan modul dan definisi selesai [USULAN]
+## 6. Urutan modul dan definisi selesai [FINAL]
 
 0. Fondasi: `core/theme`, `core/widgets`, `ApiException`, interceptor, router berbasis peran, shell dua peran.
 1. Auth: registrasi + OTP, login pemilik, login kasir (username+PIN), ganti PIN wajib, profil.
@@ -95,15 +95,7 @@ Logo buatan pengguna: `assets/brand/kulak_mark.svg` (satu berkas; varian mono ti
 Satu modul dianggap selesai bila: `flutter analyze` bersih, dan 3 langkah cek manual di Chrome (alur utama, satu kasus galat, satu cek peran). Commit terpisah per modul.
 Bila waktu mepet, potong sesuai Master Context bagian 4; feature freeze awal minggu ke-5.
 
-## 7. Aturan untuk agent
-
-1. Baca 05_FRONTEND, 02 (kontrak modul terkait), dan berkas kode modul sebelum menulis.
-2. Ikuti token dan widget bersama; jangan menambah paket di luar bagian 1 tanpa izin.
-3. Jangan mengubah back-end. Bila kontrak tidak cocok, laporkan, jangan menebak field.
-4. Jangan menjalankan test, build, atau git; tulis widget test hanya untuk logika inti (controller, pemetaan galat).
-5. Kode dan nama berkas dalam bahasa Inggris, teks antarmuka dalam bahasa Indonesia.
-
-## 8. Wireframe dan Hi-Fi (Google Stitch)
+## 7. Wireframe dan Hi-Fi (Google Stitch)
 
 - Stitch menghasilkan referensi visual, bukan kode produksi. Agent menerjemahkan ke Flutter memakai token di bagian 5, bukan menyalin HTML/CSS Stitch.
 - Simpan hasil di `docs/design/` (tangkapan layar `NN_layar_wireframe.png` dan `NN_layar_hifi.png`) untuk artikel; nyatakan bahwa desain dibuat dengan alat generatif lalu ditinjau manual.
@@ -111,9 +103,8 @@ Bila waktu mepet, potong sesuai Master Context bagian 4; feature freeze awal min
 - Daftar periksa anti "AI slop" sebelum hasil diterima: tanpa gradien, tanpa emoji sebagai ikon, tanpa bayangan pada kartu, tanpa ilustrasi dekoratif, data realistis (bukan lorem/John Doe), satu tombol primer per layar, hanya warna dari bagian 5.1. Bila melanggar, ulangi dengan koreksi spesifik.
 - Bila hasil Stitch bertentangan dengan bagian 5, bagian 5 yang berlaku.
 
-## 9. Pertanyaan terbuka
+## 8. Pertanyaan terbuka
 
 - Foto produk lintas origin di Flutter web (`/api/media/...`).
 - Kamera barcode di web (pemindai USB aman).
-- Tampilan struk PDF di web (buka tab baru via `url_launcher`).
 - Kinerja `BackdropFilter` di Chrome (bagian 5.2).

@@ -1,34 +1,31 @@
 # STATUS
 
-Diperbarui: 2026-11-17 | Fase 4: Selesai | Fase 5 (Flutter) belum dimulai sejak Fase 1
+Diperbarui: 2026-11-28 | Fase 0-4 selesai | Fase 5 (Flutter) berlangsung: modul 0-6 selesai
 
-## Selesai (lolos `php artisan test` + cek manual oleh pengguna)
+## Selesai
 
-- Fase 0, 1, 2.
-- Fase 3: Akun, Katalog, Shift/Kas, Transaksi + struk PDF, Stok + Faktur Pembelian, Void/Refund + Approval, Notifikasi, Laporan + audit-logs, Pegawai (absensi, upah/komisi). Rincian: 03_BACKEND.md; kontrak: 02_SYSTEM_DESIGN.md.
-- Fase 4 (kode): agregasi harian, simulasi penjualan, mesin prediksi, faktur otomatis, ABC, vs-actual, accuracy, command evaluasi (`kulak:evaluate`).
+- Fase 0-4 (perencanaan, fondasi, perancangan, seluruh back-end, prediksi/evaluasi). Rincian: 03_BACKEND, docs/04_PREDICTION_EVAL.md.
+- Fase 5 (lolos `flutter analyze`, `flutter test`, dan cek manual pengguna): fondasi (tema Nordic Teal & Terracotta, widget bersama, ApiException, session, router peran, shell), Auth, Katalog, Shift/Kas, Transaksi (Jual, riwayat, tertunda, struk), Stok + Faktur, Approval void/refund. Rincian dan catatan implementasi: 05_FRONTEND bagian 6 dan 10.
 
 ## Sisa pekerjaan
 
-1. Fase 4 selesai: analisis di docs/04_PREDICTION_EVAL.md. Sisa pekerjaan: Fase 5 (Flutter), 6, 7, 8.
-2. **Fase 5 (Flutter):** seluruhnya belum disentuh sejak Fase 1; aplikasi masih memakai kontrak lama (login `{token,user}`, `/businesses/{id}`, tanpa login kasir). Adaptasi ke kontrak di 02. Urutan usulan: login pemilik/kasir -> katalog -> shift -> checkout -> stok/faktur -> approval -> prediksi -> laporan -> pegawai; notifikasi polling.
-3. Fase 6-8 sesuai Master Context bagian 9 (pengujian, artikel, finalisasi).
+1. Fase 5, urutan: Prediksi (inti pembeda) -> Laporan + Dasbor -> Notifikasi -> Pegawai/profil/kelola kasir -> Promo + pelanggan -> penutup (hapus galeri widget).
+2. Fase 6 (pengujian), 7 (artikel), 8 (finalisasi) sesuai Master Context bagian 9.
 
 ## Risiko jadwal (butuh keputusan pengguna)
 
-- Back-end lengkap, front-end belum ada. Mulai Fase 5 sekarang tanpa menambah fitur back-end baru. Bila waktu mepet, potong sesuai urutan di Master Context bagian 4. Feature freeze paling lambat awal minggu ke-5; tanggal pasti diurus pengguna.
+- Sisa front-end masih banyak (Prediksi, Laporan/Dasbor, Notifikasi, Pegawai, Promo/pelanggan). Bila waktu mepet, potong sesuai Master Context bagian 4; feature freeze awal minggu ke-5; tanggal pasti diurus pengguna.
 
 ## Pertanyaan terbuka
 
-- Foto produk di Flutter web (CanvasKit): apakah gambar lintas origin termuat lewat `/api/media/...` (verifikasi di Fase 5).
 - Kamera barcode di Flutter web (pemindai USB aman).
-- `kulak:seed-demo-sales` belum terkonfirmasi membuat void/refund; bila diperlukan untuk demo, buat lewat alur approval asli.
-- Commit: pastikan tiap modul di-commit terpisah dan rutin.
+- Kinerja BackdropFilter di Chrome.
+- `kulak:seed-demo-sales` belum terkonfirmasi membuat void/refund.
 
 ## Cara kerja sesi
 
-Lihat Master Context bagian 3 dan 10. Ringkas: kode oleh AI Agent dari prompt Claude (Claude menulis langsung bila token agent kurang); pengguna menjalankan test/migrasi/server/git; verifikasi modul = `php artisan test` + 3 request Thunder Client.
+Master Context bagian 3 dan 10. Fase 5: kode ditulis AI Agent (Antigravity) dari prompt ringkas Claude; pengguna menjalankan analyze/test/server/git. Verifikasi modul Flutter = `flutter analyze` + `flutter test` + maksimal 3 cek manual di Chrome. Berkas yang dilampirkan per sesi: 00, STATUS, 05_FRONTEND, 02 (03 hanya bila perlu perilaku back-end).
 
 ## Langkah berikutnya
 
-Putuskan urutan: (a) analisis evaluasi dulu (lampirkan JSON hasil + 00 + STATUS + 03), lalu (b) Fase 5. Rekomendasi: (a) kecil, kerjakan dulu, lalu fokus penuh ke Fase 5 (lampirkan 00 + STATUS + 02 + 03 + kode mobile).
+Modul 7 Prediksi: lampirkan 00 + STATUS + 05_FRONTEND + 02.

@@ -1,6 +1,6 @@
 # 03_BACKEND
 
-Diperbarui: 2026-11-17 | Fase 3 selesai (seluruh modul back-end) + kode Fase 4. Kontrak, skema, dan aturan bisnis ada di 02_SYSTEM_DESIGN; dokumen ini memuat status implementasi, pola kode, perintah, dan keterbatasan.
+Diperbarui: 2026-11-28 | Fase 3 selesai (seluruh modul back-end) + kode Fase 4. Kontrak, skema, dan aturan bisnis ada di 02_SYSTEM_DESIGN; dokumen ini memuat status implementasi, pola kode, perintah, dan keterbatasan.
 
 ## 1. Status modul
 
@@ -41,7 +41,7 @@ Test: seluruh test hijau saat Fase 3 ditutup (angka pasti: `php artisan test`). 
 ## 3. Perintah artisan dan Scheduler
 
 - Terjadwal (Asia/Jakarta): `kulak:aggregate-daily` 00:10 (default kemarin; opsi `--date=`, `--from=`), `kulak:predict` 00:30 (opsi `--business=`, `--as-of=`), `kulak:auto-draft` 00:45.
-- Manual: `kulak:simulate-sales {business_id} {--days=120} {--seed=42}` (menulis hanya product_daily_sales dengan is_simulated=true; deterministik); `kulak:evaluate {business_id} {--test-days=28}` (tidak menulis ke tabel prediksi; JSON di folder `evaluation` di bawah storage/app, cek subfolder private); `kulak:seed-demo-sales {business_id} {--days=14}` (data demo lewat service asli, hanya non-production).
+- Manual: `kulak:simulate-sales {business_id} {--days=120} {--seed=42}` (menulis hanya product*daily_sales dengan is_simulated=true; deterministik); `kulak:evaluate {business_id} {--test-days=28} {--as-of=Y-m-d}` (tidak menulis ke tabel prediksi; JSON `evaluation*<bisnis>\_<as-of>.json`di folder`evaluation`di bawah storage/app, cek subfolder private);`kulak:seed-demo-sales {business_id} {--days=14}` (data demo lewat service asli, hanya non-production).
 - Urutan data dev: jalankan `kulak:aggregate-daily` sebelum `kulak:simulate-sales` (agregator melewati baris simulasi, simulator melewati baris nyata).
 - Backfill prediksi lampau (untuk vs-actual) di PowerShell: `1..21 | ForEach-Object { $d = (Get-Date).AddDays(-$_).ToString('yyyy-MM-dd'); php artisan kulak:predict "--as-of=$d" }` (tanda kutip wajib; tanpa itu argumen terpecah).
 
@@ -69,4 +69,4 @@ Test: seluruh test hijau saat Fase 3 ditutup (angka pasti: `php artisan test`). 
 - Seluruh prediksi, vs-actual, dan evaluasi memakai data simulasi (bukan penjualan toko sungguhan). vs-actual membandingkan agregat 7 hari karena skema tidak menyimpan ramalan harian. Evaluasi kebijakan stok mengimputasi hari stockout dan hanya membedakan pemicu pesan.
 - Notifikasi memakai polling, bukan push.
 - Dua perbaikan yang pernah terjadi: `ProductDailySaleRepository::actualsBetween` tidak boleh memfilter `is_simulated=false` (membuat vs-actual kosong); resource sale harus mempertahankan percabangan pemilik/kasir untuk `cost_total`/`cost_snapshot`.
-- Nilai parameter prediksi aktual (alpha, z, jendela, ambang keyakinan) berada di kode/config dan harus disalin ke artikel; angka di 02 adalah nilai yang diminta di prompt.
+- Parameter prediksi aktual (alpha 0,3, z 1,65, jendela latih 56 hari, ambang keyakinan) dicatat di 04 bagian 1 dan sesuai 02 bagian 7; bawaan lead time dan cover (3 dan 7 hari) ada di config.

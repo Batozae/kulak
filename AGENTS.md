@@ -8,7 +8,8 @@ Kamu hanya MENULIS KODE sesuai prompt tugas. Jangan menjelaskan panjang, jangan 
 
 ## Sumber acuan
 
-- Kontrak API, skema, dan aturan bisnis: `docs/context/02_SYSTEM_DESIGN.md`. Status modul, pola kode, perintah artisan: `docs/context/03_BACKEND.md`. Bila dokumen dan kode berbeda, kode menang; laporkan selisihnya.
+- Kontrak API, skema, dan aturan bisnis: `docs/02_SYSTEM_DESIGN.md`. Status modul, pola kode, perintah artisan: `docs/03_BACKEND.md`. Bila dokumen dan kode berbeda, kode menang; laporkan selisihnya.
+- Front-end Flutter: `docs/05_FRONTEND.md` (arsitektur, token tema, widget bersama, status modul). Bila body atau respons endpoint tidak ada di 02, baca `backend/app/Http/Requests` dan `backend/app/Http/Resources` (hanya baca).
 - Sebelum menulis kode yang menyentuh berkas atau service yang sudah ada, BACA kodenya (jangan menebak nama method, kolom, atau struktur).
 
 ## Batas kerja
@@ -16,9 +17,9 @@ Kamu hanya MENULIS KODE sesuai prompt tugas. Jangan menjelaskan panjang, jangan 
 - Baca berkas yang disebut di prompt dan berkas yang langsung dipanggil/dipakainya. Jangan memindai seluruh repo atau seluruh docs.
 - Ubah hanya berkas dalam lingkup tugas, seminimal mungkin. Jangan refactor di luar lingkup. Bila perlu mengubah logika modul lain, hentikan dan laporkan.
 - Beberapa agent bisa dipakai bergantian: jangan menimpa perubahan yang tidak kamu buat; periksa isi berkas sebelum mengubahnya.
-- Jangan menjalankan git, test, migrate, serve, atau perintah destruktif (`migrate:fresh` dsb.) kecuali prompt mengizinkannya secara eksplisit. Pengguna yang menjalankan semuanya. Jangan menyentuh `.env`.
+- Jangan menjalankan git, test, build, migrate, serve, `flutter run`/`analyze`/`test`, atau perintah destruktif (`migrate:fresh` dsb.) kecuali prompt mengizinkannya secara eksplisit. Pengguna yang menjalankan semuanya. Jangan menyentuh `.env`.
 - Migrasi: buat berkas migrasi BARU, jangan mengedit migrasi lama.
-- Jangan memasang paket baru tanpa mencantumkannya di laporan. Paket Flutter harus mendukung platform Web.
+- Jangan memasang paket baru tanpa mencantumkannya di laporan. Paket Flutter harus mendukung platform Web; di luar daftar 05_FRONTEND bagian 1, hanya dipasang bila prompt mengizinkan.
 
 ## Arsitektur Laravel
 
@@ -36,10 +37,15 @@ Kamu hanya MENULIS KODE sesuai prompt tugas. Jangan menjelaskan panjang, jangan 
 - Riverpod, dio, go_router, shared_preferences. Modul inti (auth, transaksi, shift, stok, prediksi, faktur, approval) memakai lapisan data/domain/presentation; CRUD sederhana memakai `data` + `presentation`, pola penamaan sama.
 - Base URL lewat `AppConfig` (`--dart-define=API_BASE_URL`). Jangan memakai `dart:io` di lapisan umum (target utama Chrome/web).
 - Ikuti kontrak di 02_SYSTEM_DESIGN; jangan mengarang endpoint atau field.
+- Sebelum menulis, baca 05_FRONTEND, bagian 02 yang relevan, dan kode modul terkait.
+- Pakai token tema dan widget bersama di `core/theme` dan `core/widgets`; dilarang menata warna atau radius langsung di halaman. Pola state dan pemetaan galat: 05_FRONTEND bagian 3.
+- Tugas Flutter tidak mengubah back-end. Bila kontrak tidak cocok, laporkan; jangan menebak field.
+- Kode dan nama berkas dalam bahasa Inggris; teks antarmuka dalam bahasa Indonesia.
 
 ## Test
 
 - Tulis test otomatis hanya untuk area yang disebut di prompt (PHPUnit di MySQL `kulak_test`, pola factory/helper test yang sudah ada). Tulis saja; pengguna yang menjalankannya.
+- Flutter: tulis unit/widget test hanya untuk logika inti (controller, pemetaan JSON dan galat) di `test/`.
 - Jangan mengubah test yang sudah ada agar lolos. Bila test lama gagal karena perubahanmu, laporkan sebagai bug kode.
 
 ## Kualitas
@@ -51,7 +57,7 @@ Kamu hanya MENULIS KODE sesuai prompt tugas. Jangan menjelaskan panjang, jangan 
 ## Laporan akhir (maksimal 10 baris, tanpa narasi)
 
 1. FILE: path yang dibuat/diubah.
-2. PERINTAH UNTUK PENGGUNA: `php artisan test` (atau filter yang relevan), migrasi yang perlu dijalankan.
+2. PERINTAH UNTUK PENGGUNA: `php artisan test` (atau filter yang relevan), migrasi yang perlu dijalankan; untuk Flutter: `flutter analyze` dan `flutter test`.
 3. ASUMSI: hal yang diputuskan sendiri karena prompt tidak jelas.
 4. RISIKO/BUG DIKETAHUI (termasuk selisih kode vs dokumen).
 5. COMMIT: pesan commit yang disarankan beserta berkas tiap commit.
