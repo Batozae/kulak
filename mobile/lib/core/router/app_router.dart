@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -9,8 +8,10 @@ import '../../features/auth/presentation/login_page.dart';
 import '../../features/auth/presentation/pages/change_pin_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/catalog/presentation/pages/inventory_page.dart';
+import '../../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../../features/prediction/presentation/pages/prediction_detail_page.dart';
 import '../../features/prediction/presentation/pages/prediction_page.dart';
+import '../../features/report/presentation/pages/report_page.dart';
 import '../../features/shift/presentation/pages/cashier_shift_page.dart';
 import '../../features/shift/presentation/pages/owner_shift_detail_page.dart';
 import '../../features/shift/presentation/pages/owner_shift_list_page.dart';
@@ -20,7 +21,6 @@ import '../session/session_provider.dart';
 import '../shell/cashier_shell.dart';
 import '../shell/more_tab_page.dart';
 import '../shell/owner_shell.dart';
-import '../shell/placeholder_tab_page.dart';
 import '../widgets/widget_gallery_page.dart';
 
 /// Kumpulan rute khusus pemilik
@@ -130,38 +130,22 @@ final routerProvider = Provider<GoRouter>((ref) {
       );
     },
     routes: [
-      GoRoute(
-        path: '/login',
-        builder: (_, _) => const LoginPage(),
-      ),
-      GoRoute(
-        path: '/register',
-        builder: (_, _) => const RegisterPage(),
-      ),
-      GoRoute(
-        path: '/change-pin',
-        builder: (_, _) => const ChangePinPage(),
-      ),
+      GoRoute(path: '/login', builder: (_, _) => const LoginPage()),
+      GoRoute(path: '/register', builder: (_, _) => const RegisterPage()),
+      GoRoute(path: '/change-pin', builder: (_, _) => const ChangePinPage()),
       if (kDebugMode)
-        GoRoute(
-          path: '/gallery',
-          builder: (_, _) => const WidgetGalleryPage(),
-        ),
+        GoRoute(path: '/gallery', builder: (_, _) => const WidgetGalleryPage()),
 
       // StatefulShellRoute untuk Pemilik (Owner)
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) => OwnerShell(
-          navigationShell: navigationShell,
-        ),
+        builder: (context, state, navigationShell) =>
+            OwnerShell(navigationShell: navigationShell),
         branches: [
           StatefulShellBranch(
             routes: [
               GoRoute(
                 path: '/dashboard',
-                builder: (_, _) => const PlaceholderTabPage(
-                  title: 'Dasbor',
-                  icon: Icons.dashboard_outlined,
-                ),
+                builder: (_, _) => const DashboardPage(),
               ),
             ],
           ),
@@ -187,22 +171,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: '/reports',
-                builder: (_, _) => const PlaceholderTabPage(
-                  title: 'Laporan',
-                  icon: Icons.assessment_outlined,
-                ),
-              ),
+              GoRoute(path: '/reports', builder: (_, _) => const ReportPage()),
             ],
           ),
           StatefulShellBranch(
             routes: [
               GoRoute(
                 path: '/settings',
-                builder: (_, _) => const MoreTabPage(
-                  title: 'Lainnya',
-                ),
+                builder: (_, _) => const MoreTabPage(title: 'Lainnya'),
               ),
             ],
           ),
@@ -211,17 +187,11 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // StatefulShellRoute untuk Kasir (Cashier)
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) => CashierShell(
-          navigationShell: navigationShell,
-        ),
+        builder: (context, state, navigationShell) =>
+            CashierShell(navigationShell: navigationShell),
         branches: [
           StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/pos',
-                builder: (_, _) => const PosPage(),
-              ),
-            ],
+            routes: [GoRoute(path: '/pos', builder: (_, _) => const PosPage())],
           ),
           StatefulShellBranch(
             routes: [
@@ -243,9 +213,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/cashier-more',
-                builder: (_, _) => const MoreTabPage(
-                  title: 'Lainnya',
-                ),
+                builder: (_, _) => const MoreTabPage(title: 'Lainnya'),
               ),
             ],
           ),
@@ -274,10 +242,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
 
       // Rute Khusus Pemilik: Persetujuan Void & Refund
-      GoRoute(
-        path: '/approvals',
-        builder: (_, _) => const ApprovalListPage(),
-      ),
+      GoRoute(path: '/approvals', builder: (_, _) => const ApprovalListPage()),
 
       // Rute Khusus Pemilik: Prediksi & Detail Prediksi
       GoRoute(
