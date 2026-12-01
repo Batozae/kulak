@@ -9,9 +9,13 @@ import '../../features/auth/presentation/pages/change_pin_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/catalog/presentation/pages/inventory_page.dart';
 import '../../features/dashboard/presentation/pages/dashboard_page.dart';
+import '../../features/employee/presentation/pages/cashier_attendance_page.dart';
+import '../../features/employee/presentation/pages/employees_page.dart';
 import '../../features/notification/presentation/pages/notifications_page.dart';
 import '../../features/prediction/presentation/pages/prediction_detail_page.dart';
 import '../../features/prediction/presentation/pages/prediction_page.dart';
+import '../../features/profile/presentation/pages/business_profile_page.dart';
+import '../../features/profile/presentation/pages/my_profile_page.dart';
 import '../../features/report/presentation/pages/report_page.dart';
 import '../../features/shift/presentation/pages/cashier_shift_page.dart';
 import '../../features/shift/presentation/pages/owner_shift_detail_page.dart';
@@ -35,6 +39,8 @@ const Set<String> ownerRoutes = {
   '/shifts',
   '/sales-history',
   '/approvals',
+  '/employees',
+  '/business-profile',
 };
 
 /// Kumpulan rute khusus kasir
@@ -43,6 +49,7 @@ const Set<String> cashierRoutes = {
   '/orders',
   '/shift',
   '/cashier-more',
+  '/attendance',
 };
 
 /// Logika evaluasi pengalihan (redirect) murni dan dapat diuji (Dokumen 05 Bagian 4).
@@ -245,10 +252,35 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Rute Khusus Pemilik: Persetujuan Void & Refund
       GoRoute(path: '/approvals', builder: (_, _) => const ApprovalListPage()),
 
-      // Rute Semua Peran (Login): Notifikasi
+      // Rute Semua Peran (Login): Notifikasi & Profil Saya
       GoRoute(
         path: '/notifications',
         builder: (_, _) => const NotificationsPage(),
+      ),
+      GoRoute(
+        path: '/profile',
+        builder: (_, _) => const MyProfilePage(),
+        routes: [
+          GoRoute(
+            path: 'change-pin',
+            builder: (_, _) => const ChangePinPage(),
+          ),
+        ],
+      ),
+
+      // Rute Khusus Pemilik: Pegawai & Profil Usaha
+      GoRoute(
+        path: '/employees',
+        builder: (_, _) => const EmployeesPage(),
+      ),
+      // Rute Khusus Kasir: Absensi
+      GoRoute(
+        path: '/attendance',
+        builder: (_, _) => const CashierAttendancePage(),
+      ),
+      GoRoute(
+        path: '/business-profile',
+        builder: (_, _) => const BusinessProfilePage(),
       ),
 
       // Rute Khusus Pemilik: Prediksi & Detail Prediksi

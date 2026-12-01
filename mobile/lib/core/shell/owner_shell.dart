@@ -53,7 +53,7 @@ class OwnerShell extends ConsumerWidget {
     final width = MediaQuery.of(context).size.width;
     final isDesktop = width > AppSpacing.dualPanelBreakpoint;
     final pendingApprovals = ref.watch(
-      approvalListControllerProvider.select((s) => s.value?.total ?? 0),
+      approvalListControllerProvider.select((s) => s.value?.pendingCount ?? 0),
     );
 
     Widget wrapMoreIcon(Widget icon, int index) {

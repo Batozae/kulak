@@ -35,7 +35,9 @@ class MoreTabPage extends ConsumerWidget {
     );
     final pendingApprovals = session?.isOwner == true
         ? ref.watch(
-            approvalListControllerProvider.select((s) => s.value?.total ?? 0),
+            approvalListControllerProvider.select(
+              (s) => s.value?.pendingCount ?? 0,
+            ),
           )
         : 0;
 
@@ -98,6 +100,46 @@ class MoreTabPage extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
 
+            // Profil Saya (semua peran)
+            KCard(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
+              onTap: () => context.push('/profile'),
+              child: const Row(
+                children: [
+                  CircleAvatar(
+                    radius: 20,
+                    backgroundColor: AppColors.secondaryTint,
+                    child: Icon(
+                      Icons.manage_accounts_outlined,
+                      color: AppColors.secondary,
+                      size: 20,
+                    ),
+                  ),
+                  SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Profil', style: AppTextStyles.bodyBold),
+                        Text(
+                          'Lihat informasi akun dan ubah nama pengguna',
+                          style: AppTextStyles.caption,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(
+                    Icons.chevron_right,
+                    color: AppColors.textMuted,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+
             // Notifikasi (semua peran)
             KCard(
               padding: const EdgeInsets.symmetric(
@@ -147,7 +189,124 @@ class MoreTabPage extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.md),
 
+            if (session?.isCashier == true) ...[
+              KCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
+                onTap: () => context.push('/attendance'),
+                child: const Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 20,
+                      backgroundColor: AppColors.secondaryTint,
+                      child: Icon(
+                        Icons.fingerprint_outlined,
+                        color: AppColors.secondary,
+                        size: 20,
+                      ),
+                    ),
+                    SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Absensi', style: AppTextStyles.bodyBold),
+                          Text(
+                            'Catat jam masuk, pulang, dan lihat riwayat absensi',
+                            style: AppTextStyles.caption,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right,
+                      color: AppColors.textMuted,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+            ],
+
             if (session?.isOwner == true) ...[
+              KCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
+                onTap: () => context.push('/employees'),
+                child: const Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 20,
+                      backgroundColor: AppColors.secondaryTint,
+                      child: Icon(
+                        Icons.badge_outlined,
+                        color: AppColors.secondary,
+                        size: 20,
+                      ),
+                    ),
+                    SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Pegawai', style: AppTextStyles.bodyBold),
+                          Text(
+                            'Kelola akun kasir, reset PIN, dan tarif upah',
+                            style: AppTextStyles.caption,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right,
+                      color: AppColors.textMuted,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              KCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
+                onTap: () => context.push('/business-profile'),
+                child: const Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 20,
+                      backgroundColor: AppColors.secondaryTint,
+                      child: Icon(
+                        Icons.storefront_outlined,
+                        color: AppColors.secondary,
+                        size: 20,
+                      ),
+                    ),
+                    SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Profil Usaha', style: AppTextStyles.bodyBold),
+                          Text(
+                            'Ubah nama, alamat, dan nomor telepon usaha',
+                            style: AppTextStyles.caption,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right,
+                      color: AppColors.textMuted,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
               KCard(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.md,

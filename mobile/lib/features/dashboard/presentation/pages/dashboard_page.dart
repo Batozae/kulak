@@ -351,7 +351,7 @@ class _PendingApprovalsCard extends ConsumerWidget {
               ref.read(approvalListControllerProvider.notifier).refresh(),
         ),
         data: (data) {
-          final count = data.total;
+          final count = data.pendingCount;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

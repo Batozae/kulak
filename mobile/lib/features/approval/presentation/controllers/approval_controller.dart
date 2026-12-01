@@ -50,6 +50,7 @@ class ApprovalListState {
   final int currentPage;
   final int lastPage;
   final int total;
+  final int pendingCount;
   final String? statusFilter;
   final bool isLoadingMore;
 
@@ -58,6 +59,7 @@ class ApprovalListState {
     this.currentPage = 1,
     this.lastPage = 1,
     this.total = 0,
+    this.pendingCount = 0,
     this.statusFilter = 'pending',
     this.isLoadingMore = false,
   });
@@ -69,6 +71,7 @@ class ApprovalListState {
     int? currentPage,
     int? lastPage,
     int? total,
+    int? pendingCount,
     String? statusFilter,
     bool clearStatusFilter = false,
     bool? isLoadingMore,
@@ -78,6 +81,7 @@ class ApprovalListState {
       currentPage: currentPage ?? this.currentPage,
       lastPage: lastPage ?? this.lastPage,
       total: total ?? this.total,
+      pendingCount: pendingCount ?? this.pendingCount,
       statusFilter: clearStatusFilter
           ? null
           : (statusFilter ?? this.statusFilter),
@@ -97,14 +101,17 @@ class ApprovalListController extends AsyncNotifier<ApprovalListState> {
     required int page,
     String? statusFilter,
   }) async {
-    final res = await ref
-        .read(approvalRepositoryProvider)
-        .getApprovals(status: statusFilter, page: page);
+    final repo = ref.read(approvalRepositoryProvider);
+    final res = await repo.getApprovals(status: statusFilter, page: page);
+    final pendingTotal = statusFilter == 'pending'
+        ? res.total
+        : (await repo.getApprovals(status: 'pending', page: 1)).total;
     return ApprovalListState(
       approvals: res.items,
       currentPage: res.currentPage,
       lastPage: res.lastPage,
       total: res.total,
+      pendingCount: pendingTotal,
       statusFilter: statusFilter,
     );
   }
@@ -193,13 +200,30 @@ class ApprovalListController extends AsyncNotifier<ApprovalListState> {
     final current = state.value;
     if (current == null) return;
 
+    final wasPending = current.approvals.any(
+      (a) => a.id == decided.id && a.isPending,
+    );
+    final updatedPendingCount = wasPending && current.pendingCount > 0
+        ? current.pendingCount - 1
+        : current.pendingCount;
+    final updatedTotal =
+        current.statusFilter == 'pending' && wasPending && current.total > 0
+        ? current.total - 1
+        : current.total;
+
     final updatedList = current.statusFilter == 'pending'
         ? current.approvals.where((a) => a.id != decided.id).toList()
         : current.approvals
               .map((a) => a.id == decided.id ? decided : a)
               .toList();
 
-    state = AsyncData(current.copyWith(approvals: updatedList));
+    state = AsyncData(
+      current.copyWith(
+        approvals: updatedList,
+        total: updatedTotal,
+        pendingCount: updatedPendingCount,
+      ),
+    );
   }
 }
 

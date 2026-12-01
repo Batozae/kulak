@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -114,6 +115,8 @@ class _ChangePinPageState extends ConsumerState<ChangePinPage> {
           _generalError = 'Gagal memperbarui PIN. Silakan coba kembali.';
         }
       });
+    } else if (mounted) {
+      context.go('/pos');
     }
   }
 

@@ -144,6 +144,14 @@ void main() {
       container.read(approvalListControllerProvider).value!.approvals,
       isEmpty,
     );
+    expect(
+      container.read(approvalListControllerProvider).value!.pendingCount,
+      0,
+    );
+    expect(
+      container.read(approvalListControllerProvider).value!.total,
+      0,
+    );
   });
 
   test('ApprovalListController.reject tanpa catatan ditolak validasi dan dengan catatan sukses', () async {
@@ -167,6 +175,14 @@ void main() {
     expect(
       container.read(approvalListControllerProvider).value!.approvals,
       isEmpty,
+    );
+    expect(
+      container.read(approvalListControllerProvider).value!.pendingCount,
+      0,
+    );
+    expect(
+      container.read(approvalListControllerProvider).value!.total,
+      0,
     );
   });
 }

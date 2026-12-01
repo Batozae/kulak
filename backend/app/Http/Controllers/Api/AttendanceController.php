@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Attendance\AttendanceFilterRequest;
 use App\Http\Requests\Attendance\ClockInRequest;
@@ -38,7 +39,10 @@ class AttendanceController extends Controller
     public function index(AttendanceFilterRequest $request): JsonResponse
     {
         $range = $request->dateRange();
-        $filterUserId = $request->validated('user_id');
+        $rawUserId = $request->validated('user_id');
+        $filterUserId = $request->user()->role === UserRole::Cashier
+            ? $request->user()->id
+            : (($rawUserId !== null && $rawUserId !== '') ? (int) $rawUserId : null);
 
         $paginator = $this->attendanceService->list(
             $request->user(),

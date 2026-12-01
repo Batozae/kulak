@@ -499,4 +499,76 @@ class EmployeeTest extends TestCase
         $this->getJson("/api/reports/attendance?from={$from}&to={$to}")->assertStatus(422);
         $this->getJson("/api/reports/commissions?from={$from}&to={$to}")->assertStatus(422);
     }
+
+    public function test_cashier_get_attendance_without_and_with_empty_user_id_returns_only_own_records(): void
+    {
+        $business = Business::factory()->create();
+        $cashierA = User::factory()->cashier()->create([
+            'business_id' => $business->id,
+            'must_change_pin' => false,
+        ]);
+        $cashierB = User::factory()->cashier()->create([
+            'business_id' => $business->id,
+            'must_change_pin' => false,
+        ]);
+
+        Attendance::create([
+            'business_id' => $business->id,
+            'user_id' => $cashierA->id,
+            'clock_in' => Carbon::now('Asia/Jakarta')->subHours(2),
+        ]);
+        Attendance::create([
+            'business_id' => $business->id,
+            'user_id' => $cashierB->id,
+            'clock_in' => Carbon::now('Asia/Jakarta')->subHour(),
+        ]);
+
+        Sanctum::actingAs($cashierA);
+
+        foreach ([
+            '/api/attendance?page=1',
+            '/api/attendance?page=1&user_id',
+            "/api/attendance?page=1&user_id={$cashierB->id}",
+        ] as $uri) {
+            $res = $this->getJson($uri)->assertOk();
+            $items = $res->json('data');
+            $this->assertCount(1, $items);
+            $this->assertSame($cashierA->id, $items[0]['user']['id']);
+        }
+    }
+
+    public function test_owner_get_attendance_filters_by_valid_user_id(): void
+    {
+        $business = Business::factory()->create();
+        $owner = User::factory()->create([
+            'business_id' => $business->id,
+            'must_change_pin' => false,
+        ]);
+        $cashierA = User::factory()->cashier()->create([
+            'business_id' => $business->id,
+            'must_change_pin' => false,
+        ]);
+        $cashierB = User::factory()->cashier()->create([
+            'business_id' => $business->id,
+            'must_change_pin' => false,
+        ]);
+
+        Attendance::create([
+            'business_id' => $business->id,
+            'user_id' => $cashierA->id,
+            'clock_in' => Carbon::now('Asia/Jakarta')->subHours(2),
+        ]);
+        Attendance::create([
+            'business_id' => $business->id,
+            'user_id' => $cashierB->id,
+            'clock_in' => Carbon::now('Asia/Jakarta')->subHour(),
+        ]);
+
+        Sanctum::actingAs($owner);
+
+        $res = $this->getJson("/api/attendance?page=1&user_id={$cashierB->id}")->assertOk();
+        $items = $res->json('data');
+        $this->assertCount(1, $items);
+        $this->assertSame($cashierB->id, $items[0]['user']['id']);
+    }
 }
