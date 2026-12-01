@@ -6,16 +6,24 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Attendance\AttendanceReportRequest;
 use App\Http\Requests\Attendance\CommissionReportRequest;
 use App\Http\Requests\Report\CustomersReportRequest;
+use App\Http\Requests\Report\ExportProductsSoldRequest;
+use App\Http\Requests\Report\ExportSummaryRequest;
 use App\Http\Requests\Report\ProductsSoldReportRequest;
 use App\Http\Requests\Report\ReportDateFilterRequest;
 use App\Http\Requests\Report\TrendReportRequest;
 use App\Models\User;
+use App\Services\ReportExportService;
 use App\Services\ReportService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
 {
-    public function __construct(private ReportService $reportService) {}
+    public function __construct(
+        private ReportService $reportService,
+        private ReportExportService $exportService,
+    ) {}
 
     public function summary(ReportDateFilterRequest $request): JsonResponse
     {
@@ -29,6 +37,38 @@ class ReportController extends Controller
         );
 
         return response()->json(['data' => $data]);
+    }
+
+    public function exportSummary(ExportSummaryRequest $request): Response|StreamedResponse
+    {
+        $range = $request->dateRange();
+        $format = $request->validated('format');
+
+        return $this->exportService->exportSummary(
+            $request->user(),
+            $range['start_utc'],
+            $range['end_utc'],
+            $range['from_string'],
+            $range['to_string'],
+            $format,
+        );
+    }
+
+    public function exportProductsSold(ExportProductsSoldRequest $request): Response|StreamedResponse
+    {
+        $range = $request->dateRange();
+        $format = $request->validated('format');
+        $sort = $request->validated('sort') ?? 'qty';
+
+        return $this->exportService->exportProductsSold(
+            $request->user(),
+            $range['start_utc'],
+            $range['end_utc'],
+            $range['from_string'],
+            $range['to_string'],
+            $sort,
+            $format,
+        );
     }
 
     public function comparison(ReportDateFilterRequest $request): JsonResponse

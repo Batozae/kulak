@@ -182,10 +182,12 @@ Route::middleware('auth:sanctum')->group(function () {
 
             // Laporan (Owner only)
             Route::get('/reports/summary', [ReportController::class, 'summary']);
+            Route::get('/reports/summary/export', [ReportController::class, 'exportSummary']);
             Route::get('/reports/comparison', [ReportController::class, 'comparison']);
             Route::get('/reports/trend', [ReportController::class, 'trend']);
             Route::get('/reports/by-category', [ReportController::class, 'byCategory']);
             Route::get('/reports/products-sold', [ReportController::class, 'productsSold']);
+            Route::get('/reports/products-sold/export', [ReportController::class, 'exportProductsSold']);
             Route::get('/reports/discounts', [ReportController::class, 'discounts']);
             Route::get('/reports/voids', [ReportController::class, 'voids']);
             Route::get('/reports/cash', [ReportController::class, 'cash']);
