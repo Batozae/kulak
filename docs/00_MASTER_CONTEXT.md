@@ -1,6 +1,6 @@
 # MASTER CONTEXT: Kulak (UAS Individu Mobile)
 
-Versi: 2.1 | Diperbarui: 2026-11-28 | Posisi: Fase 4 selesai; Fase 5 berlangsung (modul 0-6 selesai; rincian di 05_FRONTEND bagian 6)
+Versi: 2.2 | Diperbarui: 2026-12-01 | Posisi: Fase 4 selesai; Fase 5 berlangsung (modul 0-8 selesai termasuk ekspor laporan; rincian di 05_FRONTEND bagian 6)
 Bahasa kerja: Bahasa Indonesia.
 Set dokumen: 00_MASTER_CONTEXT, STATUS, 01_FOUNDATION, 02_SYSTEM_DESIGN, 03_BACKEND. DECISIONS_LOG tidak dipakai lagi: keputusan hidup di dokumen ini dan 01-03; bila keputusan berubah, ubah teks di dokumen terkait (tanpa log).
 Legenda: [FINAL] sudah diputuskan | [PERLU VERIFIKASI] belum terbukti.
@@ -39,14 +39,14 @@ Fitur (seluruh back-end sudah selesai; detail di 02 dan 03):
 3. Transaksi: keranjang, tunai dan QRIS manual, struk PDF 80 mm, promo berbasis aturan, riwayat, transaksi tertunda, pelanggan (nama+telepon), void/refund dengan persetujuan pemilik.
 4. Shift dan kas: modal awal, kas masuk/keluar, rekonsiliasi selisih, blind close, tutup paksa pemilik.
 5. Stok: faktur pembelian (draft/diterima), opname dengan alasan, kurangi stok manual, nilai modal rata-rata tertimbang, ringkasan inventaris.
-6. Laporan: ringkasan dan laba kotor, pembanding periode, tren, per kategori, produk terjual, diskon, void/refund, kas, pelanggan, audit log.
+6. Laporan: ringkasan dan laba kotor, pembanding periode, tren, per kategori, produk terjual, diskon, void/refund, kas, pelanggan, audit log; ekspor PDF dan CSV untuk laporan Penjualan dan Produk terjual (tanpa Excel).
 7. Pegawai: absensi clock in/out, laporan absensi, upah per jam + komisi persen omzet (dari shift).
 8. Notifikasi dalam aplikasi (polling).
 9. Prediksi (inti pembeda): laju harian, sisa hari stok, reorder point dan stok pengaman dinamis, saran belanja, estimasi biaya, seleksi model per produk lewat uji mundur (moving average, exponential smoothing, naif musiman), tingkat keyakinan, produk baru (aturan sederhana), ABC, prediksi vs realisasi, papan akurasi, draf faktur otomatis per supplier, peringatan prediksi.
 
 Di luar scope: katalog/pesanan online, meja, multi-outlet, mode offline, printer fisik, payment gateway (QRIS manual), utang-piutang, PPOB/e-wallet/pendanaan, slip gaji/potongan/pajak/pembayaran gaji, pembayaran campuran, push/FCM, terima barang sebagian, stok mati/margin per produk, stok desimal.
 
-Urutan pemotongan bila jadwal mepet (dipotong dari atas): data/laporan pelanggan, absensi + laporan, komisi, pindai barcode, kunci layar PIN, transaksi tertunda. Inti yang dipertahankan: akun, produk, transaksi, shift/kas, stok, prediksi, faktur pembelian, void/refund, notifikasi, dashboard. Feature freeze paling lambat awal minggu ke-5. [FINAL]
+Urutan pemotongan bila jadwal mepet (dipotong dari atas): ekspor laporan PDF/CSV, data/laporan pelanggan, absensi + laporan, komisi, pindai barcode, kunci layar PIN, transaksi tertunda. Inti yang dipertahankan: akun, produk, transaksi, shift/kas, stok, prediksi, faktur pembelian, void/refund, notifikasi, dashboard. Feature freeze paling lambat awal minggu ke-5. [FINAL]
 
 ## 5. Pembeda dan klaim yang boleh dibuat
 
@@ -105,7 +105,7 @@ Catatan desain: Majoo menampilkan PIN bawaan di layar login (praktik lemah), mak
 | 2    | Perancangan sistem                                               | Selesai (02_SYSTEM_DESIGN)                        |
 | 3    | Back-end                                                         | Selesai (03_BACKEND)                              |
 | 4    | Prediksi, data simulasi, evaluasi                                | Selesai (04_PREDICTION_EVAL)                      |
-| 5    | Front-end Flutter                                                | Berlangsung (modul 0-6 selesai) -> 05_FRONTEND.md |
+| 5    | Front-end Flutter                                                | Berlangsung (modul 0-8 selesai) -> 05_FRONTEND.md |
 | 6    | Pengujian dan perbaikan                                          | 06_TESTING.md                                     |
 | 7    | Artikel ilmiah (tahap A bisa lebih awal; B setelah Fase 4 dan 6) | 07_ARTICLE.md                                     |
 | 8    | Finalisasi: video, README, deploy opsional, audit commit         | 08_FINALIZATION.md                                |
@@ -124,7 +124,7 @@ Lampiran per sesi: 00_MASTER_CONTEXT + STATUS + dokumen fase yang relevan (Fase 
 
 ## 11. Risiko utama
 
-1. Front-end (Fase 5) belum lengkap: sisa Prediksi, Laporan + Dasbor, Notifikasi, Pegawai/profil, Promo/pelanggan; pemotongan mengikuti urutan di bagian 4.
+1. Front-end (Fase 5) belum lengkap: sisa Notifikasi, Pegawai/profil, Promo/pelanggan; pemotongan mengikuti urutan di bagian 4.
 2. Evaluasi pada data simulasi buatan sendiri: wajib dinyatakan sebagai keterbatasan.
 3. Keterbatasan Flutter web (paket, penyimpanan token, gambar lintas origin, kamera barcode, PDF).
 4. Dokumen konteks usang bila tidak diperbarui di akhir sesi.

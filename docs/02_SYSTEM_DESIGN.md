@@ -1,6 +1,6 @@
 # 02_SYSTEM_DESIGN
 
-Diperbarui: 2026-11-28 | Rancangan final sesuai back-end yang sudah selesai (Fase 3); penyesuaian kecil dari implementasi Fase 5. Dokumen ini satu-satunya sumber kontrak API, skema, dan aturan bisnis. Sumber kebenaran tertinggi tetap kode (`routes/api.php`, Resource); bila ada selisih, kode menang dan dokumen ini diperbaiki.
+Diperbarui: 2026-12-01 | Rancangan final sesuai back-end yang sudah selesai (Fase 3); penyesuaian kecil dari implementasi Fase 5. Dokumen ini satu-satunya sumber kontrak API, skema, dan aturan bisnis.
 
 ## 1. Use case
 
@@ -56,6 +56,7 @@ Prefix `/api`, Bearer (Sanctum, token 24 jam). Sukses `{data}`; daftar `{data, m
 - Faktur pembelian (O): GET,POST /purchase-invoices; GET,PUT,DELETE /purchase-invoices/{id} (PUT/DELETE draft saja); POST /purchase-invoices/{id}/receive; POST /purchase-invoices/from-suggestions (body opsional supplier_id, product_ids[]).
 - Prediksi (O): GET /predictions?needs_restock=1&supplier_id=&abc=&page=; GET /predictions/{product} (prediksi terbaru + backtests + history 30 hari); GET /predictions/vs-actual?product_id=&days= (maks 60); GET /predictions/accuracy; GET /abc; POST /predictions/recompute.
 - Laporan (O; parameter from, to format Y-m-d, default 30 hari terakhir, maks 366 hari): GET /reports/{summary, comparison, trend?granularity=day|week|month, by-category, products-sold?sort=qty|revenue|profit&limit=, discounts, voids, cash, customers?sort=spend|transactions&limit=, attendance, commissions}; GET /audit-logs?action=&user_id=&from=&to=&page=.
+- Ekspor laporan (O; param from, to, maks 366 hari seperti laporan JSON; format=pdf|csv wajib): GET /reports/summary/export (Penjualan: KPI + per kategori) dan GET /reports/products-sold/export?sort=qty|revenue|profit. Respons berkas (application/pdf atau text/csv) dengan Content-Disposition `laporan-penjualan_{from}_{to}.{ext}` / `laporan-produk-terjual_{from}_{to}.{ext}`; kasir 403; format salah atau rentang >366 hari 422. Angka berasal dari Service laporan JSON yang sama.
 - Notifikasi (semua peran, milik sendiri): GET /notifications?unread=1, GET /notifications/unread-count, POST /notifications/{id}/read, POST /notifications/read-all (klien polling).
 - Absensi: K: POST /attendance/clock-in, /attendance/clock-out; semua: GET /attendance?user_id=&from=&to= (kasir hanya miliknya).
 
@@ -95,6 +96,7 @@ Approval: pending --approve--> approved (membuat sale_returns) | pending --rejec
 - cogs = Σ cost_total - Σ(qty retur × cost_snapshot); gross_profit = net_sales - cogs; margin_pct = gross_profit/net_sales×100.
 - transactions = jumlah completed; voided_count = jumlah voided; avg_basket = net_sales/transactions.
 - Laporan by-category memuat catatan bahwa jumlah kategori bisa sedikit melebihi net_sales (diskon transaksi tidak dialokasikan). Laporan voids berdasarkan created_at retur.
+- Ekspor laporan: PDF A4 (nama usaha, periode, waktu cetak Asia/Jakarta; Produk terjual maks 500 baris + catatan bila terpotong). CSV: UTF-8 BOM, pemisah `;`, uang bilangan bulat rupiah polos, persen berdesimal koma. Tidak ada format Excel (.xlsx) dan tidak ada paket tambahan.
 
 ## 9. Wireframe layar kritis (Chrome, landscape)
 

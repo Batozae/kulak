@@ -1,11 +1,11 @@
 # 05_FRONTEND: Kulak (Fase 5, Flutter)
 
-Versi: 1.1 | Diperbarui: 2026-11-19 | Pedoman arsitektur + desain untuk AI Agent. Kontrak API: 02_SYSTEM_DESIGN. Implementasi back-end: 03_BACKEND.
+Versi: 1.3 | Diperbarui: 2026-12-01 | Pedoman arsitektur + desain untuk AI Agent. Kontrak API: 02_SYSTEM_DESIGN. Implementasi back-end: 03_BACKEND.
 Legenda: [FINAL] diputuskan | [USULAN] belum disetujui | [PERLU VERIFIKASI] belum terbukti.
 
 ## 1. Kondisi awal
 
-- Kode ada: `main.dart`, `core/{config,network,router,storage}`, `features/auth` (data/domain/presentation) dan `features/home`. Semua memakai kontrak lama (login `{token,user}`, tanpa login kasir). Tulis ulang auth mengikuti 02; pertahankan struktur folder dan pola Riverpod.
+- Kondisi saat ini: fondasi dan modul 0-8 selesai (bagian 6); `core/{config,network,router,session,storage,theme,widgets,utils,shell}` dan `features/{auth,catalog,shift,transaction,stock,approval,prediction,report,dashboard}` sudah ada. Kode lama kontrak Fase 1 sudah diganti.
 - pubspec: flutter_riverpod, dio, go_router, shared_preferences. Tambahan (hanya saat dibutuhkan modul, harus mendukung Web): `intl` (format rupiah/tanggal), `flutter_svg` (logo), `fl_chart` (grafik laporan/prediksi), `image_picker` (foto produk), `url_launcher` (buka Blob URL struk). Pemindai barcode ditunda (prioritas rendah, lihat Master Context bagian 4). [FINAL]
 - Target: Chrome (Flutter web) sebagai demo utama; Android opsional. Base URL lewat `--dart-define`.
 
@@ -86,14 +86,29 @@ Logo buatan pengguna: `assets/brand/kulak_mark.svg` (satu berkas; varian mono ti
 
 `GlassContainer` (nav/sheet saja), `KButton` (primary/secondary/danger/text, state loading), `KTextField` (label, galat per field, varian PIN dan rupiah), `KCard` (surface sand + outline), `KBadge` (stok, status, diskon), `StateView` (loading / error+coba lagi / kosong), `KBottomSheet`, `KConfirmDialog`, `MoneyText`, `KLogo`, `AppScaffold` (latar linen + app bar solid). Modul memakai komponen ini; dilarang menata warna/radius langsung di halaman.
 
-## 6. Urutan modul dan definisi selesai [FINAL]
+## 6. Urutan modul dan status (per 2026-11-28)
 
-0. Fondasi: `core/theme`, `core/widgets`, `ApiException`, interceptor, router berbasis peran, shell dua peran.
-1. Auth: registrasi + OTP, login pemilik, login kasir (username+PIN), ganti PIN wajib, profil.
-2. Katalog (produk, kategori, supplier) -> 3. Shift -> 4. Transaksi (keranjang, bayar tunai/QRIS, struk, riwayat, tertunda) -> 5. Stok + faktur -> 6. Approval void/refund -> 7. Prediksi (inti pembeda; prioritaskan sebelum laporan) -> 8. Laporan + dasbor -> 9. Pegawai + notifikasi + promo/pelanggan.
+| #   | Modul                                                                                                           | Status                                              |
+| --- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| 0   | Fondasi (tema, widget bersama, ApiException, session, router peran, shell)                                      | Selesai                                             |
+| 1   | Auth (registrasi + OTP, login pemilik/kasir, ganti PIN wajib, pemulihan sesi)                                   | Selesai; PIN kunci layar ditunda                    |
+| 2   | Katalog (produk, kategori, supplier)                                                                            | Selesai                                             |
+| 3   | Shift dan kas                                                                                                   | Selesai                                             |
+| 4   | Transaksi (Jual, riwayat, tertunda, struk)                                                                      | Selesai                                             |
+| 5   | Stok + Faktur pembelian                                                                                         | Selesai                                             |
+| 6   | Approval void/refund                                                                                            | Selesai                                             |
+| 7   | Prediksi (inti pembeda; termasuk draf faktur otomatis; peringatan prediksi ikut modul 9)                        | Selesai                                             |
+| 8   | Laporan + Dasbor pemilik (+ audit log); 8A Laporan, 8B Dasbor                                                   | Selesai                                             |
+| 8C  | Ekspor laporan PDF/CSV (Penjualan, Produk terjual); ditambahkan di luar rencana awal, bagian pemotongan pertama | Selesai                                             |
+| 9   | Notifikasi (polling; penanda persetujuan pending)                                                               | Belum                                               |
+| 10  | Pegawai: absensi, laporan absensi, upah/komisi, kelola kasir, tarif upah, profil usaha                          | Belum                                               |
+| 11  | Promo + data/laporan pelanggan                                                                                  | Belum (pembuatan pelanggan dasar sudah ada di Jual) |
+| 12  | Penutup Fase 5: hapus `widget_gallery_page` dan rute `/gallery`, bersihkan sisa kode, `flutter analyze` bersih  | Belum                                               |
 
-Satu modul dianggap selesai bila: `flutter analyze` bersih, dan 3 langkah cek manual di Chrome (alur utama, satu kasus galat, satu cek peran). Commit terpisah per modul.
-Bila waktu mepet, potong sesuai Master Context bagian 4; feature freeze awal minggu ke-5.
+Peringatan prediksi (notifikasi `prediction.warning`, `invoice.auto_draft`) dan penanda persetujuan pending dikerjakan di modul 9.
+Menu tab Lainnya saat ini: pemilik (Persetujuan, Shift, Riwayat transaksi, Keluar); kasir (Keluar).
+Definisi selesai satu modul: `flutter analyze` bersih, `flutter test` hijau, dan maksimal 3 cek manual inti di Chrome. Commit terpisah per modul.
+Bila waktu mepet, potong sesuai Master Context bagian 4; feature freeze awal minggu ke-5 (tanggal diurus pengguna).
 
 ## 7. Wireframe dan Hi-Fi (Google Stitch)
 
@@ -105,6 +120,22 @@ Bila waktu mepet, potong sesuai Master Context bagian 4; feature freeze awal min
 
 ## 8. Pertanyaan terbuka
 
-- Foto produk lintas origin di Flutter web (`/api/media/...`).
-- Kamera barcode di web (pemindai USB aman).
-- Kinerja `BackdropFilter` di Chrome (bagian 5.2).
+- Kamera barcode di web (pemindai USB sudah didukung: Enter di kolom cari memanggil `?barcode=`).
+- Kinerja `BackdropFilter` di Chrome (bagian 5.2) belum diukur sungguh-sungguh.
+- `kulak:seed-demo-sales` belum terkonfirmasi membuat void/refund; untuk demo buat lewat alur approval asli.
+- PIN kunci layar pemilik ditunda (pemotongan pertama bila mepet).
+
+## 9. Catatan implementasi (pelajaran; ikuti)
+
+- Tombol: tema memakai `minimumSize: Size(0, 48)`, bukan `Size.fromHeight/infinity` (menyebabkan "BoxConstraints forces an infinite width" di dalam Row). `KButton.fullWidth` default true; di Row/tempat lebar tak terbatas pakai false.
+- Pencarian: debounce 400 ms; kolom cari di luar bagian yang dibangun ulang AsyncValue; tampilkan data lama saat memuat ulang.
+- Model terpisah: produk kasir (9 field, tanpa modal) vs produk pemilik. Kasir tidak pernah memakai field modal/laba.
+- Bayar (kontrak tidak punya pratinjau harga): `POST /sales` status=pending, total/promo dari server, lalu `POST /sales/{id}/pay`; menutup sheet Bayar memanggil `/cancel`. Tidak ada hitung harga di Flutter; server menghitung ulang saat dibayar.
+- Struk PDF: unduh byte lewat dio (Bearer), buka sebagai Blob URL di tab baru.
+- Ganti PIN: `POST /api/me/pin` dengan `current_pin`, `pin`, `pin_confirmation`; setelah sukses `mustChangePin=false`. 429 dipetakan ke pesan Indonesia.
+- Refund tunai hanya bisa disetujui bila kasir pengaju punya shift terbuka dan saldo cukup (409); jangan menutup shift kasir sebelum demo approval.
+- Tab login: `TabBar` dengan `indicatorSize: tab`, indikator teal (terracotta hanya untuk satu aksi utama).
+- Cara debug dengan Claude: kirim galat merah teratas di Console DevTools dan permintaan Network (Payload + Response); tangkapan layar saja sering tidak cukup.
+- Isi body request yang tidak ada di 02: agent membaca `backend/app/Http/Requests` dan `Resources` (kode menang bila beda dengan 02).
+- Dasbor memakai ulang provider/repository modul report, prediction, dan approval; tidak ada panggilan API ganda. Tiap kartu menangani state sendiri (satu galat tidak mengosongkan dasbor).
+- Ekspor laporan: berkas diunduh sebagai byte lewat dio (Bearer); PDF dibuka sebagai Blob URL seperti struk, CSV diunduh sebagai berkas lewat mekanisme kompatibel Web. Angka tidak dihitung di Flutter.

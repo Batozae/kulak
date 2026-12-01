@@ -18,6 +18,8 @@ Diperbarui: 2026-11-28 | Fase 3 selesai (seluruh modul back-end) + kode Fase 4. 
 | Laporan + audit-logs                                                                       | Selesai, lolos test + cek manual     |
 | Pegawai (absensi, laporan absensi, upah/komisi)                                            | Selesai, lolos test + cek manual     |
 
+- Ekspor laporan (Fase 5, modul 8C): endpoint `reports/summary/export` dan `reports/products-sold/export` (pdf|csv), memakai ulang Service laporan JSON; PDF via dompdf, CSV streamed (BOM, `;`). Kontrak di 02 §4 dan §8. Keterbatasan: tidak ada Excel (.xlsx); Produk terjual di PDF maks 500 baris.
+
 Test: seluruh test hijau saat Fase 3 ditutup (angka pasti: `php artisan test`). Berkas di `tests/Feature` antara lain AuthTest, BusinessAccessTest, CashierTest, CatalogTest, TransactionTest, StockInvoiceTest, VoidRefundApprovalTest, NotificationTest, DailySalesPredictionDataTest, PredictionStageCTest, serta test Shift, Laporan, Pegawai, dan Evaluasi (nama persis: cek folder).
 
 ## 2. Pola kode backend
