@@ -128,4 +128,42 @@ class ReportApi {
     final res = await _dio.get('/audit-logs', queryParameters: queryParams);
     return AuditLogPageModel.fromJson(res.data as Map<String, dynamic>);
   }
+
+  Future<({List<int> bytes, String? contentDisposition})> exportSummary({
+    required String format,
+    required String from,
+    required String to,
+  }) async {
+    final res = await _dio.get<List<int>>(
+      '/reports/summary/export',
+      queryParameters: {'format': format, 'from': from, 'to': to},
+      options: Options(responseType: ResponseType.bytes),
+    );
+    return (
+      bytes: res.data ?? const <int>[],
+      contentDisposition: res.headers.value('content-disposition'),
+    );
+  }
+
+  Future<({List<int> bytes, String? contentDisposition})> exportProductsSold({
+    required String format,
+    required String from,
+    required String to,
+    required String sort,
+  }) async {
+    final res = await _dio.get<List<int>>(
+      '/reports/products-sold/export',
+      queryParameters: {
+        'format': format,
+        'from': from,
+        'to': to,
+        'sort': sort,
+      },
+      options: Options(responseType: ResponseType.bytes),
+    );
+    return (
+      bytes: res.data ?? const <int>[],
+      contentDisposition: res.headers.value('content-disposition'),
+    );
+  }
 }

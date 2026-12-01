@@ -6,78 +6,80 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/k_badge.dart';
+import '../../../../core/widgets/k_button.dart';
 import '../../../../core/widgets/k_card.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/state_view.dart';
 import '../controllers/report_controller.dart';
+import '../controllers/report_export_controller.dart';
+import 'report_export_sheet.dart';
 
 /// Sub-tab Produk Terjual (/reports/products-sold).
 class ProductsReportTab extends ConsumerWidget {
   const ProductsReportTab({super.key});
-
-  static const _sorts = [
-    (label: 'Qty Terjual', value: 'qty'),
-    (label: 'Pendapatan', value: 'revenue'),
-    (label: 'Laba Kotor', value: 'profit'),
-  ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sort = ref.watch(productsSortProvider);
     final productsAsync = ref.watch(productsSoldProvider);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.lg,
-            AppSpacing.sm,
-          ),
-          child: Wrap(
-            spacing: AppSpacing.xs,
-            children: _sorts.map((opt) {
-              final selected = sort == opt.value;
-              return ChoiceChip(
-                label: Text(opt.label),
-                selected: selected,
-                selectedColor: AppColors.secondary.withValues(alpha: 0.14),
-                backgroundColor: AppColors.surface,
-                side: BorderSide(
-                  color: selected ? AppColors.secondary : AppColors.outline,
+    return productsAsync.when(
+      loading: () =>
+          const StateView.loading(message: 'Memuat produk terjual...'),
+      error: (err, _) => StateView.error(
+        message: err is ApiException
+            ? err.message
+            : 'Gagal memuat laporan produk.',
+        onRetry: () => ref.invalidate(productsSoldProvider),
+      ),
+      data: (items) {
+        if (items.isEmpty) {
+          return const StateView.empty(
+            icon: Icons.inventory_2_outlined,
+            message: 'Belum ada produk terjual pada rentang ini.',
+          );
+        }
+        return CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.md,
+                AppSpacing.lg,
+                AppSpacing.sm,
+              ),
+              sliver: SliverToBoxAdapter(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: KButton(
+                    text: 'Ekspor Laporan',
+                    icon: Icons.download_outlined,
+                    variant: KButtonVariant.secondary,
+                    fullWidth: false,
+                    onPressed: () {
+                      ref
+                          .read(reportExportControllerProvider.notifier)
+                          .clearError();
+                      ReportExportSheet.show(
+                        context,
+                        target: ReportExportTarget.productsSold,
+                      );
+                    },
+                  ),
                 ),
-                labelStyle: AppTextStyles.captionBold.copyWith(
-                  color: selected ? AppColors.secondary : AppColors.text,
-                ),
-                onSelected: (_) =>
-                    ref.read(productsSortProvider.notifier).setSort(opt.value),
-              );
-            }).toList(),
-          ),
-        ),
-        Expanded(
-          child: productsAsync.when(
-            loading: () =>
-                const StateView.loading(message: 'Memuat produk terjual...'),
-            error: (err, _) => StateView.error(
-              message: err is ApiException
-                  ? err.message
-                  : 'Gagal memuat laporan produk.',
-              onRetry: () => ref.invalidate(productsSoldProvider),
+              ),
             ),
-            data: (items) {
-              if (items.isEmpty) {
-                return const StateView.empty(
-                  icon: Icons.inventory_2_outlined,
-                  message: 'Belum ada produk terjual pada rentang ini.',
-                );
-              }
-              return ListView.separated(
-                padding: const EdgeInsets.all(AppSpacing.lg),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.sm,
+                AppSpacing.lg,
+                AppSpacing.lg,
+              ),
+              sliver: SliverList.separated(
                 itemCount: items.length,
-                separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+                separatorBuilder: (_, _) =>
+                    const SizedBox(height: AppSpacing.sm),
                 itemBuilder: (context, index) {
                   final p = items[index];
                   return KCard(
@@ -184,11 +186,11 @@ class ProductsReportTab extends ConsumerWidget {
                     ),
                   );
                 },
-              );
-            },
-          ),
-        ),
-      ],
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

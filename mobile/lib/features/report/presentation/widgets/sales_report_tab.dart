@@ -10,11 +10,14 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/k_badge.dart';
+import '../../../../core/widgets/k_button.dart';
 import '../../../../core/widgets/k_card.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/state_view.dart';
 import '../../data/models/report_models.dart';
 import '../controllers/report_controller.dart';
+import '../controllers/report_export_controller.dart';
+import 'report_export_sheet.dart';
 
 /// Sub-tab Penjualan: KPI + Perbandingan, Grafik Tren, dan Penjualan per Kategori.
 class SalesReportTab extends ConsumerWidget {
@@ -45,6 +48,25 @@ class SalesReportTab extends ConsumerWidget {
         final leftColumn = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Align(
+              alignment: Alignment.centerRight,
+              child: KButton(
+                text: 'Ekspor Laporan',
+                icon: Icons.download_outlined,
+                variant: KButtonVariant.secondary,
+                fullWidth: false,
+                onPressed: () {
+                  ref
+                      .read(reportExportControllerProvider.notifier)
+                      .clearError();
+                  ReportExportSheet.show(
+                    context,
+                    target: ReportExportTarget.summary,
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
             _KpiSection(
               summary: overview.summary,
               comparison: overview.comparison,

@@ -140,6 +140,36 @@ class ReportRepository {
       _handleError(e);
     }
   }
+
+  Future<({List<int> bytes, String? contentDisposition})> exportSummary({
+    required String format,
+    required String from,
+    required String to,
+  }) async {
+    try {
+      return await _api.exportSummary(format: format, from: from, to: to);
+    } catch (e) {
+      _handleError(e);
+    }
+  }
+
+  Future<({List<int> bytes, String? contentDisposition})> exportProductsSold({
+    required String format,
+    required String from,
+    required String to,
+    required String sort,
+  }) async {
+    try {
+      return await _api.exportProductsSold(
+        format: format,
+        from: from,
+        to: to,
+        sort: sort,
+      );
+    } catch (e) {
+      _handleError(e);
+    }
+  }
 }
 
 final reportApiProvider = Provider<ReportApi>((ref) {
