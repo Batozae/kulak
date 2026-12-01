@@ -62,13 +62,30 @@ class NotificationPollingController extends Notifier<NotificationPollingState>
       }
     });
 
-    final session = ref.watch(sessionProvider);
-    if (session == null || (session.isCashier && session.mustChangePin)) {
+    ref.listen(sessionProvider, (_, session) {
+      final hasSession =
+          session != null && !(session.isCashier && session.mustChangePin);
+      if (!hasSession) {
+        _stopTimer();
+        state = const NotificationPollingState();
+        return;
+      }
+
+      if (_isResumed) {
+        _startTimer();
+        state = state.copyWith(isPollingActive: true);
+        pollNow(isInitial: !state.hasInitialized);
+      }
+    });
+
+    final session = ref.read(sessionProvider);
+    final hasSession =
+        session != null && !(session.isCashier && session.mustChangePin);
+    if (!hasSession) {
       _stopTimer();
       return const NotificationPollingState();
     }
 
-    // Jadwalkan polling setelah build selesai agar tidak memutasi state sinkron di build.
     Future.microtask(() {
       if (_isResumed) {
         _startTimer();
@@ -76,7 +93,7 @@ class NotificationPollingController extends Notifier<NotificationPollingState>
       }
     });
 
-    return state.copyWith(isPollingActive: true);
+    return const NotificationPollingState(isPollingActive: true);
   }
 
   void _startTimer() {
@@ -92,21 +109,21 @@ class NotificationPollingController extends Notifier<NotificationPollingState>
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState lifecycleState) {
+  void didChangeAppLifecycleState(AppLifecycleState state) {
     final session = ref.read(sessionProvider);
     final hasSession =
         session != null && !(session.isCashier && session.mustChangePin);
 
-    if (lifecycleState == AppLifecycleState.resumed) {
+    if (state == AppLifecycleState.resumed) {
       _isResumed = true;
       if (hasSession) {
         _startTimer();
-        pollNow(isInitial: !state.hasInitialized);
+        pollNow(isInitial: !this.state.hasInitialized);
       }
-    } else if (lifecycleState == AppLifecycleState.paused ||
-        lifecycleState == AppLifecycleState.inactive ||
-        lifecycleState == AppLifecycleState.detached ||
-        lifecycleState == AppLifecycleState.hidden) {
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.detached ||
+        state == AppLifecycleState.hidden) {
       _isResumed = false;
       _stopTimer();
     }
@@ -125,7 +142,8 @@ class NotificationPollingController extends Notifier<NotificationPollingState>
           .getUnreadCount();
 
       final prevCount = state.unreadCount;
-      final shouldNotify = state.hasInitialized && !isInitial && count > prevCount;
+      final shouldNotify =
+          state.hasInitialized && !isInitial && count > prevCount;
 
       state = state.copyWith(
         unreadCount: count,

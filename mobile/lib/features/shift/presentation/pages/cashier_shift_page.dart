@@ -13,6 +13,7 @@ import '../../../../core/widgets/k_card.dart';
 import '../../../../core/widgets/k_text_field.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/state_view.dart';
+import '../../../notification/presentation/widgets/notification_bell_button.dart';
 import '../../domain/entities/cash_movement_entity.dart';
 import '../../domain/entities/shift_entity.dart';
 import '../controllers/current_shift_controller.dart';
@@ -101,6 +102,7 @@ class _CashierShiftPageState extends ConsumerState<CashierShiftPage> {
       appBar: AppBar(
         title: const Text('Shift Kasir'),
         actions: [
+          const NotificationBellButton(),
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: 'Segarkan Status',

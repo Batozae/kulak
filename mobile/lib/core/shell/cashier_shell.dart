@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/notification/presentation/widgets/notification_bell_button.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
@@ -47,44 +48,56 @@ class CashierShell extends StatelessWidget {
     final isDesktop = width > AppSpacing.dualPanelBreakpoint;
 
     if (isDesktop) {
-      return Scaffold(
-        backgroundColor: AppColors.background,
-        body: Row(
-          children: [
-            NavigationRail(
-              backgroundColor: AppColors.surface,
-              selectedIndex: navigationShell.currentIndex,
-              onDestinationSelected: (index) => navigationShell.goBranch(index),
-              labelType: NavigationRailLabelType.all,
-              selectedIconTheme: const IconThemeData(color: AppColors.secondary),
-              unselectedIconTheme: const IconThemeData(color: AppColors.textMuted),
-              selectedLabelTextStyle: AppTextStyles.captionBold.copyWith(
-                color: AppColors.secondary,
-              ),
-              unselectedLabelTextStyle: AppTextStyles.caption.copyWith(
-                color: AppColors.textMuted,
-              ),
-              destinations: _destinations
-                  .map(
-                    (d) => NavigationRailDestination(
-                      icon: d.icon,
-                      selectedIcon: d.selectedIcon,
-                      label: Text(d.label),
+      return NotificationPollingScope(
+        child: Scaffold(
+          backgroundColor: AppColors.background,
+          body: Row(
+            children: [
+              NavigationRail(
+                backgroundColor: AppColors.surface,
+                selectedIndex: navigationShell.currentIndex,
+                onDestinationSelected: (index) => navigationShell.goBranch(index),
+                labelType: NavigationRailLabelType.all,
+                selectedIconTheme: const IconThemeData(color: AppColors.secondary),
+                unselectedIconTheme: const IconThemeData(color: AppColors.textMuted),
+                selectedLabelTextStyle: AppTextStyles.captionBold.copyWith(
+                  color: AppColors.secondary,
+                ),
+                unselectedLabelTextStyle: AppTextStyles.caption.copyWith(
+                  color: AppColors.textMuted,
+                ),
+                trailing: const Expanded(
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Padding(
+                      padding: EdgeInsets.only(bottom: AppSpacing.lg),
+                      child: NotificationBellButton(),
                     ),
-                  )
-                  .toList(),
-            ),
-            const VerticalDivider(width: 1, thickness: 1, color: AppColors.outline),
-            Expanded(child: navigationShell),
-          ],
+                  ),
+                ),
+                destinations: _destinations
+                    .map(
+                      (d) => NavigationRailDestination(
+                        icon: d.icon,
+                        selectedIcon: d.selectedIcon,
+                        label: Text(d.label),
+                      ),
+                    )
+                    .toList(),
+              ),
+              const VerticalDivider(width: 1, thickness: 1, color: AppColors.outline),
+              Expanded(child: navigationShell),
+            ],
+          ),
         ),
       );
     }
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: navigationShell,
-      bottomNavigationBar: GlassContainer(
+    return NotificationPollingScope(
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        body: navigationShell,
+        bottomNavigationBar: GlassContainer(
         blur: true,
         borderRadius: const BorderRadius.vertical(
           top: Radius.circular(AppSpacing.radiusSheet),
@@ -110,6 +123,7 @@ class CashierShell extends StatelessWidget {
               .toList(),
         ),
       ),
+    ),
     );
   }
 }

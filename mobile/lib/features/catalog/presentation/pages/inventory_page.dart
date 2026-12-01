@@ -21,6 +21,7 @@ import '../../data/models/supplier_model.dart';
 import '../widgets/category_sheet.dart';
 import '../widgets/product_card.dart';
 import '../widgets/supplier_sheet.dart';
+import '../../../notification/presentation/widgets/notification_bell_button.dart';
 import '../../../stock/presentation/widgets/purchase_invoice_tab.dart';
 import '../../../stock/presentation/widgets/stock_tab.dart';
 import 'product_form_page.dart';
@@ -65,6 +66,7 @@ class _InventoryPageState extends ConsumerState<InventoryPage>
       centerContent: false,
       appBar: AppBar(
         title: const Text('Inventori'),
+        actions: const [NotificationBellButton()],
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,

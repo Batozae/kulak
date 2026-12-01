@@ -12,6 +12,7 @@ import '../../../../core/widgets/k_button.dart';
 import '../../../../core/widgets/k_text_field.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/state_view.dart';
+import '../../../notification/presentation/widgets/notification_bell_button.dart';
 import '../../../shift/presentation/controllers/current_shift_controller.dart';
 import '../../domain/entities/cashier_product.dart';
 import '../controllers/cart_controller.dart';
@@ -182,7 +183,10 @@ class _PosPageState extends ConsumerState<PosPage> {
 
     return AppScaffold(
       centerContent: false,
-      appBar: AppBar(title: const Text('Jual')),
+      appBar: AppBar(
+        title: const Text('Jual'),
+        actions: const [NotificationBellButton()],
+      ),
       body: shiftAsync.when(
         loading: () =>
             const StateView.loading(message: 'Memeriksa status shift...'),

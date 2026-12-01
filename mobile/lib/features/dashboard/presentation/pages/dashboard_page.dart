@@ -17,6 +17,7 @@ import '../../../../core/widgets/k_card.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/state_view.dart';
 import '../../../approval/presentation/controllers/approval_controller.dart';
+import '../../../notification/presentation/widgets/notification_bell_button.dart';
 import '../../../prediction/presentation/controllers/prediction_controller.dart';
 import '../../../report/presentation/controllers/report_controller.dart';
 import '../../../stock/presentation/controllers/stock_controller.dart';
@@ -47,6 +48,7 @@ class DashboardPage extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Dasbor'),
         actions: [
+          const NotificationBellButton(),
           IconButton(
             tooltip: 'Muat ulang',
             icon: const Icon(Icons.refresh),

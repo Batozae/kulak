@@ -2,12 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/approval/presentation/controllers/approval_controller.dart';
 import '../../features/auth/presentation/auth_controller.dart';
+import '../../features/notification/presentation/controllers/notification_polling_controller.dart';
+import '../../features/notification/presentation/widgets/notification_bell_button.dart';
 import '../session/session_provider.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 import '../widgets/app_scaffold.dart';
+import '../widgets/k_badge.dart';
 import '../widgets/k_button.dart';
 import '../widgets/k_card.dart';
 
@@ -26,10 +30,19 @@ class MoreTabPage extends ConsumerWidget {
     final session = ref.watch(sessionProvider);
     final authState = ref.watch(authControllerProvider);
     final isLoading = authState.isLoading;
+    final unreadNotifications = ref.watch(
+      notificationPollingProvider.select((s) => s.unreadCount),
+    );
+    final pendingApprovals = session?.isOwner == true
+        ? ref.watch(
+            approvalListControllerProvider.select((s) => s.value?.total ?? 0),
+          )
+        : 0;
 
     return AppScaffold(
       appBar: AppBar(
         title: Text(title),
+        actions: const [NotificationBellButton()],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.lg),
@@ -84,6 +97,55 @@ class MoreTabPage extends ConsumerWidget {
               style: AppTextStyles.sectionTitle,
             ),
             const SizedBox(height: AppSpacing.sm),
+
+            // Notifikasi (semua peran)
+            KCard(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
+              onTap: () => context.push('/notifications'),
+              child: Row(
+                children: [
+                  const CircleAvatar(
+                    radius: 20,
+                    backgroundColor: AppColors.secondaryTint,
+                    child: Icon(
+                      Icons.notifications_outlined,
+                      color: AppColors.secondary,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Notifikasi', style: AppTextStyles.bodyBold),
+                        Text(
+                          'Lihat pemberitahuan stok, persetujuan, dan shift',
+                          style: AppTextStyles.caption,
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (unreadNotifications > 0) ...[
+                    KBadge(
+                      text: unreadNotifications > 99
+                          ? '99+'
+                          : '$unreadNotifications',
+                      variant: KBadgeVariant.danger,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                  ],
+                  const Icon(
+                    Icons.chevron_right,
+                    color: AppColors.textMuted,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
 
             if (session?.isOwner == true) ...[
               KCard(
@@ -174,9 +236,9 @@ class MoreTabPage extends ConsumerWidget {
                   vertical: AppSpacing.sm,
                 ),
                 onTap: () => context.push('/approvals'),
-                child: const Row(
+                child: Row(
                   children: [
-                    CircleAvatar(
+                    const CircleAvatar(
                       radius: 20,
                       backgroundColor: AppColors.secondaryTint,
                       child: Icon(
@@ -185,8 +247,8 @@ class MoreTabPage extends ConsumerWidget {
                         size: 20,
                       ),
                     ),
-                    SizedBox(width: AppSpacing.md),
-                    Expanded(
+                    const SizedBox(width: AppSpacing.md),
+                    const Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -201,7 +263,14 @@ class MoreTabPage extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    Icon(
+                    if (pendingApprovals > 0) ...[
+                      KBadge(
+                        text: '$pendingApprovals',
+                        variant: KBadgeVariant.secondary,
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                    ],
+                    const Icon(
                       Icons.chevron_right,
                       color: AppColors.textMuted,
                     ),

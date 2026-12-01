@@ -14,6 +14,7 @@ import '../../../../core/widgets/k_card.dart';
 import '../../../../core/widgets/k_confirm_dialog.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/state_view.dart';
+import '../../../notification/presentation/widgets/notification_bell_button.dart';
 import '../../domain/entities/sale.dart';
 import '../controllers/sales_history_controller.dart';
 import '../widgets/payment_sheet.dart';
@@ -55,7 +56,10 @@ class _SalesHistoryPageState extends ConsumerState<SalesHistoryPage>
     if (isOwner) {
       return AppScaffold(
         centerContent: false,
-        appBar: AppBar(title: const Text('Riwayat Transaksi')),
+        appBar: AppBar(
+          title: const Text('Riwayat Transaksi'),
+          actions: const [NotificationBellButton()],
+        ),
         body: const _HistoryTab(isOwner: true),
       );
     }
@@ -64,6 +68,7 @@ class _SalesHistoryPageState extends ConsumerState<SalesHistoryPage>
       centerContent: false,
       appBar: AppBar(
         title: const Text('Riwayat'),
+        actions: const [NotificationBellButton()],
         bottom: TabBar(
           controller: _tabController,
           labelColor: AppColors.primary,

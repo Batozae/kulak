@@ -9,6 +9,7 @@ import '../../features/auth/presentation/pages/change_pin_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/catalog/presentation/pages/inventory_page.dart';
 import '../../features/dashboard/presentation/pages/dashboard_page.dart';
+import '../../features/notification/presentation/pages/notifications_page.dart';
 import '../../features/prediction/presentation/pages/prediction_detail_page.dart';
 import '../../features/prediction/presentation/pages/prediction_page.dart';
 import '../../features/report/presentation/pages/report_page.dart';
@@ -243,6 +244,12 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // Rute Khusus Pemilik: Persetujuan Void & Refund
       GoRoute(path: '/approvals', builder: (_, _) => const ApprovalListPage()),
+
+      // Rute Semua Peran (Login): Notifikasi
+      GoRoute(
+        path: '/notifications',
+        builder: (_, _) => const NotificationsPage(),
+      ),
 
       // Rute Khusus Pemilik: Prediksi & Detail Prediksi
       GoRoute(
