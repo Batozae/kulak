@@ -71,9 +71,9 @@ class _InventoryPageState extends ConsumerState<InventoryPage>
           controller: _tabController,
           isScrollable: true,
           tabAlignment: TabAlignment.start,
-          labelColor: AppColors.primary,
+          labelColor: AppColors.secondary,
           unselectedLabelColor: AppColors.textMuted,
-          indicatorColor: AppColors.primary,
+          indicatorColor: AppColors.secondary,
           indicatorWeight: 3,
           labelStyle: AppTextStyles.bodyBold,
           unselectedLabelStyle: AppTextStyles.body,
@@ -238,7 +238,7 @@ class _InventoryPageState extends ConsumerState<InventoryPage>
             if (isLoading) {
               return const LinearProgressIndicator(
                 minHeight: 2,
-                backgroundColor: Colors.transparent,
+                backgroundColor: AppColors.transparent,
                 valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
               );
             }

@@ -79,7 +79,7 @@ class ProductImage extends StatelessWidget {
       fit: fit,
       errorBuilder: (context, error, stackTrace) {
         if (kDebugMode) {
-          debugPrint('Gagal memuat foto produk ($resolvedUrl): $error');
+          debugPrint('Gagal memuat foto produk');
         }
         return Center(
           child: Icon(

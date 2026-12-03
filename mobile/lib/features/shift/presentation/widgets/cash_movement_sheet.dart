@@ -109,8 +109,8 @@ class _CashMovementSheetState extends ConsumerState<CashMovementSheet> {
       setState(() => _generalError = e.message);
     } on ApiException catch (e) {
       setState(() => _generalError = e.message);
-    } catch (e, st) {
-      debugPrint('Error recordCashMovement: $e\n$st');
+    } catch (e) {
+      debugPrint('Error recordCashMovement');
       setState(
         () => _generalError = 'Terjadi kesalahan sistem. Silakan coba kembali.',
       );

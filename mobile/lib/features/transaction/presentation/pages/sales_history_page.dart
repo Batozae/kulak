@@ -71,9 +71,9 @@ class _SalesHistoryPageState extends ConsumerState<SalesHistoryPage>
         actions: const [NotificationBellButton()],
         bottom: TabBar(
           controller: _tabController,
-          labelColor: AppColors.primary,
+          labelColor: AppColors.secondary,
           unselectedLabelColor: AppColors.textMuted,
-          indicatorColor: AppColors.primary,
+          indicatorColor: AppColors.secondary,
           indicatorWeight: 3,
           labelStyle: AppTextStyles.bodyBold,
           unselectedLabelStyle: AppTextStyles.body,
