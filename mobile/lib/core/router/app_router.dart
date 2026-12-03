@@ -28,7 +28,6 @@ import '../session/session_provider.dart';
 import '../shell/cashier_shell.dart';
 import '../shell/more_tab_page.dart';
 import '../shell/owner_shell.dart';
-import '../widgets/widget_gallery_page.dart';
 
 /// Kumpulan rute khusus pemilik
 const Set<String> ownerRoutes = {
@@ -65,11 +64,10 @@ String? routerRedirect({
   final atLogin = location == '/login';
   final atRegister = location == '/register';
   final atChangePin = location == '/change-pin';
-  final atGallery = isDebug && location == '/gallery';
 
   // 1. Tanpa sesi aktif: arahkan ke /login kecuali sedang membuka /login, /register, atau /gallery
   if (session == null) {
-    if (atLogin || atRegister || atGallery) return null;
+    if (atLogin || atRegister) return null;
     return '/login';
   }
 
@@ -146,56 +144,58 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/register', builder: (_, _) => const RegisterPage()),
       GoRoute(path: '/change-pin', builder: (_, _) => const ChangePinPage()),
       if (kDebugMode)
-        GoRoute(path: '/gallery', builder: (_, _) => const WidgetGalleryPage()),
-
-      // StatefulShellRoute untuk Pemilik (Owner)
-      StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) =>
-            OwnerShell(navigationShell: navigationShell),
-        branches: [
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/dashboard',
-                builder: (_, _) => const DashboardPage(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/inventory',
-                builder: (_, state) {
-                  final tabIndex =
-                      int.tryParse(state.uri.queryParameters['tab'] ?? '') ?? 0;
-                  return InventoryPage(initialTabIndex: tabIndex);
-                },
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/predictions',
-                builder: (_, _) => const PredictionPage(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(path: '/reports', builder: (_, _) => const ReportPage()),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/settings',
-                builder: (_, _) => const MoreTabPage(title: 'Lainnya'),
-              ),
-            ],
-          ),
-        ],
-      ),
+        // StatefulShellRoute untuk Pemilik (Owner)
+        StatefulShellRoute.indexedStack(
+          builder: (context, state, navigationShell) =>
+              OwnerShell(navigationShell: navigationShell),
+          branches: [
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/dashboard',
+                  builder: (_, _) => const DashboardPage(),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/inventory',
+                  builder: (_, state) {
+                    final tabIndex =
+                        int.tryParse(state.uri.queryParameters['tab'] ?? '') ??
+                        0;
+                    return InventoryPage(initialTabIndex: tabIndex);
+                  },
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/predictions',
+                  builder: (_, _) => const PredictionPage(),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/reports',
+                  builder: (_, _) => const ReportPage(),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/settings',
+                  builder: (_, _) => const MoreTabPage(title: 'Lainnya'),
+                ),
+              ],
+            ),
+          ],
+        ),
 
       // StatefulShellRoute untuk Kasir (Cashier)
       StatefulShellRoute.indexedStack(

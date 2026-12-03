@@ -9,4 +9,3 @@ export 'k_logo.dart';
 export 'k_text_field.dart';
 export 'money_text.dart';
 export 'state_view.dart';
-export 'widget_gallery_page.dart';
