@@ -12,6 +12,7 @@ import '../../../../core/widgets/k_badge.dart';
 import '../../../../core/widgets/k_bottom_sheet.dart';
 import '../../../../core/widgets/k_button.dart';
 import '../../../../core/widgets/k_card.dart';
+import '../../../../core/widgets/k_filter_chip.dart';
 import '../../../../core/widgets/k_text_field.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/state_view.dart';
@@ -392,21 +393,9 @@ class _MovementsSliverSection extends ConsumerWidget {
                       .setFilters(clearProduct: true),
                 ),
               for (final t in _types)
-                ChoiceChip(
-                  label: Text(t.label),
+                KFilterChip(
+                  label: t.label,
                   selected: current?.typeFilter == t.value,
-                  selectedColor: AppColors.secondary.withValues(alpha: 0.14),
-                  backgroundColor: AppColors.surface,
-                  side: BorderSide(
-                    color: current?.typeFilter == t.value
-                        ? AppColors.secondary
-                        : AppColors.outline,
-                  ),
-                  labelStyle: AppTextStyles.captionBold.copyWith(
-                    color: current?.typeFilter == t.value
-                        ? AppColors.secondary
-                        : AppColors.text,
-                  ),
                   onSelected: (_) => ref
                       .read(stockMovementsControllerProvider.notifier)
                       .setFilters(type: t.value, clearType: t.value == null),

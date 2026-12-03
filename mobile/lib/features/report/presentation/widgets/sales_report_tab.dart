@@ -12,6 +12,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/k_badge.dart';
 import '../../../../core/widgets/k_button.dart';
 import '../../../../core/widgets/k_card.dart';
+import '../../../../core/widgets/k_filter_chip.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/state_view.dart';
 import '../../data/models/report_models.dart';
@@ -344,23 +345,9 @@ class _TrendSection extends StatelessWidget {
                     (label: 'Minggu', value: 'week'),
                     (label: 'Bulan', value: 'month'),
                   ])
-                    ChoiceChip(
-                      label: Text(opt.label),
+                    KFilterChip(
+                      label: opt.label,
                       selected: granularity == opt.value,
-                      selectedColor: AppColors.secondary.withValues(
-                        alpha: 0.14,
-                      ),
-                      backgroundColor: AppColors.background,
-                      side: BorderSide(
-                        color: granularity == opt.value
-                            ? AppColors.secondary
-                            : AppColors.outline,
-                      ),
-                      labelStyle: AppTextStyles.captionBold.copyWith(
-                        color: granularity == opt.value
-                            ? AppColors.secondary
-                            : AppColors.text,
-                      ),
                       onSelected: (_) => onGranularityChanged(opt.value),
                     ),
                 ],

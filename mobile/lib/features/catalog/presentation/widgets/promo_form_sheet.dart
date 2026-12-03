@@ -9,6 +9,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/app_snack.dart';
 import '../../../../core/widgets/k_bottom_sheet.dart';
 import '../../../../core/widgets/k_button.dart';
 import '../../../../core/widgets/k_card.dart';
@@ -177,9 +178,7 @@ class _PromoFormSheetState extends ConsumerState<PromoFormSheet> {
     } catch (e) {
       if (!mounted) return;
       final msg = e is ApiException ? e.message : 'Gagal menonaktifkan promo.';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(msg), backgroundColor: AppColors.danger),
-      );
+      showAppSnack(context, msg);
     } finally {
       if (mounted) setState(() => _isDeactivating = false);
     }

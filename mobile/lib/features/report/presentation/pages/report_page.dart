@@ -6,6 +6,8 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_scaffold.dart';
+import '../../../../core/widgets/app_snack.dart';
+import '../../../../core/widgets/k_filter_chip.dart';
 import '../../../notification/presentation/widgets/notification_bell_button.dart';
 import '../controllers/report_controller.dart';
 import '../widgets/audit_log_tab.dart';
@@ -52,9 +54,7 @@ class _ReportPageState extends ConsumerState<ReportPage>
         .read(reportDateRangeProvider.notifier)
         .selectCustomRange(picked.start, picked.end);
     if (err != null && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(err), backgroundColor: AppColors.danger),
-      );
+      showAppSnack(context, err);
     }
   }
 
@@ -167,17 +167,9 @@ class _RangeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChoiceChip(
-      label: Text(label),
+    return KFilterChip(
+      label: label,
       selected: selected,
-      selectedColor: AppColors.secondary.withValues(alpha: 0.14),
-      backgroundColor: AppColors.background,
-      side: BorderSide(
-        color: selected ? AppColors.secondary : AppColors.outline,
-      ),
-      labelStyle: AppTextStyles.captionBold.copyWith(
-        color: selected ? AppColors.secondary : AppColors.text,
-      ),
       onSelected: (_) => onTap(),
     );
   }

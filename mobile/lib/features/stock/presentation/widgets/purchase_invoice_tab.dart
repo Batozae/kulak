@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_exception.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/k_badge.dart';
 import '../../../../core/widgets/k_button.dart';
 import '../../../../core/widgets/k_card.dart';
+import '../../../../core/widgets/k_filter_chip.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/state_view.dart';
 import '../../domain/entities/purchase_invoice.dart';
@@ -58,19 +58,9 @@ class PurchaseInvoiceTab extends ConsumerWidget {
                 runSpacing: AppSpacing.xs,
                 children: _statusOptions.map((opt) {
                   final isSelected = selectedStatus == opt.value;
-                  return ChoiceChip(
-                    label: Text(opt.label),
+                  return KFilterChip(
+                    label: opt.label,
                     selected: isSelected,
-                    selectedColor: AppColors.secondary.withValues(alpha: 0.14),
-                    backgroundColor: AppColors.surface,
-                    side: BorderSide(
-                      color: isSelected
-                          ? AppColors.secondary
-                          : AppColors.outline,
-                    ),
-                    labelStyle: AppTextStyles.captionBold.copyWith(
-                      color: isSelected ? AppColors.secondary : AppColors.text,
-                    ),
                     onSelected: (_) => ref
                         .read(purchaseInvoiceListControllerProvider.notifier)
                         .filterStatus(opt.value),

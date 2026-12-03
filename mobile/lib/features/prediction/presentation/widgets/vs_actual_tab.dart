@@ -9,6 +9,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/k_card.dart';
+import '../../../../core/widgets/k_filter_chip.dart';
 import '../../../../core/widgets/state_view.dart';
 import '../controllers/prediction_controller.dart';
 
@@ -117,17 +118,9 @@ class VsActualTab extends ConsumerWidget {
                 spacing: AppSpacing.xs,
                 children: _dayOptions.map((d) {
                   final selected = (current?.days ?? 14) == d;
-                  return ChoiceChip(
-                    label: Text('$d Hari'),
+                  return KFilterChip(
+                    label: '$d Hari',
                     selected: selected,
-                    selectedColor: AppColors.secondary.withValues(alpha: 0.14),
-                    backgroundColor: AppColors.surface,
-                    side: BorderSide(
-                      color: selected ? AppColors.secondary : AppColors.outline,
-                    ),
-                    labelStyle: AppTextStyles.captionBold.copyWith(
-                      color: selected ? AppColors.secondary : AppColors.text,
-                    ),
                     onSelected: (_) => ref
                         .read(vsActualControllerProvider.notifier)
                         .setDays(d),

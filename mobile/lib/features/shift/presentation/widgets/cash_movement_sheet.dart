@@ -7,6 +7,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/k_bottom_sheet.dart';
 import '../../../../core/widgets/k_button.dart';
+import '../../../../core/widgets/k_filter_chip.dart';
 import '../../../../core/widgets/k_card.dart';
 import '../../../../core/widgets/k_text_field.dart';
 import '../controllers/current_shift_controller.dart';
@@ -154,16 +155,10 @@ class _CashMovementSheetState extends ConsumerState<CashMovementSheet> {
         Row(
           children: [
             Expanded(
-              child: ChoiceChip(
-                label: const Center(child: Text('Kas Masuk (+)')),
+              child: KFilterChip(
+                label: 'Kas Masuk (+)',
                 selected: _selectedType == 'in',
-                selectedColor: AppColors.secondary,
-                labelStyle: TextStyle(
-                  color: _selectedType == 'in'
-                      ? AppColors.field
-                      : AppColors.text,
-                  fontWeight: FontWeight.w600,
-                ),
+                isSolid: true,
                 onSelected: (val) {
                   if (val) setState(() => _selectedType = 'in');
                 },
@@ -171,16 +166,11 @@ class _CashMovementSheetState extends ConsumerState<CashMovementSheet> {
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
-              child: ChoiceChip(
-                label: const Center(child: Text('Kas Keluar (-)')),
+              child: KFilterChip(
+                label: 'Kas Keluar (-)',
                 selected: _selectedType == 'out',
-                selectedColor: AppColors.danger,
-                labelStyle: TextStyle(
-                  color: _selectedType == 'out'
-                      ? AppColors.field
-                      : AppColors.text,
-                  fontWeight: FontWeight.w600,
-                ),
+                isSolid: true,
+                isDanger: true,
                 onSelected: (val) {
                   if (val) setState(() => _selectedType = 'out');
                 },

@@ -8,8 +8,10 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_scaffold.dart';
+import '../../../../core/widgets/app_snack.dart';
 import '../../../../core/widgets/k_button.dart';
 import '../../../../core/widgets/k_card.dart';
+import '../../../../core/widgets/k_filter_chip.dart';
 import '../../../../core/widgets/state_view.dart';
 import '../../data/models/notification_model.dart';
 import '../controllers/notification_list_controller.dart';
@@ -95,18 +97,11 @@ class NotificationsPage extends ConsumerWidget {
       }
     } on ApiException catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.message), backgroundColor: AppColors.danger),
-        );
+        showAppSnack(context, e.message);
       }
     } catch (_) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Gagal menandai notifikasi.'),
-            backgroundColor: AppColors.danger,
-          ),
-        );
+        showAppSnack(context, 'Gagal menandai notifikasi.');
       }
     }
   }
@@ -141,34 +136,16 @@ class NotificationsPage extends ConsumerWidget {
             child: Wrap(
               spacing: AppSpacing.xs,
               children: [
-                ChoiceChip(
-                  label: const Text('Semua'),
+                KFilterChip(
+                  label: 'Semua',
                   selected: !unreadOnly,
-                  selectedColor: AppColors.secondary.withValues(alpha: 0.14),
-                  backgroundColor: AppColors.surface,
-                  side: BorderSide(
-                    color: !unreadOnly
-                        ? AppColors.secondary
-                        : AppColors.outline,
-                  ),
-                  labelStyle: AppTextStyles.captionBold.copyWith(
-                    color: !unreadOnly ? AppColors.secondary : AppColors.text,
-                  ),
                   onSelected: (_) => ref
                       .read(notificationListControllerProvider.notifier)
                       .setUnreadOnly(false),
                 ),
-                ChoiceChip(
-                  label: const Text('Belum dibaca'),
+                KFilterChip(
+                  label: 'Belum dibaca',
                   selected: unreadOnly,
-                  selectedColor: AppColors.secondary.withValues(alpha: 0.14),
-                  backgroundColor: AppColors.surface,
-                  side: BorderSide(
-                    color: unreadOnly ? AppColors.secondary : AppColors.outline,
-                  ),
-                  labelStyle: AppTextStyles.captionBold.copyWith(
-                    color: unreadOnly ? AppColors.secondary : AppColors.text,
-                  ),
                   onSelected: (_) => ref
                       .read(notificationListControllerProvider.notifier)
                       .setUnreadOnly(true),

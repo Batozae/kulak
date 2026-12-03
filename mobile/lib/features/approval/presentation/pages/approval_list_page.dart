@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_scaffold.dart';
 import '../../../../core/widgets/k_badge.dart';
 import '../../../../core/widgets/k_button.dart';
 import '../../../../core/widgets/k_card.dart';
+import '../../../../core/widgets/k_filter_chip.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/state_view.dart';
 import '../controllers/approval_controller.dart';
@@ -60,17 +61,9 @@ class ApprovalListPage extends ConsumerWidget {
               runSpacing: AppSpacing.xs,
               children: _statusOptions.map((opt) {
                 final isSelected = selectedStatus == opt.value;
-                return ChoiceChip(
-                  label: Text(opt.label),
+                return KFilterChip(
+                  label: opt.label,
                   selected: isSelected,
-                  selectedColor: AppColors.secondary.withValues(alpha: 0.14),
-                  backgroundColor: AppColors.surface,
-                  side: BorderSide(
-                    color: isSelected ? AppColors.secondary : AppColors.outline,
-                  ),
-                  labelStyle: AppTextStyles.captionBold.copyWith(
-                    color: isSelected ? AppColors.secondary : AppColors.text,
-                  ),
                   onSelected: (_) => ref
                       .read(approvalListControllerProvider.notifier)
                       .filterStatus(opt.value),

@@ -10,6 +10,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_scaffold.dart';
+import '../../../../core/widgets/app_snack.dart';
 import '../../../../core/widgets/k_badge.dart';
 import '../../../../core/widgets/k_button.dart';
 import '../../../../core/widgets/k_card.dart';
@@ -52,16 +53,9 @@ class _CashierAttendancePageState extends ConsumerState<CashierAttendancePage> {
         .clockIn();
     if (!mounted) return;
     if (err != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(err), backgroundColor: AppColors.danger),
-      );
+      showAppSnack(context, err);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Absen masuk berhasil dicatat.'),
-          backgroundColor: AppColors.success,
-        ),
-      );
+      showAppSnack(context, 'Absen masuk berhasil dicatat.', isError: false);
     }
   }
 
@@ -71,16 +65,9 @@ class _CashierAttendancePageState extends ConsumerState<CashierAttendancePage> {
         .clockOut();
     if (!mounted) return;
     if (err != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(err), backgroundColor: AppColors.danger),
-      );
+      showAppSnack(context, err);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Absen pulang berhasil dicatat.'),
-          backgroundColor: AppColors.success,
-        ),
-      );
+      showAppSnack(context, 'Absen pulang berhasil dicatat.', isError: false);
     }
   }
 

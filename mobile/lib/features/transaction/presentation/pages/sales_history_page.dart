@@ -12,6 +12,7 @@ import '../../../../core/widgets/k_badge.dart';
 import '../../../../core/widgets/k_button.dart';
 import '../../../../core/widgets/k_card.dart';
 import '../../../../core/widgets/k_confirm_dialog.dart';
+import '../../../../core/widgets/k_filter_chip.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/state_view.dart';
 import '../../../notification/presentation/widgets/notification_bell_button.dart';
@@ -349,17 +350,9 @@ class _OwnerStatusFilterBar extends ConsumerWidget {
           final isSelected = selectedStatus == opt.value;
           return Padding(
             padding: const EdgeInsets.only(right: AppSpacing.sm),
-            child: ChoiceChip(
-              label: Text(opt.label),
+            child: KFilterChip(
+              label: opt.label,
               selected: isSelected,
-              selectedColor: AppColors.secondary.withValues(alpha: 0.14),
-              backgroundColor: AppColors.surface,
-              side: BorderSide(
-                color: isSelected ? AppColors.secondary : AppColors.outline,
-              ),
-              labelStyle: AppTextStyles.captionBold.copyWith(
-                color: isSelected ? AppColors.secondary : AppColors.text,
-              ),
               onSelected: (_) => ref
                   .read(salesHistoryControllerProvider.notifier)
                   .setStatusFilter(opt.value),

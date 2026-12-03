@@ -6,7 +6,9 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/app_snack.dart';
 import '../../../../core/widgets/k_card.dart';
+import '../../../../core/widgets/k_filter_chip.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/state_view.dart';
 import '../../../report/presentation/controllers/report_controller.dart';
@@ -33,9 +35,7 @@ class CustomerReportTab extends ConsumerWidget {
         .read(customerReportDateRangeProvider.notifier)
         .selectCustomRange(picked.start, picked.end);
     if (err != null && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(err), backgroundColor: AppColors.danger),
-      );
+      showAppSnack(context, err);
     }
   }
 
@@ -65,30 +65,30 @@ class CustomerReportTab extends ConsumerWidget {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    _FilterChip(
+                    KFilterChip(
                       label: '7 Hari',
                       selected: range.preset == ReportDatePreset.sevenDays,
-                      onTap: rangeNotifier.selectSevenDays,
+                      onSelected: (_) => rangeNotifier.selectSevenDays(),
                     ),
                     const SizedBox(width: AppSpacing.xs),
-                    _FilterChip(
+                    KFilterChip(
                       label: '30 Hari',
                       selected: range.preset == ReportDatePreset.thirtyDays,
-                      onTap: rangeNotifier.selectThirtyDays,
+                      onSelected: (_) => rangeNotifier.selectThirtyDays(),
                     ),
                     const SizedBox(width: AppSpacing.xs),
-                    _FilterChip(
+                    KFilterChip(
                       label: 'Bulan Ini',
                       selected: range.preset == ReportDatePreset.thisMonth,
-                      onTap: rangeNotifier.selectThisMonth,
+                      onSelected: (_) => rangeNotifier.selectThisMonth(),
                     ),
                     const SizedBox(width: AppSpacing.xs),
-                    _FilterChip(
+                    KFilterChip(
                       label: range.preset == ReportDatePreset.custom
                           ? '${formatDate(range.from)} - ${formatDate(range.to)}'
                           : 'Kustom',
                       selected: range.preset == ReportDatePreset.custom,
-                      onTap: () => _pickCustomRange(context, ref, range),
+                      onSelected: (_) => _pickCustomRange(context, ref, range),
                     ),
                   ],
                 ),
@@ -98,18 +98,18 @@ class CustomerReportTab extends ConsumerWidget {
                 children: [
                   const Text('Urutkan:', style: AppTextStyles.caption),
                   const SizedBox(width: AppSpacing.sm),
-                  _FilterChip(
+                  KFilterChip(
                     label: 'Total belanja',
                     selected: sort == 'spend',
-                    onTap: () => ref
+                    onSelected: (_) => ref
                         .read(customerReportSortProvider.notifier)
                         .setSort('spend'),
                   ),
                   const SizedBox(width: AppSpacing.xs),
-                  _FilterChip(
+                  KFilterChip(
                     label: 'Jumlah transaksi',
                     selected: sort == 'transactions',
-                    onTap: () => ref
+                    onSelected: (_) => ref
                         .read(customerReportSortProvider.notifier)
                         .setSort('transactions'),
                   ),
@@ -218,46 +218,6 @@ class CustomerReportTab extends ConsumerWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _FilterChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _FilterChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.xs + 2,
-        ),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.secondaryTint : AppColors.background,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: selected ? AppColors.secondary : AppColors.outline,
-          ),
-        ),
-        child: Text(
-          label,
-          style: AppTextStyles.caption.copyWith(
-            color: selected ? AppColors.secondary : AppColors.text,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-          ),
-        ),
-      ),
     );
   }
 }

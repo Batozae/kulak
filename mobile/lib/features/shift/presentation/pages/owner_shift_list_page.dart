@@ -7,6 +7,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_scaffold.dart';
+import '../../../../core/widgets/k_filter_chip.dart';
 import '../../../../core/widgets/k_badge.dart';
 import '../../../../core/widgets/k_button.dart';
 import '../../../../core/widgets/k_card.dart';
@@ -373,14 +374,10 @@ class _OwnerShiftListPageState extends ConsumerState<OwnerShiftListPage> {
     String? currentStatus,
   ) {
     final isSelected = currentStatus == statusValue;
-    return ChoiceChip(
-      label: Text(label),
+    return KFilterChip(
+      label: label,
       selected: isSelected,
-      selectedColor: AppColors.secondary,
-      labelStyle: TextStyle(
-        color: isSelected ? AppColors.field : AppColors.text,
-        fontWeight: FontWeight.w600,
-      ),
+      isSolid: true,
       onSelected: (_) {
         if (statusValue == null) {
           ref

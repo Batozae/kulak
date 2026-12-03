@@ -143,18 +143,11 @@ class _InventoryPageState extends ConsumerState<InventoryPage>
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              IconButton.filled(
-                style: IconButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: AppColors.field,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(
-                      AppSpacing.radiusButton,
-                    ),
-                  ),
-                ),
-                icon: const Icon(Icons.add),
-                tooltip: 'Tambah Produk',
+              KButton(
+                text: 'Tambah',
+                icon: Icons.add,
+                variant: KButtonVariant.primary,
+                fullWidth: false,
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const ProductFormPage()),

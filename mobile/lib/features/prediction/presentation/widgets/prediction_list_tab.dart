@@ -9,6 +9,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/k_badge.dart';
 import '../../../../core/widgets/k_button.dart';
 import '../../../../core/widgets/k_card.dart';
+import '../../../../core/widgets/k_filter_chip.dart';
 import '../../../../core/widgets/k_confirm_dialog.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/state_view.dart';
@@ -171,25 +172,9 @@ class PredictionListTab extends ConsumerWidget {
                 child: Row(
                   children: [
                     for (final abcOpt in [null, 'A', 'B', 'C']) ...[
-                      ChoiceChip(
-                        label: Text(
-                          abcOpt == null ? 'Semua Kelas' : 'Kelas $abcOpt',
-                        ),
+                      KFilterChip(
+                        label: abcOpt == null ? 'Semua Kelas' : 'Kelas $abcOpt',
                         selected: current?.abc == abcOpt,
-                        selectedColor: AppColors.secondary.withValues(
-                          alpha: 0.14,
-                        ),
-                        backgroundColor: AppColors.background,
-                        side: BorderSide(
-                          color: current?.abc == abcOpt
-                              ? AppColors.secondary
-                              : AppColors.outline,
-                        ),
-                        labelStyle: AppTextStyles.captionBold.copyWith(
-                          color: current?.abc == abcOpt
-                              ? AppColors.secondary
-                              : AppColors.text,
-                        ),
                         onSelected: (_) => ref
                             .read(_provider.notifier)
                             .setFilters(abc: abcOpt, clearAbc: abcOpt == null),

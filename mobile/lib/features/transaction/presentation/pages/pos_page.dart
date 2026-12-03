@@ -7,8 +7,10 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_scaffold.dart';
+import '../../../../core/widgets/app_snack.dart';
 import '../../../../core/widgets/k_bottom_sheet.dart';
 import '../../../../core/widgets/k_button.dart';
+import '../../../../core/widgets/k_filter_chip.dart';
 import '../../../../core/widgets/k_text_field.dart';
 import '../../../../core/widgets/money_text.dart';
 import '../../../../core/widgets/state_view.dart';
@@ -43,12 +45,7 @@ class _PosPageState extends ConsumerState<PosPage> {
 
   void _showSnackBar(String message, {bool isError = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError ? AppColors.danger : null,
-      ),
-    );
+    showAppSnack(context, message, isError: isError, neutral: !isError);
   }
 
   void _addProductToCart(CashierProduct product) {
@@ -307,21 +304,9 @@ class _CategoryFilterBar extends ConsumerWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.only(right: AppSpacing.sm),
-                child: ChoiceChip(
-                  label: const Text('Semua'),
+                child: KFilterChip(
+                  label: 'Semua',
                   selected: selectedId == null,
-                  selectedColor: AppColors.secondary.withValues(alpha: 0.14),
-                  backgroundColor: AppColors.surface,
-                  side: BorderSide(
-                    color: selectedId == null
-                        ? AppColors.secondary
-                        : AppColors.outline,
-                  ),
-                  labelStyle: AppTextStyles.captionBold.copyWith(
-                    color: selectedId == null
-                        ? AppColors.secondary
-                        : AppColors.text,
-                  ),
                   onSelected: (_) => ref
                       .read(posCatalogControllerProvider.notifier)
                       .filterCategory(null),
@@ -331,19 +316,9 @@ class _CategoryFilterBar extends ConsumerWidget {
                 final isSelected = selectedId == cat.id;
                 return Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.sm),
-                  child: ChoiceChip(
-                    label: Text(cat.name),
+                  child: KFilterChip(
+                    label: cat.name,
                     selected: isSelected,
-                    selectedColor: AppColors.secondary.withValues(alpha: 0.14),
-                    backgroundColor: AppColors.surface,
-                    side: BorderSide(
-                      color: isSelected
-                          ? AppColors.secondary
-                          : AppColors.outline,
-                    ),
-                    labelStyle: AppTextStyles.captionBold.copyWith(
-                      color: isSelected ? AppColors.secondary : AppColors.text,
-                    ),
                     onSelected: (_) => ref
                         .read(posCatalogControllerProvider.notifier)
                         .filterCategory(cat.id),
