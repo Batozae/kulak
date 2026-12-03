@@ -5,7 +5,9 @@ import '../entities/sale.dart';
 
 /// Kontrak repository modul transaksi kasir (Dokumen 05 Bagian 2).
 abstract class TransactionRepository {
-  Future<({List<CashierProduct> items, int currentPage, int lastPage, int total})>
+  Future<
+    ({List<CashierProduct> items, int currentPage, int lastPage, int total})
+  >
   getProducts({
     String? q,
     int? categoryId,

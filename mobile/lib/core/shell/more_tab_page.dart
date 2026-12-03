@@ -18,10 +18,7 @@ import '../widgets/k_card.dart';
 /// Halaman tab "Lainnya" sementara untuk Pemilik dan Kasir.
 /// Memuat informasi pengguna aktif dan tombol keluar (logout).
 class MoreTabPage extends ConsumerWidget {
-  const MoreTabPage({
-    super.key,
-    this.title = 'Lainnya',
-  });
+  const MoreTabPage({super.key, this.title = 'Lainnya'});
 
   final String title;
 
@@ -131,10 +128,7 @@ class MoreTabPage extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  Icon(
-                    Icons.chevron_right,
-                    color: AppColors.textMuted,
-                  ),
+                  Icon(Icons.chevron_right, color: AppColors.textMuted),
                 ],
               ),
             ),
@@ -180,10 +174,7 @@ class MoreTabPage extends ConsumerWidget {
                     ),
                     const SizedBox(width: AppSpacing.xs),
                   ],
-                  const Icon(
-                    Icons.chevron_right,
-                    color: AppColors.textMuted,
-                  ),
+                  const Icon(Icons.chevron_right, color: AppColors.textMuted),
                 ],
               ),
             ),
@@ -220,10 +211,7 @@ class MoreTabPage extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    Icon(
-                      Icons.chevron_right,
-                      color: AppColors.textMuted,
-                    ),
+                    Icon(Icons.chevron_right, color: AppColors.textMuted),
                   ],
                 ),
               ),
@@ -261,10 +249,7 @@ class MoreTabPage extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    Icon(
-                      Icons.chevron_right,
-                      color: AppColors.textMuted,
-                    ),
+                    Icon(Icons.chevron_right, color: AppColors.textMuted),
                   ],
                 ),
               ),
@@ -299,10 +284,7 @@ class MoreTabPage extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    Icon(
-                      Icons.chevron_right,
-                      color: AppColors.textMuted,
-                    ),
+                    Icon(Icons.chevron_right, color: AppColors.textMuted),
                   ],
                 ),
               ),
@@ -337,10 +319,7 @@ class MoreTabPage extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    Icon(
-                      Icons.chevron_right,
-                      color: AppColors.textMuted,
-                    ),
+                    Icon(Icons.chevron_right, color: AppColors.textMuted),
                   ],
                 ),
               ),
@@ -375,10 +354,7 @@ class MoreTabPage extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    Icon(
-                      Icons.chevron_right,
-                      color: AppColors.textMuted,
-                    ),
+                    Icon(Icons.chevron_right, color: AppColors.textMuted),
                   ],
                 ),
               ),
@@ -416,10 +392,7 @@ class MoreTabPage extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    const Icon(
-                      Icons.chevron_right,
-                      color: AppColors.textMuted,
-                    ),
+                    const Icon(Icons.chevron_right, color: AppColors.textMuted),
                   ],
                 ),
               ),
@@ -457,10 +430,7 @@ class MoreTabPage extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    const Icon(
-                      Icons.chevron_right,
-                      color: AppColors.textMuted,
-                    ),
+                    const Icon(Icons.chevron_right, color: AppColors.textMuted),
                   ],
                 ),
               ),
@@ -505,10 +475,7 @@ class MoreTabPage extends ConsumerWidget {
                       ),
                       const SizedBox(width: AppSpacing.xs),
                     ],
-                    const Icon(
-                      Icons.chevron_right,
-                      color: AppColors.textMuted,
-                    ),
+                    const Icon(Icons.chevron_right, color: AppColors.textMuted),
                   ],
                 ),
               ),
@@ -530,7 +497,8 @@ class MoreTabPage extends ConsumerWidget {
                     variant: KButtonVariant.danger,
                     icon: Icons.logout,
                     isLoading: isLoading,
-                    onPressed: () => ref.read(authControllerProvider.notifier).logout(),
+                    onPressed: () =>
+                        ref.read(authControllerProvider.notifier).logout(),
                   ),
                 ],
               ),

@@ -282,10 +282,7 @@ class NotificationsPage extends ConsumerWidget {
                                     ],
                                   ),
                                   const SizedBox(height: 2),
-                                  Text(
-                                    item.body,
-                                    style: AppTextStyles.caption,
-                                  ),
+                                  Text(item.body, style: AppTextStyles.caption),
                                   if (item.createdAt != null) ...[
                                     const SizedBox(height: AppSpacing.xs),
                                     Text(

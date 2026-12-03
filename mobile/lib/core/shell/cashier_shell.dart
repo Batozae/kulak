@@ -12,10 +12,7 @@ import '../widgets/glass_container.dart';
 /// Kasir tidak memiliki akses ke rute Prediksi, Laporan, Faktur, atau Stok.
 /// Responsif: Bottom navigation berbingkai Glass untuk layar <= 900 px, NavigationRail untuk layar > 900 px.
 class CashierShell extends StatelessWidget {
-  const CashierShell({
-    super.key,
-    required this.navigationShell,
-  });
+  const CashierShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
@@ -56,10 +53,15 @@ class CashierShell extends StatelessWidget {
               NavigationRail(
                 backgroundColor: AppColors.surface,
                 selectedIndex: navigationShell.currentIndex,
-                onDestinationSelected: (index) => navigationShell.goBranch(index),
+                onDestinationSelected: (index) =>
+                    navigationShell.goBranch(index),
                 labelType: NavigationRailLabelType.all,
-                selectedIconTheme: const IconThemeData(color: AppColors.secondary),
-                unselectedIconTheme: const IconThemeData(color: AppColors.textMuted),
+                selectedIconTheme: const IconThemeData(
+                  color: AppColors.secondary,
+                ),
+                unselectedIconTheme: const IconThemeData(
+                  color: AppColors.textMuted,
+                ),
                 selectedLabelTextStyle: AppTextStyles.captionBold.copyWith(
                   color: AppColors.secondary,
                 ),
@@ -85,7 +87,11 @@ class CashierShell extends StatelessWidget {
                     )
                     .toList(),
               ),
-              const VerticalDivider(width: 1, thickness: 1, color: AppColors.outline),
+              const VerticalDivider(
+                width: 1,
+                thickness: 1,
+                color: AppColors.outline,
+              ),
               Expanded(child: navigationShell),
             ],
           ),
@@ -98,32 +104,32 @@ class CashierShell extends StatelessWidget {
         backgroundColor: AppColors.background,
         body: navigationShell,
         bottomNavigationBar: GlassContainer(
-        blur: true,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(AppSpacing.radiusSheet),
-        ),
-        child: BottomNavigationBar(
-          currentIndex: navigationShell.currentIndex,
-          onTap: (index) => navigationShell.goBranch(index),
-          backgroundColor: AppColors.transparent,
-          elevation: 0,
-          type: BottomNavigationBarType.fixed,
-          selectedItemColor: AppColors.secondary,
-          unselectedItemColor: AppColors.textMuted,
-          selectedLabelStyle: AppTextStyles.captionBold,
-          unselectedLabelStyle: AppTextStyles.caption,
-          items: _destinations
-              .map(
-                (d) => BottomNavigationBarItem(
-                  icon: d.icon,
-                  activeIcon: d.selectedIcon,
-                  label: d.label,
-                ),
-              )
-              .toList(),
+          blur: true,
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(AppSpacing.radiusSheet),
+          ),
+          child: BottomNavigationBar(
+            currentIndex: navigationShell.currentIndex,
+            onTap: (index) => navigationShell.goBranch(index),
+            backgroundColor: AppColors.transparent,
+            elevation: 0,
+            type: BottomNavigationBarType.fixed,
+            selectedItemColor: AppColors.secondary,
+            unselectedItemColor: AppColors.textMuted,
+            selectedLabelStyle: AppTextStyles.captionBold,
+            unselectedLabelStyle: AppTextStyles.caption,
+            items: _destinations
+                .map(
+                  (d) => BottomNavigationBarItem(
+                    icon: d.icon,
+                    activeIcon: d.selectedIcon,
+                    label: d.label,
+                  ),
+                )
+                .toList(),
+          ),
         ),
       ),
-    ),
     );
   }
 }

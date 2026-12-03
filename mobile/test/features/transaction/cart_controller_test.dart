@@ -55,25 +55,28 @@ void main() {
     expect(container.read(cartControllerProvider).items.first.qty, 2);
   });
 
-  test('decrement ke 0 dan removeItem menghapus item serta memperbarui subtotal', () {
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
+  test(
+    'decrement ke 0 dan removeItem menghapus item serta memperbarui subtotal',
+    () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
 
-    final notifier = container.read(cartControllerProvider.notifier);
-    notifier.addProduct(kopi);
-    notifier.addProduct(roti);
-    notifier.incrementQty(roti.id);
+      final notifier = container.read(cartControllerProvider.notifier);
+      notifier.addProduct(kopi);
+      notifier.addProduct(roti);
+      notifier.incrementQty(roti.id);
 
-    expect(container.read(cartControllerProvider).subtotal, 15000 + 24000);
+      expect(container.read(cartControllerProvider).subtotal, 15000 + 24000);
 
-    notifier.decrementQty(kopi.id);
-    expect(container.read(cartControllerProvider).items.length, 1);
-    expect(container.read(cartControllerProvider).subtotal, 24000);
+      notifier.decrementQty(kopi.id);
+      expect(container.read(cartControllerProvider).items.length, 1);
+      expect(container.read(cartControllerProvider).subtotal, 24000);
 
-    notifier.removeItem(roti.id);
-    expect(container.read(cartControllerProvider).isEmpty, isTrue);
-    expect(container.read(cartControllerProvider).subtotal, 0);
-  });
+      notifier.removeItem(roti.id);
+      expect(container.read(cartControllerProvider).isEmpty, isTrue);
+      expect(container.read(cartControllerProvider).subtotal, 0);
+    },
+  );
 
   test('applyInsufficientStock menyesuaikan qty dengan stok tersedia', () {
     final container = ProviderContainer();

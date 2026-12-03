@@ -134,7 +134,9 @@ class SaleModel extends Sale {
           ? SaleReturnRequestModel.fromJson(returnReqJson)
           : null,
       returns: rawReturns
-          .map((e) => SaleReturnSummaryModel.fromJson(e as Map<String, dynamic>))
+          .map(
+            (e) => SaleReturnSummaryModel.fromJson(e as Map<String, dynamic>),
+          )
           .toList(),
       costTotal: (json['cost_total'] as num?)?.toInt(),
       createdAt: json['created_at'] != null

@@ -44,10 +44,11 @@ class StockOpnameModel extends StockOpname {
       items: rawItems == null
           ? const []
           : rawItems
-              .map(
-                (e) => StockOpnameItemModel.fromJson(e as Map<String, dynamic>),
-              )
-              .toList(),
+                .map(
+                  (e) =>
+                      StockOpnameItemModel.fromJson(e as Map<String, dynamic>),
+                )
+                .toList(),
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at'] as String)
           : null,

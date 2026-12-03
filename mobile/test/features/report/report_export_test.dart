@@ -30,7 +30,8 @@ class FakeReportExportRepository extends ReportRepository {
     }
     return (
       bytes: [1, 2, 3],
-      contentDisposition: 'attachment; filename="laporan-penjualan_${from}_$to.$format"',
+      contentDisposition:
+          'attachment; filename="laporan-penjualan_${from}_$to.$format"',
     );
   }
 
@@ -50,7 +51,8 @@ class FakeReportExportRepository extends ReportRepository {
     }
     return (
       bytes: [4, 5, 6],
-      contentDisposition: 'attachment; filename="laporan-produk-terjual_${from}_$to.$format"',
+      contentDisposition:
+          'attachment; filename="laporan-produk-terjual_${from}_$to.$format"',
     );
   }
 }

@@ -265,18 +265,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/profile',
         builder: (_, _) => const MyProfilePage(),
         routes: [
-          GoRoute(
-            path: 'change-pin',
-            builder: (_, _) => const ChangePinPage(),
-          ),
+          GoRoute(path: 'change-pin', builder: (_, _) => const ChangePinPage()),
         ],
       ),
 
       // Rute Khusus Pemilik: Pegawai & Profil Usaha
-      GoRoute(
-        path: '/employees',
-        builder: (_, _) => const EmployeesPage(),
-      ),
+      GoRoute(path: '/employees', builder: (_, _) => const EmployeesPage()),
       // Rute Khusus Kasir: Absensi
       GoRoute(
         path: '/attendance',
@@ -286,14 +280,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/business-profile',
         builder: (_, _) => const BusinessProfilePage(),
       ),
-      GoRoute(
-        path: '/promos',
-        builder: (_, _) => const PromosPage(),
-      ),
-      GoRoute(
-        path: '/customers',
-        builder: (_, _) => const CustomersPage(),
-      ),
+      GoRoute(path: '/promos', builder: (_, _) => const PromosPage()),
+      GoRoute(path: '/customers', builder: (_, _) => const CustomersPage()),
 
       // Rute Khusus Pemilik: Prediksi & Detail Prediksi
       GoRoute(

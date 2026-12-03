@@ -25,8 +25,12 @@ class CashMovementModel extends CashMovementEntity {
       reason: json['reason'] as String?,
       refType: json['ref_type'] as String?,
       refId: (json['ref_id'] as num?)?.toInt(),
-      createdAt: json['created_at'] != null ? DateTime.tryParse(json['created_at'].toString()) : null,
-      updatedAt: json['updated_at'] != null ? DateTime.tryParse(json['updated_at'].toString()) : null,
+      createdAt: json['created_at'] != null
+          ? DateTime.tryParse(json['created_at'].toString())
+          : null,
+      updatedAt: json['updated_at'] != null
+          ? DateTime.tryParse(json['updated_at'].toString())
+          : null,
     );
   }
 

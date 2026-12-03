@@ -59,7 +59,10 @@ class _CloseShiftSheetState extends ConsumerState<CloseShiftSheet> {
 
     final countedCash = int.tryParse(countedText);
     if (countedText.isEmpty || countedCash == null || countedCash < 0) {
-      setState(() => _countedCashError = 'Uang fisik wajib diisi angka valid (minimal 0).');
+      setState(
+        () => _countedCashError =
+            'Uang fisik wajib diisi angka valid (minimal 0).',
+      );
       return;
     }
 
@@ -76,10 +79,7 @@ class _CloseShiftSheetState extends ConsumerState<CloseShiftSheet> {
       if (mounted) {
         Navigator.of(context).pop();
         // Tampilkan dialog rekonsiliasi hasil penutupan shift
-        ReconciliationDialog.show(
-          context: context,
-          shift: closedShift,
-        );
+        ReconciliationDialog.show(context: context, shift: closedShift);
       }
     } on ValidationException catch (e) {
       setState(() {
@@ -94,7 +94,9 @@ class _CloseShiftSheetState extends ConsumerState<CloseShiftSheet> {
     } on ApiException catch (e) {
       setState(() => _generalError = e.message);
     } catch (_) {
-      setState(() => _generalError = 'Terjadi kesalahan sistem. Silakan coba kembali.');
+      setState(
+        () => _generalError = 'Terjadi kesalahan sistem. Silakan coba kembali.',
+      );
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -113,7 +115,11 @@ class _CloseShiftSheetState extends ConsumerState<CloseShiftSheet> {
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Row(
               children: [
-                const Icon(Icons.error_outline, color: AppColors.danger, size: 20),
+                const Icon(
+                  Icons.error_outline,
+                  color: AppColors.danger,
+                  size: 20,
+                ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
@@ -133,7 +139,11 @@ class _CloseShiftSheetState extends ConsumerState<CloseShiftSheet> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.info_outline, color: AppColors.secondary, size: 20),
+              const Icon(
+                Icons.info_outline,
+                color: AppColors.secondary,
+                size: 20,
+              ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(

@@ -9,10 +9,7 @@ class CartState {
   final List<CartItem> items;
   final Customer? selectedCustomer;
 
-  const CartState({
-    this.items = const [],
-    this.selectedCustomer,
-  });
+  const CartState({this.items = const [], this.selectedCustomer});
 
   bool get isEmpty => items.isEmpty;
 
@@ -55,7 +52,10 @@ class CartController extends Notifier<CartState> {
 
     if (existingIndex == -1) {
       state = state.copyWith(
-        items: [...state.items, CartItem(product: product, qty: 1)],
+        items: [
+          ...state.items,
+          CartItem(product: product, qty: 1),
+        ],
       );
       return null;
     }

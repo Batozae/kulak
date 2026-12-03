@@ -9,10 +9,7 @@ import '../../../../core/widgets/k_text_field.dart';
 /// Dialog konfirmasi tutup paksa shift terbuka oleh pemilik usaha (Dokumen 02 Bagian 4 & 5).
 /// Membutuhkan catatan penutupan wajib sesuai aturan bisnis kulak.
 class ForceCloseDialog extends StatefulWidget {
-  const ForceCloseDialog({
-    super.key,
-    required this.shiftId,
-  });
+  const ForceCloseDialog({super.key, required this.shiftId});
 
   final int shiftId;
 
@@ -46,7 +43,9 @@ class _ForceCloseDialogState extends State<ForceCloseDialog> {
   void _confirm() {
     final note = _noteController.text.trim();
     if (note.isEmpty) {
-      setState(() => _noteError = 'Alasan / catatan tutup paksa shift wajib diisi.');
+      setState(
+        () => _noteError = 'Alasan / catatan tutup paksa shift wajib diisi.',
+      );
       return;
     }
 

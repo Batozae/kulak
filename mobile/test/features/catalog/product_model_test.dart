@@ -39,40 +39,52 @@ void main() {
       expect(product.minStock, 10);
       expect(product.targetCoverDays, 7);
       expect(product.firstStockedAt, '2026-11-01T08:00:00Z');
-      expect(product.imageUrl, 'https://example.com/api/media/products/1/kopi.jpg');
+      expect(
+        product.imageUrl,
+        'https://example.com/api/media/products/1/kopi.jpg',
+      );
       expect(product.isActive, isTrue);
       expect(product.isLowStock, isFalse);
       expect(product.isOutOfStock, isFalse);
     });
 
-    test('2. Memetakan JSON dengan field opsional bernilai null atau tidak ada', () {
-      final json = {
-        'id': 102,
-        'category_id': 3,
-        'name': 'Roti Tawar',
-        'sell_price': 12000,
-        // supplier_id, barcode, avg_cost, min_stock, target_cover_days, image_url absen/null
-      };
+    test(
+      '2. Memetakan JSON dengan field opsional bernilai null atau tidak ada',
+      () {
+        final json = {
+          'id': 102,
+          'category_id': 3,
+          'name': 'Roti Tawar',
+          'sell_price': 12000,
+          // supplier_id, barcode, avg_cost, min_stock, target_cover_days, image_url absen/null
+        };
 
-      final product = ProductModel.fromJson(json);
+        final product = ProductModel.fromJson(json);
 
-      expect(product.id, 102);
-      expect(product.businessId, 0);
-      expect(product.categoryId, 3);
-      expect(product.supplierId, isNull);
-      expect(product.barcode, isNull);
-      expect(product.name, 'Roti Tawar');
-      expect(product.sellPrice, 12000);
-      expect(product.avgCost, isNull);
-      expect(product.stockQty, 0); // default 0
-      expect(product.unit, 'pcs'); // default 'pcs'
-      expect(product.minStock, isNull);
-      expect(product.targetCoverDays, isNull);
-      expect(product.imageUrl, isNull);
-      expect(product.isActive, isTrue);
-      expect(product.isLowStock, isFalse); // minStock null -> isLowStock false
-      expect(product.isOutOfStock, isTrue); // stockQty = 0 -> isOutOfStock true
-    });
+        expect(product.id, 102);
+        expect(product.businessId, 0);
+        expect(product.categoryId, 3);
+        expect(product.supplierId, isNull);
+        expect(product.barcode, isNull);
+        expect(product.name, 'Roti Tawar');
+        expect(product.sellPrice, 12000);
+        expect(product.avgCost, isNull);
+        expect(product.stockQty, 0); // default 0
+        expect(product.unit, 'pcs'); // default 'pcs'
+        expect(product.minStock, isNull);
+        expect(product.targetCoverDays, isNull);
+        expect(product.imageUrl, isNull);
+        expect(product.isActive, isTrue);
+        expect(
+          product.isLowStock,
+          isFalse,
+        ); // minStock null -> isLowStock false
+        expect(
+          product.isOutOfStock,
+          isTrue,
+        ); // stockQty = 0 -> isOutOfStock true
+      },
+    );
 
     test('3. Logika isLowStock dan isOutOfStock berfungsi tepat', () {
       const pLow = ProductModel(

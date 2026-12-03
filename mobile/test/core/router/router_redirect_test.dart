@@ -10,24 +10,15 @@ void main() {
         routerRedirect(session: null, location: '/dashboard'),
         equals('/login'),
       );
-      expect(
-        routerRedirect(session: null, location: '/pos'),
-        equals('/login'),
-      );
+      expect(routerRedirect(session: null, location: '/pos'), equals('/login'));
       expect(
         routerRedirect(session: null, location: '/inventory'),
         equals('/login'),
       );
 
       // Membuka /login dan /register diizinkan
-      expect(
-        routerRedirect(session: null, location: '/login'),
-        isNull,
-      );
-      expect(
-        routerRedirect(session: null, location: '/register'),
-        isNull,
-      );
+      expect(routerRedirect(session: null, location: '/login'), isNull);
+      expect(routerRedirect(session: null, location: '/register'), isNull);
     });
 
     test('Kasus 2: Kasir dengan mustChangePin=true dikunci ke /change-pin', () {
@@ -88,18 +79,12 @@ void main() {
       );
 
       // Rute kasir sendiri diizinkan
-      expect(
-        routerRedirect(session: cashierReady, location: '/pos'),
-        isNull,
-      );
+      expect(routerRedirect(session: cashierReady, location: '/pos'), isNull);
       expect(
         routerRedirect(session: cashierReady, location: '/orders'),
         isNull,
       );
-      expect(
-        routerRedirect(session: cashierReady, location: '/shift'),
-        isNull,
-      );
+      expect(routerRedirect(session: cashierReady, location: '/shift'), isNull);
     });
 
     test('Pemilik yang sudah login dialihkan dari /login ke /dashboard', () {
@@ -117,10 +102,7 @@ void main() {
         routerRedirect(session: owner, location: '/'),
         equals('/dashboard'),
       );
-      expect(
-        routerRedirect(session: owner, location: '/dashboard'),
-        isNull,
-      );
+      expect(routerRedirect(session: owner, location: '/dashboard'), isNull);
     });
   });
 }

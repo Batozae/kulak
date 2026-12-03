@@ -19,10 +19,7 @@ class PaymentSheetResult {
   final Sale? completedSale;
   final String? stockConflictMessage;
 
-  const PaymentSheetResult({
-    this.completedSale,
-    this.stockConflictMessage,
-  });
+  const PaymentSheetResult({this.completedSale, this.stockConflictMessage});
 }
 
 /// Bottom sheet pembayaran kasir (menampilkan subtotal, diskon, total dari server).
@@ -89,8 +86,7 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
       100000,
       ((total + 9999) ~/ 10000) * 10000,
       ((total + 49999) ~/ 50000) * 50000,
-    }.where((v) => v >= total).toList()
-      ..sort();
+    }.where((v) => v >= total).toList()..sort();
     return candidates.take(4).toList();
   }
 
@@ -118,8 +114,9 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
           amount: amount,
           reference: _method == 'qris' ? _referenceController.text : null,
           clearCartOnSuccess: !widget.isPendingContinuation,
-          existingPendingSale:
-              widget.isPendingContinuation ? widget.pendingSale : null,
+          existingPendingSale: widget.isPendingContinuation
+              ? widget.pendingSale
+              : null,
         );
 
     if (!mounted) return;
@@ -130,9 +127,8 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
     }
 
     if (res.isStockConflict) {
-      Navigator.of(context).pop(
-        PaymentSheetResult(stockConflictMessage: res.errorMessage),
-      );
+      Navigator.of(context)
+          .pop(PaymentSheetResult(stockConflictMessage: res.errorMessage));
       return;
     }
 
@@ -193,7 +189,10 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Total Bayar', style: AppTextStyles.sectionTitle),
+                    const Text(
+                      'Total Bayar',
+                      style: AppTextStyles.sectionTitle,
+                    ),
                     MoneyText(
                       amount: sale.total,
                       style: AppTextStyles.totalAmount,
@@ -220,9 +219,9 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
                   onPressed: isSubmitting
                       ? null
                       : () => setState(() {
-                            _method = 'cash';
-                            _amountError = null;
-                          }),
+                          _method = 'cash';
+                          _amountError = null;
+                        }),
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -237,9 +236,9 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
                   onPressed: isSubmitting
                       ? null
                       : () => setState(() {
-                            _method = 'qris';
-                            _amountError = null;
-                          }),
+                          _method = 'qris';
+                          _amountError = null;
+                        }),
                 ),
               ),
             ],

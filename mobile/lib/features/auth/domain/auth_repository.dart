@@ -30,9 +30,7 @@ abstract class AuthRepository {
   });
 
   /// Mengirim ulang kode OTP ke email pendaftaran.
-  Future<String> resendOtp({
-    required String email,
-  });
+  Future<String> resendOtp({required String email});
 
   /// Memulihkan sesi pengguna dari token lokal via endpoint profil GET /me.
   Future<User?> restoreSession();

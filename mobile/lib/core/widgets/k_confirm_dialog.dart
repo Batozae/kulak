@@ -51,7 +51,9 @@ class KConfirmDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveIcon = icon ?? (isDestructive ? Icons.warning_amber_outlined : Icons.help_outline);
+    final effectiveIcon =
+        icon ??
+        (isDestructive ? Icons.warning_amber_outlined : Icons.help_outline);
     final iconColor = isDestructive ? AppColors.danger : AppColors.secondary;
 
     return Dialog(
@@ -71,12 +73,7 @@ class KConfirmDialog extends StatelessWidget {
               children: [
                 Icon(effectiveIcon, size: 24, color: iconColor),
                 const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: AppTextStyles.sectionTitle,
-                  ),
-                ),
+                Expanded(child: Text(title, style: AppTextStyles.sectionTitle)),
               ],
             ),
             const SizedBox(height: AppSpacing.md),
@@ -95,7 +92,9 @@ class KConfirmDialog extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 KButton(
                   text: confirmLabel,
-                  variant: isDestructive ? KButtonVariant.danger : KButtonVariant.primary,
+                  variant: isDestructive
+                      ? KButtonVariant.danger
+                      : KButtonVariant.primary,
                   fullWidth: false,
                   onPressed: () => Navigator.of(context).pop(true),
                 ),

@@ -422,15 +422,24 @@ class _TodayBreakdownCard extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               _BreakdownRow('Penjualan Kotor', formatRupiah(s.grossSales)),
-              _BreakdownRow('Diskon Diberikan', '-${formatRupiah(s.discountTotal)}'),
+              _BreakdownRow(
+                'Diskon Diberikan',
+                '-${formatRupiah(s.discountTotal)}',
+              ),
               _BreakdownRow(
                 'Refund / Void (${s.voidedCount})',
                 '-${formatRupiah(s.refundsTotal)}',
                 valueColor: s.refundsTotal > 0 ? AppColors.danger : null,
               ),
               const Divider(height: AppSpacing.md, color: AppColors.outline),
-              _BreakdownRow('Pembayaran Tunai', formatRupiah(s.cashMethodAmount)),
-              _BreakdownRow('Pembayaran QRIS', formatRupiah(s.qrisMethodAmount)),
+              _BreakdownRow(
+                'Pembayaran Tunai',
+                formatRupiah(s.cashMethodAmount),
+              ),
+              _BreakdownRow(
+                'Pembayaran QRIS',
+                formatRupiah(s.qrisMethodAmount),
+              ),
             ],
           );
         },
@@ -473,7 +482,10 @@ class _InventorySummaryDashboardCard extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),
-              _BreakdownRow('Total Nilai Stok', formatRupiah(inv.totalStockValue)),
+              _BreakdownRow(
+                'Total Nilai Stok',
+                formatRupiah(inv.totalStockValue),
+              ),
               _BreakdownRow('Produk Aktif', '${inv.productsCount} produk'),
               _BreakdownRow(
                 'Stok Menipis',
@@ -539,7 +551,8 @@ class _RestockPriorityCard extends ConsumerWidget {
               if (data.items.isEmpty) {
                 return const StateView.empty(
                   icon: Icons.check_circle_outline,
-                  message: 'Semua stok produk berada di atas titik pesan ulang.',
+                  message:
+                      'Semua stok produk berada di atas titik pesan ulang.',
                 );
               }
               final topItems = data.items.take(4).toList();

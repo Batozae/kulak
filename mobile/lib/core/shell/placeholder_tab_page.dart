@@ -17,9 +17,7 @@ class PlaceholderTabPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      appBar: AppBar(
-        title: Text(title),
-      ),
+      appBar: AppBar(title: Text(title)),
       body: StateView.empty(
         message: 'Modul $title dalam tahap pengembangan.',
         icon: icon,

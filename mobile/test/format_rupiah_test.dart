@@ -4,13 +4,11 @@ import 'package:kulak/core/utils/formatters.dart';
 import 'package:kulak/core/widgets/money_text.dart';
 
 void main() {
-  testWidgets('formatRupiah merender string Rp 12.500 pada widget MoneyText', (tester) async {
+  testWidgets('formatRupiah merender string Rp 12.500 pada widget MoneyText', (
+    tester,
+  ) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(
-          body: MoneyText(amount: 12500),
-        ),
-      ),
+      const MaterialApp(home: Scaffold(body: MoneyText(amount: 12500))),
     );
 
     expect(find.text('Rp 12.500'), findsOneWidget);

@@ -39,10 +39,7 @@ class NotificationBellButton extends ConsumerWidget {
 
 /// Pembungkus di kedua shell untuk mengaktifkan polling tunggal dan menampilkan SnackBar notifikasi baru.
 class NotificationPollingScope extends ConsumerWidget {
-  const NotificationPollingScope({
-    super.key,
-    required this.child,
-  });
+  const NotificationPollingScope({super.key, required this.child});
 
   final Widget child;
 

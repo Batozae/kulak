@@ -272,6 +272,4 @@ class CheckoutController extends Notifier<CheckoutState> {
 }
 
 final checkoutControllerProvider =
-    NotifierProvider<CheckoutController, CheckoutState>(
-      CheckoutController.new,
-    );
+    NotifierProvider<CheckoutController, CheckoutState>(CheckoutController.new);

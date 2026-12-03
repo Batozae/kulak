@@ -48,12 +48,7 @@ class FakeApprovalRepository implements ApprovalRepository {
 
   @override
   Future<
-    ({
-      int currentPage,
-      List<ApprovalRequest> items,
-      int lastPage,
-      int total,
-    })
+    ({int currentPage, List<ApprovalRequest> items, int lastPage, int total})
   >
   getApprovals({String? status, int page = 1}) async {
     final filtered = status == null
@@ -148,10 +143,7 @@ void main() {
       container.read(approvalListControllerProvider).value!.pendingCount,
       0,
     );
-    expect(
-      container.read(approvalListControllerProvider).value!.total,
-      0,
-    );
+    expect(container.read(approvalListControllerProvider).value!.total, 0);
   });
 
   test('ApprovalListController.reject tanpa catatan ditolak validasi dan dengan catatan sukses', () async {
@@ -180,9 +172,6 @@ void main() {
       container.read(approvalListControllerProvider).value!.pendingCount,
       0,
     );
-    expect(
-      container.read(approvalListControllerProvider).value!.total,
-      0,
-    );
+    expect(container.read(approvalListControllerProvider).value!.total, 0);
   });
 }

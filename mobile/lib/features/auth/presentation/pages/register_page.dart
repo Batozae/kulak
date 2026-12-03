@@ -124,13 +124,15 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
 
     setState(() => _isLoading = true);
     try {
-      final msg = await ref.read(authControllerProvider.notifier).registerOwner(
-        businessName: businessName,
-        name: name,
-        email: email,
-        password: password,
-        passwordConfirmation: passwordConfirmation,
-      );
+      final msg = await ref
+          .read(authControllerProvider.notifier)
+          .registerOwner(
+            businessName: businessName,
+            name: name,
+            email: email,
+            password: password,
+            passwordConfirmation: passwordConfirmation,
+          );
       setState(() {
         _isOtpStep = true;
         _successMessage = msg;
@@ -149,7 +151,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     } on ApiException catch (e) {
       setState(() => _generalError = e.message);
     } catch (_) {
-      setState(() => _generalError = 'Terjadi kesalahan sistem. Silakan coba kembali.');
+      setState(
+        () => _generalError = 'Terjadi kesalahan sistem. Silakan coba kembali.',
+      );
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -193,7 +197,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     final email = _emailController.text.trim();
     setState(() => _isLoading = true);
     try {
-      final msg = await ref.read(authControllerProvider.notifier).resendOtp(email);
+      final msg = await ref
+          .read(authControllerProvider.notifier)
+          .resendOtp(email);
       setState(() => _successMessage = msg);
     } on ApiException catch (e) {
       setState(() => _generalError = e.message);
@@ -233,9 +239,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Center(
-                child: KLogo(size: 48, withWordmark: true),
-              ),
+              const Center(child: KLogo(size: 48, withWordmark: true)),
               const SizedBox(height: AppSpacing.lg),
 
               if (_successMessage != null) ...[
@@ -243,7 +247,11 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   padding: const EdgeInsets.all(AppSpacing.md),
                   child: Row(
                     children: [
-                      const Icon(Icons.check_circle_outline, color: AppColors.success, size: 20),
+                      const Icon(
+                        Icons.check_circle_outline,
+                        color: AppColors.success,
+                        size: 20,
+                      ),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
@@ -265,7 +273,11 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                   padding: const EdgeInsets.all(AppSpacing.md),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_outline, color: AppColors.danger, size: 20),
+                      const Icon(
+                        Icons.error_outline,
+                        color: AppColors.danger,
+                        size: 20,
+                      ),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(

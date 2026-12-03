@@ -9,23 +9,12 @@ class NotificationApi {
   const NotificationApi(this._dio);
 
   Future<
-    ({
-      List<NotificationModel> items,
-      int currentPage,
-      int lastPage,
-      int total,
-    })
+    ({List<NotificationModel> items, int currentPage, int lastPage, int total})
   >
-  getNotifications({
-    bool unreadOnly = false,
-    int page = 1,
-  }) async {
+  getNotifications({bool unreadOnly = false, int page = 1}) async {
     final res = await _dio.get(
       '/notifications',
-      queryParameters: {
-        'page': page,
-        if (unreadOnly) 'unread': 1,
-      },
+      queryParameters: {'page': page, if (unreadOnly) 'unread': 1},
     );
     final body = res.data as Map<String, dynamic>;
     final rawList = body['data'] as List<dynamic>? ?? const [];

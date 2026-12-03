@@ -6,12 +6,7 @@ import '../entities/stock_opname.dart';
 /// Kontrak repository modul stok & faktur pembelian (Dokumen 05 Bagian 2).
 abstract class StockRepository {
   Future<
-    ({
-      List<PurchaseInvoice> items,
-      int currentPage,
-      int lastPage,
-      int total,
-    })
+    ({List<PurchaseInvoice> items, int currentPage, int lastPage, int total})
   >
   getPurchaseInvoices({
     String? status,
@@ -44,12 +39,10 @@ abstract class StockRepository {
 
   Future<InventorySummary> getInventorySummary();
 
-  Future<({List<StockMovement> items, int currentPage, int lastPage, int total})>
-  getStockMovements({
-    int? productId,
-    String? type,
-    int page = 1,
-  });
+  Future<
+    ({List<StockMovement> items, int currentPage, int lastPage, int total})
+  >
+  getStockMovements({int? productId, String? type, int page = 1});
 
   Future<StockMovement> adjustStock({
     required int productId,

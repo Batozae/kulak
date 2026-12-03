@@ -103,7 +103,8 @@ class _PaySettingSheetState extends ConsumerState<PaySettingSheet> {
       _hourlyError = (hourly == null || hourly < 0)
           ? 'Upah per jam harus bilangan bulat >= 0.'
           : null;
-      _commissionError = (commission == null || commission < 0 || commission > 100)
+      _commissionError =
+          (commission == null || commission < 0 || commission > 100)
           ? 'Komisi harus bernilai 0 hingga 100%.'
           : null;
       _dateError = null;
@@ -206,7 +207,10 @@ class _PaySettingSheetState extends ConsumerState<PaySettingSheet> {
                   borderSide: const BorderSide(color: AppColors.outline),
                 ),
               ),
-              child: Text(formatDate(_effectiveFrom), style: AppTextStyles.body),
+              child: Text(
+                formatDate(_effectiveFrom),
+                style: AppTextStyles.body,
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.lg),

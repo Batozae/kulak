@@ -116,17 +116,11 @@ class _PosPageState extends ConsumerState<PosPage> {
     final pendingSale = startRes.sale;
     if (pendingSale == null) return;
 
-    final sheetRes = await PaymentSheet.show(
-      context,
-      pendingSale: pendingSale,
-    );
+    final sheetRes = await PaymentSheet.show(context, pendingSale: pendingSale);
     if (!mounted) return;
 
     if (sheetRes?.completedSale != null) {
-      await PaymentSuccessDialog.show(
-        context,
-        sale: sheetRes!.completedSale!,
-      );
+      await PaymentSuccessDialog.show(context, sale: sheetRes!.completedSale!);
       return;
     }
 
@@ -201,8 +195,7 @@ class _PosPageState extends ConsumerState<PosPage> {
           if (shift == null) {
             return StateView.empty(
               icon: Icons.schedule_outlined,
-              message:
-                  'Belum ada shift terbuka. Buka shift terlebih dahulu untuk mulai bertransaksi.',
+              message: 'Belum ada shift terbuka. Buka shift terlebih dahulu untuk mulai bertransaksi.',
               action: KButton(
                 text: 'Buka Shift',
                 icon: Icons.lock_open_outlined,
@@ -214,7 +207,8 @@ class _PosPageState extends ConsumerState<PosPage> {
           }
 
           final isDualPanel =
-              MediaQuery.of(context).size.width > AppSpacing.dualPanelBreakpoint;
+              MediaQuery.of(context).size.width >
+              AppSpacing.dualPanelBreakpoint;
 
           if (isDualPanel) {
             return Row(
@@ -285,9 +279,7 @@ class _PosPageState extends ConsumerState<PosPage> {
         _CategoryFilterBar(),
 
         // Daftar/Grid Produk
-        Expanded(
-          child: _PosProductGrid(onProductTap: _addProductToCart),
-        ),
+        Expanded(child: _PosProductGrid(onProductTap: _addProductToCart)),
       ],
     );
   }
@@ -385,7 +377,8 @@ class _PosProductGrid extends ConsumerWidget {
         message: err is ApiException
             ? err.message
             : 'Gagal memuat daftar produk.',
-        onRetry: () => ref.read(posCatalogControllerProvider.notifier).refresh(),
+        onRetry: () =>
+            ref.read(posCatalogControllerProvider.notifier).refresh(),
       ),
       data: (catalog) {
         return Column(

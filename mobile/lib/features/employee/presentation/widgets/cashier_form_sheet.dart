@@ -13,10 +13,7 @@ import '../controllers/employee_controller.dart';
 
 /// Bottom sheet tambah/ubah kasir (POST /cashiers, PUT /cashiers/{id}).
 class CashierFormSheet extends ConsumerStatefulWidget {
-  const CashierFormSheet({
-    super.key,
-    this.existingCashier,
-  });
+  const CashierFormSheet({super.key, this.existingCashier});
 
   final CashierModel? existingCashier;
 
@@ -161,7 +158,10 @@ class _CashierFormSheetState extends ConsumerState<CashierFormSheet> {
             const SizedBox(height: AppSpacing.md),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Status Akun Aktif', style: AppTextStyles.bodyBold),
+              title: const Text(
+                'Status Akun Aktif',
+                style: AppTextStyles.bodyBold,
+              ),
               subtitle: const Text(
                 'Menonaktifkan akun akan mencabut sesi login kasir.',
                 style: AppTextStyles.caption,

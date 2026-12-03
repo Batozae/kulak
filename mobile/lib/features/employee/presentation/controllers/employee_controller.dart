@@ -8,10 +8,7 @@ class EmployeeListState {
   final List<CashierModel> cashiers;
   final String? lastTempPin;
 
-  const EmployeeListState({
-    this.cashiers = const [],
-    this.lastTempPin,
-  });
+  const EmployeeListState({this.cashiers = const [], this.lastTempPin});
 
   EmployeeListState copyWith({
     List<CashierModel>? cashiers,

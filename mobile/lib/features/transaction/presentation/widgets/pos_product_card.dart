@@ -42,7 +42,9 @@ class PosProductCard extends StatelessWidget {
                   height: 52,
                   decoration: BoxDecoration(
                     color: AppColors.background,
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusButton),
+                    borderRadius: BorderRadius.circular(
+                      AppSpacing.radiusButton,
+                    ),
                     border: Border.all(color: AppColors.outline),
                   ),
                   clipBehavior: Clip.antiAlias,

@@ -65,7 +65,10 @@ class PredictionRepositoryImpl implements PredictionRepository {
   }
 
   @override
-  Future<List<VsActualPoint>> getVsActual({int? productId, int days = 14}) async {
+  Future<List<VsActualPoint>> getVsActual({
+    int? productId,
+    int days = 14,
+  }) async {
     try {
       final items = await _api.getVsActual(productId: productId, days: days);
       return items.cast<VsActualPoint>();

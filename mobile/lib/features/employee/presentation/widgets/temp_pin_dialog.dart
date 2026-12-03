@@ -81,7 +81,9 @@ class TempPinDialog extends StatelessWidget {
                   await Clipboard.setData(ClipboardData(text: tempPin));
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('PIN disalin ke clipboard.')),
+                      const SnackBar(
+                        content: Text('PIN disalin ke clipboard.'),
+                      ),
                     );
                   }
                 },

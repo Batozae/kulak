@@ -158,9 +158,7 @@ class _PromoTile extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(
-                child: Text(promo.name, style: AppTextStyles.bodyBold),
-              ),
+              Expanded(child: Text(promo.name, style: AppTextStyles.bodyBold)),
               promo.isActive
                   ? KBadge.success('Aktif')
                   : KBadge.danger('Nonaktif'),

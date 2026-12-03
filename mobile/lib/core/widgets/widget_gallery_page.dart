@@ -40,9 +40,7 @@ class _WidgetGalleryPageState extends State<WidgetGalleryPage> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      appBar: AppBar(
-        title: const Text('Galeri Widget Kulak'),
-      ),
+      appBar: AppBar(title: const Text('Galeri Widget Kulak')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
@@ -72,9 +70,7 @@ class _WidgetGalleryPageState extends State<WidgetGalleryPage> {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),
-                const Center(
-                  child: KLogo(size: 40, withWordmark: true),
-                ),
+                const Center(child: KLogo(size: 40, withWordmark: true)),
                 const SizedBox(height: AppSpacing.sm),
                 const Center(
                   child: KLogo(size: 40, withWordmark: true, isMono: true),
@@ -86,13 +82,22 @@ class _WidgetGalleryPageState extends State<WidgetGalleryPage> {
             _buildSection(
               title: '2. Tipografi & MoneyText',
               children: [
-                const Text('Judul Layar 22/700', style: AppTextStyles.screenTitle),
+                const Text(
+                  'Judul Layar 22/700',
+                  style: AppTextStyles.screenTitle,
+                ),
                 const SizedBox(height: AppSpacing.xs),
-                const Text('Judul Seksi 16/600', style: AppTextStyles.sectionTitle),
+                const Text(
+                  'Judul Seksi 16/600',
+                  style: AppTextStyles.sectionTitle,
+                ),
                 const SizedBox(height: AppSpacing.xs),
                 const Text('Teks Isi Body 14/400', style: AppTextStyles.body),
                 const SizedBox(height: AppSpacing.xs),
-                const Text('Teks Keterangan Caption 12/400', style: AppTextStyles.caption),
+                const Text(
+                  'Teks Keterangan Caption 12/400',
+                  style: AppTextStyles.caption,
+                ),
                 const SizedBox(height: AppSpacing.md),
                 const Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -179,10 +184,7 @@ class _WidgetGalleryPageState extends State<WidgetGalleryPage> {
                   onPressed: () {},
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                const KButton(
-                  text: 'Sedang Memproses',
-                  isLoading: true,
-                ),
+                const KButton(text: 'Sedang Memproses', isLoading: true),
               ],
             ),
 
@@ -247,7 +249,10 @@ class _WidgetGalleryPageState extends State<WidgetGalleryPage> {
                   child: const Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('KCard Dapat Diklik (onTap)', style: AppTextStyles.bodyBold),
+                      Text(
+                        'KCard Dapat Diklik (onTap)',
+                        style: AppTextStyles.bodyBold,
+                      ),
                       Icon(Icons.chevron_right, color: AppColors.secondary),
                     ],
                   ),
@@ -368,9 +373,7 @@ class _WidgetGalleryPageState extends State<WidgetGalleryPage> {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),
-                KCard(
-                  child: _buildCurrentStateView(),
-                ),
+                KCard(child: _buildCurrentStateView()),
               ],
             ),
           ],
@@ -413,7 +416,10 @@ class _WidgetGalleryPageState extends State<WidgetGalleryPage> {
     }
   }
 
-  Widget _buildSection({required String title, required List<Widget> children}) {
+  Widget _buildSection({
+    required String title,
+    required List<Widget> children,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
       child: Column(

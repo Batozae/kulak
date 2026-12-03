@@ -78,7 +78,9 @@ class FakeStockOpsRepository implements StockRepository {
       );
 
   @override
-  Future<({int currentPage, List<StockMovement> items, int lastPage, int total})>
+  Future<
+    ({int currentPage, List<StockMovement> items, int lastPage, int total})
+  >
   getStockMovements({int? productId, String? type, int page = 1}) async =>
       (items: const <StockMovement>[], currentPage: 1, lastPage: 1, total: 0);
 
@@ -106,7 +108,9 @@ class FakeStockOpsRepository implements StockRepository {
       throw UnimplementedError();
 
   @override
-  Future<({int currentPage, List<PurchaseInvoice> items, int lastPage, int total})>
+  Future<
+    ({int currentPage, List<PurchaseInvoice> items, int lastPage, int total})
+  >
   getPurchaseInvoices({
     String? status,
     int? supplierId,

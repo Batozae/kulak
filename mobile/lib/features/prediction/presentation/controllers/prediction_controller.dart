@@ -105,11 +105,7 @@ class PredictionListController extends AsyncNotifier<PredictionListState> {
     final current = state.value;
     state = const AsyncLoading();
     state = await AsyncValue.guard(
-      () => _fetch(
-        page: 1,
-        supplierId: current?.supplierId,
-        abc: current?.abc,
-      ),
+      () => _fetch(page: 1, supplierId: current?.supplierId, abc: current?.abc),
     );
   }
 
@@ -245,11 +241,7 @@ class VsActualState {
   final int? productId;
   final int days;
 
-  const VsActualState({
-    this.points = const [],
-    this.productId,
-    this.days = 14,
-  });
+  const VsActualState({this.points = const [], this.productId, this.days = 14});
 }
 
 class VsActualController extends AsyncNotifier<VsActualState> {
@@ -268,13 +260,17 @@ class VsActualController extends AsyncNotifier<VsActualState> {
   Future<void> setProduct(int? productId) async {
     final days = state.value?.days ?? 14;
     state = const AsyncLoading();
-    state = await AsyncValue.guard(() => _fetch(productId: productId, days: days));
+    state = await AsyncValue.guard(
+      () => _fetch(productId: productId, days: days),
+    );
   }
 
   Future<void> setDays(int days) async {
     final productId = state.value?.productId;
     state = const AsyncLoading();
-    state = await AsyncValue.guard(() => _fetch(productId: productId, days: days));
+    state = await AsyncValue.guard(
+      () => _fetch(productId: productId, days: days),
+    );
   }
 
   Future<void> refresh() async {

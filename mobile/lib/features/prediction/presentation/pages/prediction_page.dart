@@ -40,8 +40,7 @@ class _PredictionPageState extends ConsumerState<PredictionPage>
     final confirmed = await KConfirmDialog.show(
       context: context,
       title: 'Hitung Ulang Prediksi?',
-      message:
-          'Sistem akan menghitung ulang model dan saran belanja untuk seluruh produk aktif bisnis Anda.',
+      message: 'Sistem akan menghitung ulang model dan saran belanja untuk seluruh produk aktif bisnis Anda.',
       confirmLabel: 'Hitung Ulang',
       cancelLabel: 'Batal',
     );

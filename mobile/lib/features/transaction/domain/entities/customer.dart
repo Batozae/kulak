@@ -4,9 +4,5 @@ class Customer {
   final String name;
   final String phone;
 
-  const Customer({
-    required this.id,
-    required this.name,
-    required this.phone,
-  });
+  const Customer({required this.id, required this.name, required this.phone});
 }

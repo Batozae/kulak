@@ -129,24 +129,21 @@ void main() {
       expect(state.products.first.name, 'Teh Manis');
     });
 
-    test(
-      '4. search() melakukan debounce dan mengabaikan respons lama bila query berubah',
-      () async {
-        final c = container!;
-        final controller = c.read(productControllerProvider.notifier);
-        await c.read(productControllerProvider.future);
+    test('4. search() melakukan debounce dan mengabaikan respons lama bila query berubah', () async {
+      final c = container!;
+      final controller = c.read(productControllerProvider.notifier);
+      await c.read(productControllerProvider.future);
 
-        // Panggilan cepat berturut-turut, timer lama dibatalkan
-        controller.search('ko');
-        controller.search('kop');
-        await controller.search('teh');
+      // Panggilan cepat berturut-turut, timer lama dibatalkan
+      controller.search('ko');
+      controller.search('kop');
+      await controller.search('teh');
 
-        final state = c.read(productControllerProvider).value;
-        expect(state, isNotNull);
-        expect(state!.searchQuery, 'teh');
-        expect(state.products.length, 1);
-        expect(state.products.first.name, 'Teh Manis');
-      },
-    );
+      final state = c.read(productControllerProvider).value;
+      expect(state, isNotNull);
+      expect(state!.searchQuery, 'teh');
+      expect(state.products.length, 1);
+      expect(state.products.first.name, 'Teh Manis');
+    });
   });
 }

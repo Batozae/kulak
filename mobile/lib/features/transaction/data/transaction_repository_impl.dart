@@ -33,7 +33,9 @@ class TransactionRepositoryImpl implements TransactionRepository {
   }
 
   @override
-  Future<({List<CashierProduct> items, int currentPage, int lastPage, int total})>
+  Future<
+    ({List<CashierProduct> items, int currentPage, int lastPage, int total})
+  >
   getProducts({
     String? q,
     int? categoryId,

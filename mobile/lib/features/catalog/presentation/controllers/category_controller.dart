@@ -20,12 +20,16 @@ class CategoryController extends AsyncNotifier<List<CategoryModel>> {
   }
 
   Future<void> createCategory(String name) async {
-    final newCategory = await ref.read(catalogRepositoryProvider).createCategory(name);
+    final newCategory = await ref
+        .read(catalogRepositoryProvider)
+        .createCategory(name);
     state = AsyncData([...state.value ?? [], newCategory]);
   }
 
   Future<void> updateCategory(int id, String name) async {
-    final updated = await ref.read(catalogRepositoryProvider).updateCategory(id, name);
+    final updated = await ref
+        .read(catalogRepositoryProvider)
+        .updateCategory(id, name);
     state = AsyncData(
       (state.value ?? []).map((c) => c.id == id ? updated : c).toList(),
     );
@@ -33,16 +37,14 @@ class CategoryController extends AsyncNotifier<List<CategoryModel>> {
 
   Future<void> deleteCategory(int id) async {
     await ref.read(catalogRepositoryProvider).deleteCategory(id);
-    state = AsyncData(
-      (state.value ?? []).where((c) => c.id != id).toList(),
-    );
+    state = AsyncData((state.value ?? []).where((c) => c.id != id).toList());
   }
 }
 
 final categoryControllerProvider =
     AsyncNotifierProvider<CategoryController, List<CategoryModel>>(
-  CategoryController.new,
-);
+      CategoryController.new,
+    );
 
 /// Provider daftar kategori untuk dropdown form produk atau filter inventori.
 final categoriesProvider = Provider<List<CategoryModel>>((ref) {

@@ -121,7 +121,8 @@ class FakeAuthRepository implements AuthRepository {
   }) async => 'Kode OTP terkirim.';
 
   @override
-  Future<String> resendOtp({required String email}) async => 'Kode OTP baru terkirim.';
+  Future<String> resendOtp({required String email}) async =>
+      'Kode OTP baru terkirim.';
 
   @override
   Future<({String token, User user})> verifyOtp({
@@ -157,24 +158,27 @@ void main() {
   tearDown(() => container.dispose());
 
   group('AuthController', () {
-    test('1. loginOwner sukses mengisi state user dan sessionProvider', () async {
-      final controller = container.read(authControllerProvider.notifier);
+    test(
+      '1. loginOwner sukses mengisi state user dan sessionProvider',
+      () async {
+        final controller = container.read(authControllerProvider.notifier);
 
-      await controller.loginOwner('owner@toko.com', 'password123');
+        await controller.loginOwner('owner@toko.com', 'password123');
 
-      final state = container.read(authControllerProvider);
-      expect(state.hasValue, isTrue);
-      expect(state.value?.role, UserRole.owner);
-      expect(state.value?.email, 'owner@toko.com');
+        final state = container.read(authControllerProvider);
+        expect(state.hasValue, isTrue);
+        expect(state.value?.role, UserRole.owner);
+        expect(state.value?.email, 'owner@toko.com');
 
-      // Memastikan sessionProvider ikut terisi sebagai sumber router
-      final session = container.read(sessionProvider);
-      expect(session, isNotNull);
-      expect(session?.token, 'jwt-owner-token');
-      expect(session?.role, UserRole.owner);
-      expect(session?.isOwner, isTrue);
-      expect(session?.mustChangePin, isFalse);
-    });
+        // Memastikan sessionProvider ikut terisi sebagai sumber router
+        final session = container.read(sessionProvider);
+        expect(session, isNotNull);
+        expect(session?.token, 'jwt-owner-token');
+        expect(session?.role, UserRole.owner);
+        expect(session?.isOwner, isTrue);
+        expect(session?.mustChangePin, isFalse);
+      },
+    );
 
     test('2. loginOwner gagal validasi 422 menghasilkan AsyncError dengan ValidationException', () async {
       fakeRepo.shouldThrow422 = true;
@@ -193,32 +197,35 @@ void main() {
       expect(container.read(sessionProvider), isNull);
     });
 
-    test('3. loginCashier dengan mustChangePin=true dan pembaruan PIN', () async {
-      final controller = container.read(authControllerProvider.notifier);
+    test(
+      '3. loginCashier dengan mustChangePin=true dan pembaruan PIN',
+      () async {
+        final controller = container.read(authControllerProvider.notifier);
 
-      await controller.loginCashier('kasir1', '123456');
+        await controller.loginCashier('kasir1', '123456');
 
-      // Memastikan login kasir mustChangePin terdeteksi
-      final state = container.read(authControllerProvider);
-      expect(state.value?.role, UserRole.cashier);
-      expect(state.value?.mustChangePin, isTrue);
+        // Memastikan login kasir mustChangePin terdeteksi
+        final state = container.read(authControllerProvider);
+        expect(state.value?.role, UserRole.cashier);
+        expect(state.value?.mustChangePin, isTrue);
 
-      final sessionBefore = container.read(sessionProvider);
-      expect(sessionBefore?.isCashier, isTrue);
-      expect(sessionBefore?.mustChangePin, isTrue);
+        final sessionBefore = container.read(sessionProvider);
+        expect(sessionBefore?.isCashier, isTrue);
+        expect(sessionBefore?.mustChangePin, isTrue);
 
-      // Kasir memperbarui PIN
-      await controller.updatePin(
-        currentPin: '123456',
-        pin: '654321',
-        pinConfirmation: '654321',
-      );
+        // Kasir memperbarui PIN
+        await controller.updatePin(
+          currentPin: '123456',
+          pin: '654321',
+          pinConfirmation: '654321',
+        );
 
-      final stateAfter = container.read(authControllerProvider);
-      expect(stateAfter.value?.mustChangePin, isFalse);
+        final stateAfter = container.read(authControllerProvider);
+        expect(stateAfter.value?.mustChangePin, isFalse);
 
-      final sessionAfter = container.read(sessionProvider);
-      expect(sessionAfter?.mustChangePin, isFalse);
-    });
+        final sessionAfter = container.read(sessionProvider);
+        expect(sessionAfter?.mustChangePin, isFalse);
+      },
+    );
   });
 }

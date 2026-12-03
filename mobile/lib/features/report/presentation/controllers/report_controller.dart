@@ -144,11 +144,7 @@ final salesTrendProvider = FutureProvider.autoDispose<List<TrendPointModel>>((
   final granularity = ref.watch(trendGranularityProvider);
   return ref
       .watch(reportRepositoryProvider)
-      .getTrend(
-        from: range.fromStr,
-        to: range.toStr,
-        granularity: granularity,
-      );
+      .getTrend(from: range.fromStr, to: range.toStr, granularity: granularity);
 });
 
 class ProductsSortNotifier extends Notifier<String> {
@@ -406,10 +402,7 @@ class TodayMetricsData {
   final ReportSummaryModel summary;
   final ReportComparisonModel comparison;
 
-  const TodayMetricsData({
-    required this.summary,
-    required this.comparison,
-  });
+  const TodayMetricsData({required this.summary, required this.comparison});
 }
 
 final todayMetricsProvider = FutureProvider.autoDispose<TodayMetricsData>((

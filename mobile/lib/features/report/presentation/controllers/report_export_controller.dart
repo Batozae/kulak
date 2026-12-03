@@ -20,11 +20,7 @@ class ReportExportController extends Notifier<AsyncValue<void>> {
     try {
       final res = await ref
           .read(reportRepositoryProvider)
-          .exportSummary(
-            format: format,
-            from: range.fromStr,
-            to: range.toStr,
-          );
+          .exportSummary(format: format, from: range.fromStr, to: range.toStr);
       final filename = extractFilenameFromDisposition(
         res.contentDisposition,
         fallback,

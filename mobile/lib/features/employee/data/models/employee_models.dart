@@ -39,10 +39,7 @@ class CreateCashierResult {
   final CashierModel cashier;
   final String tempPin;
 
-  const CreateCashierResult({
-    required this.cashier,
-    required this.tempPin,
-  });
+  const CreateCashierResult({required this.cashier, required this.tempPin});
 }
 
 /// Model tarif upah & komisi kasir sesuai CashierPaySettingResource.

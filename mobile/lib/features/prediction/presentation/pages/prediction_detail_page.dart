@@ -15,10 +15,7 @@ import '../controllers/prediction_controller.dart';
 
 /// Halaman detail prediksi produk (/prediction/:productId).
 class PredictionDetailPage extends ConsumerWidget {
-  const PredictionDetailPage({
-    super.key,
-    required this.productId,
-  });
+  const PredictionDetailPage({super.key, required this.productId});
 
   final int productId;
 
@@ -125,7 +122,8 @@ class PredictionDetailPage extends ConsumerWidget {
                     ),
                     _MetricRow(
                       label: 'Stok Saat Ini',
-                      value: '${p.product?.stockQty ?? 0} ${p.product?.unit ?? ''}',
+                      value:
+                          '${p.product?.stockQty ?? 0} ${p.product?.unit ?? ''}',
                     ),
                     _MetricRow(
                       label: 'Laju Harian',
@@ -244,7 +242,9 @@ class PredictionDetailPage extends ConsumerWidget {
                             return DataRow(
                               cells: [
                                 DataCell(Text(b.model)),
-                                DataCell(Text(b.mae?.toStringAsFixed(2) ?? '-')),
+                                DataCell(
+                                  Text(b.mae?.toStringAsFixed(2) ?? '-'),
+                                ),
                                 DataCell(
                                   Text(
                                     b.wape != null

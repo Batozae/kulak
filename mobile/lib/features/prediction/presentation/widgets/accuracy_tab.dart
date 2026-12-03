@@ -33,7 +33,8 @@ class AccuracyTab extends ConsumerWidget {
     final accuracyAsync = ref.watch(predictionAccuracyProvider);
 
     return accuracyAsync.when(
-      loading: () => const StateView.loading(message: 'Memuat akurasi model...'),
+      loading: () =>
+          const StateView.loading(message: 'Memuat akurasi model...'),
       error: (err, _) => StateView.error(
         message: err is ApiException
             ? err.message
@@ -86,7 +87,10 @@ class AccuracyTab extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(item.productName, style: AppTextStyles.bodyBold),
+                            Text(
+                              item.productName,
+                              style: AppTextStyles.bodyBold,
+                            ),
                             const SizedBox(height: 2),
                             Text(
                               'Model terpilih: ${item.model}',

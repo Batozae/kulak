@@ -16,10 +16,7 @@ import '../../domain/entities/approval_request.dart';
 
 /// Bottom sheet pengajuan void/refund oleh Kasir pada transaksi completed.
 class ReturnRequestSheet extends ConsumerStatefulWidget {
-  const ReturnRequestSheet({
-    super.key,
-    required this.sale,
-  });
+  const ReturnRequestSheet({super.key, required this.sale});
 
   final Sale sale;
 
@@ -156,9 +153,9 @@ class _ReturnRequestSheetState extends ConsumerState<ReturnRequestSheet> {
                       onPressed: _isSubmitting
                           ? null
                           : () => setState(() {
-                                _type = 'void';
-                                _itemsError = null;
-                              }),
+                              _type = 'void';
+                              _itemsError = null;
+                            }),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
@@ -243,10 +240,10 @@ class _ReturnRequestSheetState extends ConsumerState<ReturnRequestSheet> {
                             onPressed: (_refundQtyByItemId[item.id] ?? 0) <= 0
                                 ? null
                                 : () => setState(() {
-                                      _refundQtyByItemId[item.id] =
-                                          (_refundQtyByItemId[item.id] ?? 0) - 1;
-                                      _itemsError = null;
-                                    }),
+                                    _refundQtyByItemId[item.id] =
+                                        (_refundQtyByItemId[item.id] ?? 0) - 1;
+                                    _itemsError = null;
+                                  }),
                           ),
                           Text(
                             '${_refundQtyByItemId[item.id] ?? 0}',
@@ -258,10 +255,10 @@ class _ReturnRequestSheetState extends ConsumerState<ReturnRequestSheet> {
                                 (_refundQtyByItemId[item.id] ?? 0) >= item.qty
                                 ? null
                                 : () => setState(() {
-                                      _refundQtyByItemId[item.id] =
-                                          (_refundQtyByItemId[item.id] ?? 0) + 1;
-                                      _itemsError = null;
-                                    }),
+                                    _refundQtyByItemId[item.id] =
+                                        (_refundQtyByItemId[item.id] ?? 0) + 1;
+                                    _itemsError = null;
+                                  }),
                           ),
                         ],
                       ),

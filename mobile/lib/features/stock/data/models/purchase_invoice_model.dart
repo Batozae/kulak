@@ -1,10 +1,7 @@
 import '../../domain/entities/purchase_invoice.dart';
 
 class PurchaseInvoiceSupplierModel extends PurchaseInvoiceSupplier {
-  const PurchaseInvoiceSupplierModel({
-    required super.id,
-    required super.name,
-  });
+  const PurchaseInvoiceSupplierModel({required super.id, required super.name});
 
   factory PurchaseInvoiceSupplierModel.fromJson(Map<String, dynamic> json) {
     return PurchaseInvoiceSupplierModel(
@@ -77,11 +74,12 @@ class PurchaseInvoiceModel extends PurchaseInvoice {
       items: rawItems == null
           ? const []
           : rawItems
-              .map(
-                (e) =>
-                    PurchaseInvoiceItemModel.fromJson(e as Map<String, dynamic>),
-              )
-              .toList(),
+                .map(
+                  (e) => PurchaseInvoiceItemModel.fromJson(
+                    e as Map<String, dynamic>,
+                  ),
+                )
+                .toList(),
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at'] as String)
           : null,

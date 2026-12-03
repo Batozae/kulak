@@ -34,12 +34,7 @@ class StockRepositoryImpl implements StockRepository {
 
   @override
   Future<
-    ({
-      List<PurchaseInvoice> items,
-      int currentPage,
-      int lastPage,
-      int total,
-    })
+    ({List<PurchaseInvoice> items, int currentPage, int lastPage, int total})
   >
   getPurchaseInvoices({
     String? status,
@@ -144,12 +139,10 @@ class StockRepositoryImpl implements StockRepository {
   }
 
   @override
-  Future<({List<StockMovement> items, int currentPage, int lastPage, int total})>
-  getStockMovements({
-    int? productId,
-    String? type,
-    int page = 1,
-  }) async {
+  Future<
+    ({List<StockMovement> items, int currentPage, int lastPage, int total})
+  >
+  getStockMovements({int? productId, String? type, int page = 1}) async {
     try {
       final res = await _api.getStockMovements(
         productId: productId,

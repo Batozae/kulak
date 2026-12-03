@@ -30,7 +30,8 @@ abstract class ShiftRepository {
   });
 
   /// Mengambil daftar riwayat shift dengan filter dan paginasi
-  Future<({List<ShiftEntity> items, int currentPage, int lastPage, int total})> getShifts({
+  Future<({List<ShiftEntity> items, int currentPage, int lastPage, int total})>
+  getShifts({
     int? userId,
     String? status,
     String? from,

@@ -18,10 +18,7 @@ import '../controllers/approval_controller.dart';
 
 /// Bottom sheet detail & keputusan persetujuan void/refund untuk Pemilik.
 class ApprovalDetailSheet extends ConsumerStatefulWidget {
-  const ApprovalDetailSheet({
-    super.key,
-    required this.approval,
-  });
+  const ApprovalDetailSheet({super.key, required this.approval});
 
   final ApprovalRequest approval;
 
@@ -62,10 +59,7 @@ class _ApprovalDetailSheetState extends ConsumerState<ApprovalDetailSheet> {
         return KBadge.danger('Ditolak');
       case 'pending':
       default:
-        return const KBadge(
-          text: 'Menunggu',
-          variant: KBadgeVariant.secondary,
-        );
+        return const KBadge(text: 'Menunggu', variant: KBadgeVariant.secondary);
     }
   }
 

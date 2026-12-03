@@ -155,8 +155,7 @@ class VsActualTab extends ConsumerWidget {
               if (data.points.isEmpty) {
                 return const StateView.empty(
                   icon: Icons.show_chart_outlined,
-                  message:
-                      'Belum ada titik perbandingan lengkap pada rentang hari ini.',
+                  message: 'Belum ada titik perbandingan lengkap pada rentang hari ini.',
                 );
               }
 
@@ -251,8 +250,8 @@ class VsActualTab extends ConsumerWidget {
                                                 '$label: ${spot.y.toStringAsFixed(2)}',
                                                 AppTextStyles.captionBold
                                                     .copyWith(
-                                                  color: AppColors.field,
-                                                ),
+                                                      color: AppColors.field,
+                                                    ),
                                               );
                                             }).toList();
                                           },
@@ -275,9 +274,9 @@ class VsActualTab extends ConsumerWidget {
                                             reservedSize: 36,
                                             getTitlesWidget: (value, meta) =>
                                                 Text(
-                                              value.toStringAsFixed(0),
-                                              style: AppTextStyles.caption,
-                                            ),
+                                                  value.toStringAsFixed(0),
+                                                  style: AppTextStyles.caption,
+                                                ),
                                           ),
                                         ),
                                         bottomTitles: AxisTitles(
@@ -357,7 +356,10 @@ class VsActualTab extends ConsumerWidget {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(pt.computedOn, style: AppTextStyles.bodyBold),
+                              Text(
+                                pt.computedOn,
+                                style: AppTextStyles.bodyBold,
+                              ),
                               Text(
                                 'Model: ${pt.model}',
                                 style: AppTextStyles.caption,

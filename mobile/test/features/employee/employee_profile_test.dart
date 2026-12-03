@@ -29,7 +29,9 @@ class FakeEmployeeRepository extends EmployeeRepository {
       throw const ValidationException(
         message: 'Data kasir tidak valid.',
         fieldErrors: {
-          'username': ['Username hanya boleh huruf kecil, angka, titik, atau garis bawah.'],
+          'username': [
+            'Username hanya boleh huruf kecil, angka, titik, atau garis bawah.',
+          ],
         },
       );
     }
@@ -73,42 +75,45 @@ class FakeEmployeeRepository extends EmployeeRepository {
 }
 
 void main() {
-  test('parsing CashierModel, CashierPaySettingModel, dan BusinessModel dari JSON', () {
-    final cashier = CashierModel.fromJson({
-      'id': 5,
-      'business_id': 1,
-      'role': 'cashier',
-      'name': 'Budi',
-      'username': 'budi.kasir',
-      'is_active': true,
-      'must_change_pin': false,
-      'has_pin': true,
-    });
-    expect(cashier.id, 5);
-    expect(cashier.username, 'budi.kasir');
-    expect(cashier.isActive, isTrue);
+  test(
+    'parsing CashierModel, CashierPaySettingModel, dan BusinessModel dari JSON',
+    () {
+      final cashier = CashierModel.fromJson({
+        'id': 5,
+        'business_id': 1,
+        'role': 'cashier',
+        'name': 'Budi',
+        'username': 'budi.kasir',
+        'is_active': true,
+        'must_change_pin': false,
+        'has_pin': true,
+      });
+      expect(cashier.id, 5);
+      expect(cashier.username, 'budi.kasir');
+      expect(cashier.isActive, isTrue);
 
-    final pay = CashierPaySettingModel.fromJson({
-      'id': 8,
-      'user_id': 5,
-      'business_id': 1,
-      'hourly_rate': 15000,
-      'commission_pct': 2.5,
-      'effective_from': '2026-12-01T00:00:00Z',
-    });
-    expect(pay.hourlyRate, 15000);
-    expect(pay.commissionPct, 2.5);
-    expect(pay.effectiveFrom, isNotNull);
+      final pay = CashierPaySettingModel.fromJson({
+        'id': 8,
+        'user_id': 5,
+        'business_id': 1,
+        'hourly_rate': 15000,
+        'commission_pct': 2.5,
+        'effective_from': '2026-12-01T00:00:00Z',
+      });
+      expect(pay.hourlyRate, 15000);
+      expect(pay.commissionPct, 2.5);
+      expect(pay.effectiveFrom, isNotNull);
 
-    final business = BusinessModel.fromJson({
-      'id': 1,
-      'name': 'Toko Berkah',
-      'address': 'Jl. Merdeka 1',
-      'phone': '081234567890',
-    });
-    expect(business.name, 'Toko Berkah');
-    expect(business.address, 'Jl. Merdeka 1');
-  });
+      final business = BusinessModel.fromJson({
+        'id': 1,
+        'name': 'Toko Berkah',
+        'address': 'Jl. Merdeka 1',
+        'phone': '081234567890',
+      });
+      expect(business.name, 'Toko Berkah');
+      expect(business.address, 'Jl. Merdeka 1');
+    },
+  );
 
   test('createCashier melempar 422 per field dan PIN sementara hanya tersedia sekali di state', () async {
     final repo = FakeEmployeeRepository()..throw422OnCreate = true;
@@ -139,10 +144,16 @@ void main() {
       username: 'budi.kasir',
     );
     expect(pin, '654321');
-    expect(container.read(employeeListControllerProvider).value!.lastTempPin, '654321');
+    expect(
+      container.read(employeeListControllerProvider).value!.lastTempPin,
+      '654321',
+    );
 
     notifier.clearTempPin();
-    expect(container.read(employeeListControllerProvider).value!.lastTempPin, isNull);
+    expect(
+      container.read(employeeListControllerProvider).value!.lastTempPin,
+      isNull,
+    );
   });
 
   test('updatePaySetting memanggil PUT dengan body yang benar', () async {

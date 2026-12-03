@@ -15,10 +15,7 @@ import '../../data/models/supplier_model.dart';
 
 /// Form Bottom Sheet untuk Tambah / Edit Supplier (Dokumen 05 Bagian 5).
 class SupplierSheet extends ConsumerStatefulWidget {
-  const SupplierSheet({
-    super.key,
-    this.supplier,
-  });
+  const SupplierSheet({super.key, this.supplier});
 
   final SupplierModel? supplier;
 
@@ -51,7 +48,9 @@ class _SupplierSheetState extends ConsumerState<SupplierSheet> {
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.supplier?.name ?? '');
-    _phoneController = TextEditingController(text: widget.supplier?.phone ?? '');
+    _phoneController = TextEditingController(
+      text: widget.supplier?.phone ?? '',
+    );
     _leadTimeController = TextEditingController(
       text: widget.supplier?.leadTimeDays.toString() ?? '3',
     );
@@ -103,14 +102,18 @@ class _SupplierSheetState extends ConsumerState<SupplierSheet> {
 
     try {
       if (isEdit) {
-        await ref.read(supplierControllerProvider.notifier).updateSupplier(
+        await ref
+            .read(supplierControllerProvider.notifier)
+            .updateSupplier(
               widget.supplier!.id,
               name: name,
               phone: phone.isNotEmpty ? phone : null,
               leadTimeDays: leadTimeDays,
             );
       } else {
-        await ref.read(supplierControllerProvider.notifier).createSupplier(
+        await ref
+            .read(supplierControllerProvider.notifier)
+            .createSupplier(
               name: name,
               phone: phone.isNotEmpty ? phone : null,
               leadTimeDays: leadTimeDays,
@@ -125,18 +128,24 @@ class _SupplierSheetState extends ConsumerState<SupplierSheet> {
         _nameError = e.firstErrorFor('name');
         _phoneError = e.firstErrorFor('phone');
         _leadTimeError = e.firstErrorFor('lead_time_days');
-        if (_nameError == null && _phoneError == null && _leadTimeError == null) {
+        if (_nameError == null &&
+            _phoneError == null &&
+            _leadTimeError == null) {
           _generalError = e.message;
         }
       });
     } on ConflictException catch (e) {
-      setState(() => _generalError = e.message.isNotEmpty
-          ? e.message
-          : 'Supplier tidak dapat diproses karena konflik data.');
+      setState(
+        () => _generalError = e.message.isNotEmpty
+            ? e.message
+            : 'Supplier tidak dapat diproses karena konflik data.',
+      );
     } on ApiException catch (e) {
       setState(() => _generalError = e.message);
     } catch (_) {
-      setState(() => _generalError = 'Terjadi kesalahan. Silakan coba kembali.');
+      setState(
+        () => _generalError = 'Terjadi kesalahan. Silakan coba kembali.',
+      );
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -165,15 +174,14 @@ class _SupplierSheetState extends ConsumerState<SupplierSheet> {
       } on ConflictException catch (e) {
         setState(() {
           _isLoading = false;
-          _generalError = e.message.isNotEmpty
-              ? e.message
-              : 'Supplier tidak dapat dihapus karena masih digunakan oleh produk.';
+          _generalError = e.message.isNotEmpty ? e.message : 'Supplier tidak dapat dihapus karena masih digunakan oleh produk.';
         });
       } catch (e) {
         setState(() {
           _isLoading = false;
-          _generalError =
-              e is ApiException ? e.message : 'Gagal menghapus supplier.';
+          _generalError = e is ApiException
+              ? e.message
+              : 'Gagal menghapus supplier.';
         });
       }
     }
@@ -190,7 +198,11 @@ class _SupplierSheetState extends ConsumerState<SupplierSheet> {
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Row(
               children: [
-                const Icon(Icons.error_outline, color: AppColors.danger, size: 20),
+                const Icon(
+                  Icons.error_outline,
+                  color: AppColors.danger,
+                  size: 20,
+                ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
@@ -237,7 +249,11 @@ class _SupplierSheetState extends ConsumerState<SupplierSheet> {
         if (isEdit) ...[
           const SizedBox(height: AppSpacing.xs),
           TextButton.icon(
-            icon: const Icon(Icons.delete_outline, color: AppColors.danger, size: 18),
+            icon: const Icon(
+              Icons.delete_outline,
+              color: AppColors.danger,
+              size: 18,
+            ),
             label: const Text(
               'Hapus Supplier',
               style: TextStyle(color: AppColors.danger),

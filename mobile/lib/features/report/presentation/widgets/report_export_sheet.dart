@@ -14,10 +14,7 @@ enum ReportExportTarget { summary, productsSold }
 
 /// Bottom sheet pilihan ekspor PDF atau CSV pada tab Penjualan dan Produk.
 class ReportExportSheet extends ConsumerWidget {
-  const ReportExportSheet({
-    super.key,
-    required this.target,
-  });
+  const ReportExportSheet({super.key, required this.target});
 
   final ReportExportTarget target;
 
@@ -98,9 +95,7 @@ class ReportExportSheet extends ConsumerWidget {
           icon: Icons.picture_as_pdf_outlined,
           variant: KButtonVariant.secondary,
           isLoading: isLoading,
-          onPressed: isLoading
-              ? null
-              : () => _runExport(context, ref, 'pdf'),
+          onPressed: isLoading ? null : () => _runExport(context, ref, 'pdf'),
         ),
         const SizedBox(height: AppSpacing.sm),
         KButton(
@@ -108,9 +103,7 @@ class ReportExportSheet extends ConsumerWidget {
           icon: Icons.table_chart_outlined,
           variant: KButtonVariant.secondary,
           isLoading: isLoading,
-          onPressed: isLoading
-              ? null
-              : () => _runExport(context, ref, 'csv'),
+          onPressed: isLoading ? null : () => _runExport(context, ref, 'csv'),
         ),
       ],
     );

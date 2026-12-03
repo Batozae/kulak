@@ -75,9 +75,8 @@ class SalesReportTab extends ConsumerWidget {
             _TrendSection(
               trendAsync: trendAsync,
               granularity: granularity,
-              onGranularityChanged: (g) => ref
-                  .read(trendGranularityProvider.notifier)
-                  .setGranularity(g),
+              onGranularityChanged: (g) =>
+                  ref.read(trendGranularityProvider.notifier).setGranularity(g),
               onRetry: () => ref.invalidate(salesTrendProvider),
             ),
           ],
@@ -116,10 +115,7 @@ class SalesReportTab extends ConsumerWidget {
 }
 
 class _KpiSection extends StatelessWidget {
-  const _KpiSection({
-    required this.summary,
-    required this.comparison,
-  });
+  const _KpiSection({required this.summary, required this.comparison});
 
   final ReportSummaryModel summary;
   final ReportComparisonModel comparison;
@@ -164,10 +160,7 @@ class _KpiSection extends StatelessWidget {
     );
     final card4 = _KpiCard(
       label: 'Transaksi Selesai',
-      value: Text(
-        '${summary.transactions}',
-        style: AppTextStyles.sectionTitle,
-      ),
+      value: Text('${summary.transactions}', style: AppTextStyles.sectionTitle),
       trailing: _deltaBadge('transactions'),
     );
 
@@ -194,7 +187,10 @@ class _KpiSection extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
             children: [
-              _MoneyRow(label: 'Penjualan Kotor (Gross)', amount: summary.grossSales),
+              _MoneyRow(
+                label: 'Penjualan Kotor (Gross)',
+                amount: summary.grossSales,
+              ),
               const SizedBox(height: AppSpacing.xs),
               _MoneyRow(
                 label: 'Total Refund/Void',
@@ -230,11 +226,7 @@ class _KpiSection extends StatelessWidget {
 }
 
 class _KpiCard extends StatelessWidget {
-  const _KpiCard({
-    required this.label,
-    required this.value,
-    this.trailing,
-  });
+  const _KpiCard({required this.label, required this.value, this.trailing});
 
   final String label;
   final Widget value;
@@ -271,11 +263,7 @@ class _KpiCard extends StatelessWidget {
 }
 
 class _MoneyRow extends StatelessWidget {
-  const _MoneyRow({
-    required this.label,
-    required this.amount,
-    this.color,
-  });
+  const _MoneyRow({required this.label, required this.amount, this.color});
 
   final String label;
   final int amount;
@@ -344,7 +332,10 @@ class _TrendSection extends StatelessWidget {
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.xs,
             children: [
-              const Text('Tren Penjualan Bersih', style: AppTextStyles.sectionTitle),
+              const Text(
+                'Tren Penjualan Bersih',
+                style: AppTextStyles.sectionTitle,
+              ),
               Wrap(
                 spacing: AppSpacing.xs,
                 children: [
@@ -356,7 +347,9 @@ class _TrendSection extends StatelessWidget {
                     ChoiceChip(
                       label: Text(opt.label),
                       selected: granularity == opt.value,
-                      selectedColor: AppColors.secondary.withValues(alpha: 0.14),
+                      selectedColor: AppColors.secondary.withValues(
+                        alpha: 0.14,
+                      ),
                       backgroundColor: AppColors.background,
                       side: BorderSide(
                         color: granularity == opt.value
@@ -429,8 +422,8 @@ class _TrendSection extends StatelessWidget {
                                     final idx = spot.x.toInt();
                                     final label =
                                         (idx >= 0 && idx < points.length)
-                                            ? points[idx].bucket
-                                            : '';
+                                        ? points[idx].bucket
+                                        : '';
                                     return LineTooltipItem(
                                       '$label\n${formatRupiah(spot.y.round())}',
                                       AppTextStyles.captionBold.copyWith(
@@ -527,11 +520,13 @@ class _ByCategorySection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('Penjualan per Kategori', style: AppTextStyles.sectionTitle),
+          const Text(
+            'Penjualan per Kategori',
+            style: AppTextStyles.sectionTitle,
+          ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            byCategory.note ??
-                'Catatan: jumlah kategori dapat sedikit melebihi net_sales karena diskon transaksi tidak dialokasikan ke item.',
+            byCategory.note ?? 'Catatan: jumlah kategori dapat sedikit melebihi net_sales karena diskon transaksi tidak dialokasikan ke item.',
             style: AppTextStyles.caption,
           ),
           const SizedBox(height: AppSpacing.md),

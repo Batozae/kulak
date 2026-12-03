@@ -142,11 +142,7 @@ class CatalogApi {
   }) async {
     final response = await _dio.put(
       '/suppliers/$id',
-      data: {
-        'name': name,
-        'phone': phone,
-        'lead_time_days': ?leadTimeDays,
-      },
+      data: {'name': name, 'phone': phone, 'lead_time_days': ?leadTimeDays},
     );
     final body = response.data as Map<String, dynamic>;
     return SupplierModel.fromJson(body['data'] as Map<String, dynamic>);

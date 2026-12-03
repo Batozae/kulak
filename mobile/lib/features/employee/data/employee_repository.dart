@@ -129,11 +129,7 @@ class EmployeeRepository {
     int? userId,
   }) async {
     try {
-      return await _api.getAttendanceReport(
-        from: from,
-        to: to,
-        userId: userId,
-      );
+      return await _api.getAttendanceReport(from: from, to: to, userId: userId);
     } catch (e) {
       _handleError(e);
     }

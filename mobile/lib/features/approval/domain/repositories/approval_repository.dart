@@ -10,17 +10,9 @@ abstract class ApprovalRepository {
   });
 
   Future<
-    ({
-      List<ApprovalRequest> items,
-      int currentPage,
-      int lastPage,
-      int total,
-    })
+    ({List<ApprovalRequest> items, int currentPage, int lastPage, int total})
   >
-  getApprovals({
-    String? status,
-    int page = 1,
-  });
+  getApprovals({String? status, int page = 1});
 
   Future<ApprovalRequest> approve(int id, {String? note});
 

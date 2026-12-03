@@ -15,10 +15,7 @@ import '../../data/models/category_model.dart';
 
 /// Form Bottom Sheet untuk Tambah / Edit Kategori (Dokumen 05 Bagian 5).
 class CategorySheet extends ConsumerStatefulWidget {
-  const CategorySheet({
-    super.key,
-    this.category,
-  });
+  const CategorySheet({super.key, this.category});
 
   final CategoryModel? category;
 
@@ -92,13 +89,17 @@ class _CategorySheetState extends ConsumerState<CategorySheet> {
         }
       });
     } on ConflictException catch (e) {
-      setState(() => _generalError = e.message.isNotEmpty
-          ? e.message
-          : 'Kategori tidak dapat diproses karena konflik data.');
+      setState(
+        () => _generalError = e.message.isNotEmpty
+            ? e.message
+            : 'Kategori tidak dapat diproses karena konflik data.',
+      );
     } on ApiException catch (e) {
       setState(() => _generalError = e.message);
     } catch (_) {
-      setState(() => _generalError = 'Terjadi kesalahan. Silakan coba kembali.');
+      setState(
+        () => _generalError = 'Terjadi kesalahan. Silakan coba kembali.',
+      );
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -127,15 +128,14 @@ class _CategorySheetState extends ConsumerState<CategorySheet> {
       } on ConflictException catch (e) {
         setState(() {
           _isLoading = false;
-          _generalError = e.message.isNotEmpty
-              ? e.message
-              : 'Kategori tidak dapat dihapus karena masih digunakan oleh produk.';
+          _generalError = e.message.isNotEmpty ? e.message : 'Kategori tidak dapat dihapus karena masih digunakan oleh produk.';
         });
       } catch (e) {
         setState(() {
           _isLoading = false;
-          _generalError =
-              e is ApiException ? e.message : 'Gagal menghapus kategori.';
+          _generalError = e is ApiException
+              ? e.message
+              : 'Gagal menghapus kategori.';
         });
       }
     }
@@ -152,7 +152,11 @@ class _CategorySheetState extends ConsumerState<CategorySheet> {
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Row(
               children: [
-                const Icon(Icons.error_outline, color: AppColors.danger, size: 20),
+                const Icon(
+                  Icons.error_outline,
+                  color: AppColors.danger,
+                  size: 20,
+                ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
@@ -183,7 +187,11 @@ class _CategorySheetState extends ConsumerState<CategorySheet> {
         if (isEdit) ...[
           const SizedBox(height: AppSpacing.xs),
           TextButton.icon(
-            icon: const Icon(Icons.delete_outline, color: AppColors.danger, size: 18),
+            icon: const Icon(
+              Icons.delete_outline,
+              color: AppColors.danger,
+              size: 18,
+            ),
             label: const Text(
               'Hapus Kategori',
               style: TextStyle(color: AppColors.danger),

@@ -43,7 +43,10 @@ class VoidsReportTab extends ConsumerWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Total Retur/Void', style: AppTextStyles.caption),
+                      const Text(
+                        'Total Retur/Void',
+                        style: AppTextStyles.caption,
+                      ),
                       Text(
                         '${data.totalCount} kasus (${data.rejectedCount} ditolak)',
                         style: AppTextStyles.bodyBold,

@@ -18,10 +18,7 @@ class PredictionSupplier {
   final int id;
   final String name;
 
-  const PredictionSupplier({
-    required this.id,
-    required this.name,
-  });
+  const PredictionSupplier({required this.id, required this.name});
 }
 
 /// Entitas prediksi stok & saran belanja (02 §4 & PredictionResource).
@@ -140,10 +137,7 @@ class AccuracySummary {
   final List<AccuracyItem> items;
   final double? avgWape;
 
-  const AccuracySummary({
-    this.items = const [],
-    this.avgWape,
-  });
+  const AccuracySummary({this.items = const [], this.avgWape});
 }
 
 /// Ringkasan hasil pembuatan draf faktur dari saran belanja.

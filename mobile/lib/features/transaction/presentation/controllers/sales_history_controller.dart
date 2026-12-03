@@ -64,12 +64,7 @@ class SalesHistoryController extends AsyncNotifier<SalesHistoryState> {
   @override
   Future<SalesHistoryState> build() async {
     final today = DateTime.now();
-    return _fetch(
-      page: 1,
-      fromDate: today,
-      toDate: today,
-      statusFilter: null,
-    );
+    return _fetch(page: 1, fromDate: today, toDate: today, statusFilter: null);
   }
 
   Future<SalesHistoryState> _fetch({
@@ -132,12 +127,7 @@ class SalesHistoryController extends AsyncNotifier<SalesHistoryState> {
 
     state = const AsyncLoading();
     state = await AsyncValue.guard(
-      () => _fetch(
-        page: 1,
-        fromDate: from,
-        toDate: to,
-        statusFilter: status,
-      ),
+      () => _fetch(page: 1, fromDate: from, toDate: to, statusFilter: status),
     );
   }
 

@@ -1,4 +1,5 @@
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
@@ -29,7 +30,8 @@ class GlassContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveRadius = borderRadius ?? BorderRadius.circular(AppSpacing.radiusSheet);
+    final effectiveRadius =
+        borderRadius ?? BorderRadius.circular(AppSpacing.radiusSheet);
 
     if (!blur) {
       return Container(

@@ -124,10 +124,7 @@ class PromoFormController extends Notifier<PromoFormState> {
       );
       return false;
     } on ApiException catch (e) {
-      state = PromoFormState(
-        isSubmitting: false,
-        generalError: e.message,
-      );
+      state = PromoFormState(isSubmitting: false, generalError: e.message);
       return false;
     } catch (e) {
       state = PromoFormState(

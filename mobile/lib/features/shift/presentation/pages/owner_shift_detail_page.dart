@@ -19,24 +19,22 @@ import '../../domain/entities/shift_entity.dart';
 import '../controllers/owner_shift_controller.dart';
 import '../widgets/force_close_dialog.dart';
 
-final shiftDetailProvider =
-    FutureProvider.autoDispose.family<ShiftEntity, int>((ref, id) async {
-  final repo = ref.watch(shiftRepositoryProvider);
-  return await repo.getShiftDetail(id);
-});
+final shiftDetailProvider = FutureProvider.autoDispose.family<ShiftEntity, int>(
+  (ref, id) async {
+    final repo = ref.watch(shiftRepositoryProvider);
+    return await repo.getShiftDetail(id);
+  },
+);
 
-final shiftMovementsProvider =
-    FutureProvider.autoDispose.family<List<CashMovementEntity>, int>((ref, id) async {
-  final repo = ref.watch(shiftRepositoryProvider);
-  return await repo.getCashMovements(id);
-});
+final shiftMovementsProvider = FutureProvider.autoDispose
+    .family<List<CashMovementEntity>, int>((ref, id) async {
+      final repo = ref.watch(shiftRepositoryProvider);
+      return await repo.getCashMovements(id);
+    });
 
 /// Halaman Rincian Shift untuk Pemilik Usaha (Dokumen 05 Bagian 4 & Dokumen 02 Bagian 4).
 class OwnerShiftDetailPage extends ConsumerWidget {
-  const OwnerShiftDetailPage({
-    super.key,
-    required this.shiftId,
-  });
+  const OwnerShiftDetailPage({super.key, required this.shiftId});
 
   final int shiftId;
 
@@ -63,7 +61,9 @@ class OwnerShiftDetailPage extends ConsumerWidget {
     if (result == null || !context.mounted) return;
 
     try {
-      await ref.read(ownerShiftControllerProvider.notifier).forceCloseShift(
+      await ref
+          .read(ownerShiftControllerProvider.notifier)
+          .forceCloseShift(
             shiftId,
             closeNote: result.closeNote,
             countedCash: result.countedCash,
@@ -116,9 +116,12 @@ class OwnerShiftDetailPage extends ConsumerWidget {
         ],
       ),
       body: shiftAsync.when(
-        loading: () => const StateView.loading(message: 'Memuat rincian shift...'),
+        loading: () =>
+            const StateView.loading(message: 'Memuat rincian shift...'),
         error: (err, _) => StateView.error(
-          message: err is ApiException ? err.message : 'Gagal memuat detail shift.',
+          message: err is ApiException
+              ? err.message
+              : 'Gagal memuat detail shift.',
           onRetry: () => ref.invalidate(shiftDetailProvider(shiftId)),
         ),
         data: (shift) {
@@ -134,7 +137,10 @@ class OwnerShiftDetailPage extends ConsumerWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Informasi Sesi Shift', style: AppTextStyles.sectionTitle),
+                        Text(
+                          'Informasi Sesi Shift',
+                          style: AppTextStyles.sectionTitle,
+                        ),
                         _buildStatusBadge(shift.status),
                       ],
                     ),
@@ -145,12 +151,16 @@ class OwnerShiftDetailPage extends ConsumerWidget {
                     const SizedBox(height: AppSpacing.xs),
                     _buildRow(
                       'Waktu Buka',
-                      shift.openedAt != null ? formatDateTime(shift.openedAt!) : '-',
+                      shift.openedAt != null
+                          ? formatDateTime(shift.openedAt!)
+                          : '-',
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     _buildRow(
                       'Waktu Tutup',
-                      shift.closedAt != null ? formatDateTime(shift.closedAt!) : '(Masih aktif)',
+                      shift.closedAt != null
+                          ? formatDateTime(shift.closedAt!)
+                          : '(Masih aktif)',
                     ),
                     if (shift.closedBy != null) ...[
                       const SizedBox(height: AppSpacing.xs),
@@ -167,25 +177,40 @@ class OwnerShiftDetailPage extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Rekonsiliasi Kas', style: AppTextStyles.sectionTitle),
+                    const Text(
+                      'Rekonsiliasi Kas',
+                      style: AppTextStyles.sectionTitle,
+                    ),
                     const SizedBox(height: AppSpacing.md),
                     const Divider(height: 1),
                     const SizedBox(height: AppSpacing.md),
-                    _buildRow('Modal Kas Awal', formatRupiah(shift.openingCash)),
+                    _buildRow(
+                      'Modal Kas Awal',
+                      formatRupiah(shift.openingCash),
+                    ),
                     if (shift.expectedCash != null) ...[
                       const SizedBox(height: AppSpacing.xs),
-                      _buildRow('Saldo Diharapkan (Sistem)', formatRupiah(shift.expectedCash!)),
+                      _buildRow(
+                        'Saldo Diharapkan (Sistem)',
+                        formatRupiah(shift.expectedCash!),
+                      ),
                     ],
                     if (shift.countedCash != null) ...[
                       const SizedBox(height: AppSpacing.xs),
-                      _buildRow('Uang Fisik Dihitung', formatRupiah(shift.countedCash!)),
+                      _buildRow(
+                        'Uang Fisik Dihitung',
+                        formatRupiah(shift.countedCash!),
+                      ),
                     ],
                     if (shift.difference != null) ...[
                       const Divider(height: AppSpacing.lg),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Selisih Kas', style: AppTextStyles.bodyBold),
+                          const Text(
+                            'Selisih Kas',
+                            style: AppTextStyles.bodyBold,
+                          ),
                           Row(
                             children: [
                               MoneyText(
@@ -194,15 +219,18 @@ class OwnerShiftDetailPage extends ConsumerWidget {
                                   color: shift.difference == 0
                                       ? AppColors.success
                                       : (shift.difference! > 0
-                                          ? AppColors.secondary
-                                          : AppColors.danger),
+                                            ? AppColors.secondary
+                                            : AppColors.danger),
                                 ),
                               ),
                               const SizedBox(width: AppSpacing.xs),
                               if (shift.difference == 0)
                                 KBadge.success('Pas')
                               else if (shift.difference! > 0)
-                                KBadge(text: 'Lebih', variant: KBadgeVariant.secondary)
+                                KBadge(
+                                  text: 'Lebih',
+                                  variant: KBadgeVariant.secondary,
+                                )
                               else
                                 KBadge.danger('Kurang'),
                             ],
@@ -210,9 +238,13 @@ class OwnerShiftDetailPage extends ConsumerWidget {
                         ],
                       ),
                     ],
-                    if (shift.closeNote != null && shift.closeNote!.isNotEmpty) ...[
+                    if (shift.closeNote != null &&
+                        shift.closeNote!.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.md),
-                      const Text('Catatan Penutupan:', style: AppTextStyles.caption),
+                      const Text(
+                        'Catatan Penutupan:',
+                        style: AppTextStyles.caption,
+                      ),
                       const SizedBox(height: 2),
                       Text(shift.closeNote!, style: AppTextStyles.body),
                     ],
@@ -233,7 +265,10 @@ class OwnerShiftDetailPage extends ConsumerWidget {
               ],
 
               // Seksi Daftar Mutasi Kas
-              const Text('Daftar Mutasi Kas Shift Ini', style: AppTextStyles.sectionTitle),
+              const Text(
+                'Daftar Mutasi Kas Shift Ini',
+                style: AppTextStyles.sectionTitle,
+              ),
               const SizedBox(height: AppSpacing.sm),
 
               movementsAsync.when(
@@ -242,8 +277,11 @@ class OwnerShiftDetailPage extends ConsumerWidget {
                   child: Center(child: CircularProgressIndicator()),
                 ),
                 error: (err, _) => StateView.error(
-                  message: err is ApiException ? err.message : 'Gagal memuat mutasi kas.',
-                  onRetry: () => ref.invalidate(shiftMovementsProvider(shiftId)),
+                  message: err is ApiException
+                      ? err.message
+                      : 'Gagal memuat mutasi kas.',
+                  onRetry: () =>
+                      ref.invalidate(shiftMovementsProvider(shiftId)),
                 ),
                 data: (movements) {
                   if (movements.isEmpty) {
@@ -257,7 +295,8 @@ class OwnerShiftDetailPage extends ConsumerWidget {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: movements.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+                    separatorBuilder: (_, _) =>
+                        const SizedBox(height: AppSpacing.sm),
                     itemBuilder: (context, index) {
                       final m = movements[index];
                       return KCard(
@@ -287,13 +326,21 @@ class OwnerShiftDetailPage extends ConsumerWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(m.typeLabel, style: AppTextStyles.bodyBold),
+                                  Text(
+                                    m.typeLabel,
+                                    style: AppTextStyles.bodyBold,
+                                  ),
                                   if (m.reason != null && m.reason!.isNotEmpty)
-                                    Text(m.reason!, style: AppTextStyles.caption),
+                                    Text(
+                                      m.reason!,
+                                      style: AppTextStyles.caption,
+                                    ),
                                   if (m.createdAt != null)
                                     Text(
                                       formatDateTime(m.createdAt!),
-                                      style: AppTextStyles.caption.copyWith(fontSize: 10),
+                                      style: AppTextStyles.caption.copyWith(
+                                        fontSize: 10,
+                                      ),
                                     ),
                                 ],
                               ),

@@ -59,10 +59,7 @@ class _CustomersPageState extends ConsumerState<CustomersPage>
       ),
       body: TabBarView(
         controller: _tabController,
-        children: const [
-          _CustomerListTab(),
-          CustomerReportTab(),
-        ],
+        children: const [_CustomerListTab(), CustomerReportTab()],
       ),
     );
   }

@@ -242,24 +242,26 @@ void main() {
   });
 
   group('Customer report sorting', () {
-    test('changing sort to transactions passes sort=transactions to repository',
-        () async {
-      final repo = _FakeCatalogRepository();
-      final container = ProviderContainer(
-        overrides: [catalogRepositoryProvider.overrideWithValue(repo)],
-      );
-      addTearDown(container.dispose);
+    test(
+      'changing sort to transactions passes sort=transactions to repository',
+      () async {
+        final repo = _FakeCatalogRepository();
+        final container = ProviderContainer(
+          overrides: [catalogRepositoryProvider.overrideWithValue(repo)],
+        );
+        addTearDown(container.dispose);
 
-      await container.read(customerReportProvider.future);
-      expect(repo.lastCustomersReportSort, 'spend');
+        await container.read(customerReportProvider.future);
+        expect(repo.lastCustomersReportSort, 'spend');
 
-      container
-          .read(customerReportSortProvider.notifier)
-          .setSort('transactions');
-      final res = await container.read(customerReportProvider.future);
+        container
+            .read(customerReportSortProvider.notifier)
+            .setSort('transactions');
+        final res = await container.read(customerReportProvider.future);
 
-      expect(repo.lastCustomersReportSort, 'transactions');
-      expect(res.sort, 'transactions');
-    });
+        expect(repo.lastCustomersReportSort, 'transactions');
+        expect(res.sort, 'transactions');
+      },
+    );
   });
 }

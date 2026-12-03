@@ -98,7 +98,8 @@ class ShiftRepositoryImpl implements ShiftRepository {
   }
 
   @override
-  Future<({List<ShiftEntity> items, int currentPage, int lastPage, int total})> getShifts({
+  Future<({List<ShiftEntity> items, int currentPage, int lastPage, int total})>
+  getShifts({
     int? userId,
     String? status,
     String? from,

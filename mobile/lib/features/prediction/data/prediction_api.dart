@@ -9,12 +9,7 @@ class PredictionApi {
   const PredictionApi(this._dio);
 
   Future<
-    ({
-      List<PredictionModel> items,
-      int currentPage,
-      int lastPage,
-      int total,
-    })
+    ({List<PredictionModel> items, int currentPage, int lastPage, int total})
   >
   getPredictions({
     bool? needsRestock,
@@ -51,9 +46,7 @@ class PredictionApi {
   Future<PredictionDetailModel> getPredictionDetail(int productId) async {
     final response = await _dio.get('/predictions/$productId');
     final body = response.data as Map<String, dynamic>;
-    return PredictionDetailModel.fromJson(
-      body['data'] as Map<String, dynamic>,
-    );
+    return PredictionDetailModel.fromJson(body['data'] as Map<String, dynamic>);
   }
 
   Future<List<VsActualPointModel>> getVsActual({

@@ -4,12 +4,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 
-enum KBadgeVariant {
-  success,
-  danger,
-  secondary,
-  neutral,
-}
+enum KBadgeVariant { success, danger, secondary, neutral }
 
 /// Lencana status Kulak (Dokumen 05_FRONTEND Bagian 5.1 & 5.5).
 /// Digunakan untuk indikator stok, status transaksi, dan promo/diskon (tanpa warna amber).
@@ -121,10 +116,7 @@ class KBadge extends StatelessWidget {
           ],
           Text(
             text,
-            style: AppTextStyles.captionBold.copyWith(
-              color: fg,
-              fontSize: 11,
-            ),
+            style: AppTextStyles.captionBold.copyWith(color: fg, fontSize: 11),
           ),
         ],
       ),

@@ -5,10 +5,7 @@ class AuthResponseDto {
   final String token;
   final UserDto user;
 
-  const AuthResponseDto({
-    required this.token,
-    required this.user,
-  });
+  const AuthResponseDto({required this.token, required this.user});
 
   factory AuthResponseDto.fromJson(Map<String, dynamic> json) {
     final data = json['data'] as Map<String, dynamic>? ?? json;

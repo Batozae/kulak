@@ -103,7 +103,9 @@ class _StockAdjustmentSheetState extends ConsumerState<StockAdjustmentSheet> {
         _productError = e.firstErrorFor('product_id');
         _qtyError = e.firstErrorFor('qty');
         _reasonError = e.firstErrorFor('reason');
-        if (_productError == null && _qtyError == null && _reasonError == null) {
+        if (_productError == null &&
+            _qtyError == null &&
+            _reasonError == null) {
           _generalError = e.message;
         }
       });

@@ -72,7 +72,10 @@ void main() {
         'Format email salah.',
       ]);
       expect(validation.firstErrorFor('email'), 'Email wajib diisi.');
-      expect(validation.firstErrorFor('password'), 'Kata sandi minimal 8 karakter.');
+      expect(
+        validation.firstErrorFor('password'),
+        'Kata sandi minimal 8 karakter.',
+      );
     });
 
     test('memetakan connection timeout menjadi NetworkException', () {
@@ -86,25 +89,28 @@ void main() {
       expect(exception, isA<NetworkException>());
     });
 
-    test('memetakan status 403 pin_change_required menjadi ForbiddenException', () {
-      final dioException = DioException(
-        requestOptions: RequestOptions(path: '/sales'),
-        response: Response(
+    test(
+      'memetakan status 403 pin_change_required menjadi ForbiddenException',
+      () {
+        final dioException = DioException(
           requestOptions: RequestOptions(path: '/sales'),
-          statusCode: 403,
-          data: {
-            'message': 'Wajib ganti PIN terlebih dahulu.',
-            'code': 'pin_change_required',
-          },
-        ),
-      );
+          response: Response(
+            requestOptions: RequestOptions(path: '/sales'),
+            statusCode: 403,
+            data: {
+              'message': 'Wajib ganti PIN terlebih dahulu.',
+              'code': 'pin_change_required',
+            },
+          ),
+        );
 
-      final exception = ApiException.fromDioException(dioException);
+        final exception = ApiException.fromDioException(dioException);
 
-      expect(exception, isA<ForbiddenException>());
-      final forbidden = exception as ForbiddenException;
-      expect(forbidden.isPinChangeRequired, isTrue);
-    });
+        expect(exception, isA<ForbiddenException>());
+        final forbidden = exception as ForbiddenException;
+        expect(forbidden.isPinChangeRequired, isTrue);
+      },
+    );
 
     test('memetakan status 429 throttle menjadi RateLimitException', () {
       final dioException = DioException(
@@ -119,7 +125,10 @@ void main() {
       final exception = ApiException.fromDioException(dioException);
 
       expect(exception, isA<RateLimitException>());
-      expect(exception.message, 'Terlalu banyak percobaan, coba lagi beberapa saat.');
+      expect(
+        exception.message,
+        'Terlalu banyak percobaan, coba lagi beberapa saat.',
+      );
     });
   });
 }

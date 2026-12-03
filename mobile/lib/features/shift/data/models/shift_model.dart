@@ -24,15 +24,21 @@ class ShiftModel extends ShiftEntity {
   factory ShiftModel.fromJson(Map<String, dynamic> json) {
     ShiftSummaryModel? summary;
     if (json['summary'] is Map<String, dynamic>) {
-      summary = ShiftSummaryModel.fromJson(json['summary'] as Map<String, dynamic>);
+      summary = ShiftSummaryModel.fromJson(
+        json['summary'] as Map<String, dynamic>,
+      );
     }
 
     return ShiftModel(
       id: (json['id'] as num).toInt(),
       businessId: (json['business_id'] as num?)?.toInt() ?? 0,
       userId: (json['user_id'] as num?)?.toInt() ?? 0,
-      openedAt: json['opened_at'] != null ? DateTime.tryParse(json['opened_at'].toString()) : null,
-      closedAt: json['closed_at'] != null ? DateTime.tryParse(json['closed_at'].toString()) : null,
+      openedAt: json['opened_at'] != null
+          ? DateTime.tryParse(json['opened_at'].toString())
+          : null,
+      closedAt: json['closed_at'] != null
+          ? DateTime.tryParse(json['closed_at'].toString())
+          : null,
       openingCash: (json['opening_cash'] as num?)?.toInt() ?? 0,
       expectedCash: (json['expected_cash'] as num?)?.toInt(),
       countedCash: (json['counted_cash'] as num?)?.toInt(),
@@ -41,8 +47,12 @@ class ShiftModel extends ShiftEntity {
       closedBy: (json['closed_by'] as num?)?.toInt(),
       closeNote: json['close_note'] as String?,
       summary: summary,
-      createdAt: json['created_at'] != null ? DateTime.tryParse(json['created_at'].toString()) : null,
-      updatedAt: json['updated_at'] != null ? DateTime.tryParse(json['updated_at'].toString()) : null,
+      createdAt: json['created_at'] != null
+          ? DateTime.tryParse(json['created_at'].toString())
+          : null,
+      updatedAt: json['updated_at'] != null
+          ? DateTime.tryParse(json['updated_at'].toString())
+          : null,
     );
   }
 

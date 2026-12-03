@@ -75,8 +75,10 @@ class FakePredictionRepository implements PredictionRepository {
       throw UnimplementedError();
 
   @override
-  Future<List<VsActualPoint>> getVsActual({int? productId, int days = 14}) async =>
-      const [];
+  Future<List<VsActualPoint>> getVsActual({
+    int? productId,
+    int days = 14,
+  }) async => const [];
 
   @override
   Future<int> recompute() async => 1;

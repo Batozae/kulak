@@ -25,10 +25,7 @@ class KCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget cardContent = Padding(
-      padding: padding,
-      child: child,
-    );
+    Widget cardContent = Padding(padding: padding, child: child);
 
     if (onTap != null) {
       cardContent = InkWell(

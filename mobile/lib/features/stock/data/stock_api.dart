@@ -117,18 +117,9 @@ class StockApi {
   }
 
   Future<
-    ({
-      List<StockMovementModel> items,
-      int currentPage,
-      int lastPage,
-      int total,
-    })
+    ({List<StockMovementModel> items, int currentPage, int lastPage, int total})
   >
-  getStockMovements({
-    int? productId,
-    String? type,
-    int page = 1,
-  }) async {
+  getStockMovements({int? productId, String? type, int page = 1}) async {
     final queryParams = <String, dynamic>{
       'page': page,
       'product_id': ?productId,
@@ -161,23 +152,14 @@ class StockApi {
   }) async {
     final response = await _dio.post(
       '/stock/adjustments',
-      data: {
-        'product_id': productId,
-        'qty': qty,
-        'reason': reason.trim(),
-      },
+      data: {'product_id': productId, 'qty': qty, 'reason': reason.trim()},
     );
     final body = response.data as Map<String, dynamic>;
     return StockMovementModel.fromJson(body['data'] as Map<String, dynamic>);
   }
 
   Future<
-    ({
-      List<StockOpnameModel> items,
-      int currentPage,
-      int lastPage,
-      int total,
-    })
+    ({List<StockOpnameModel> items, int currentPage, int lastPage, int total})
   >
   getOpnames({int page = 1}) async {
     final response = await _dio.get(

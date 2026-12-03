@@ -32,7 +32,8 @@ final dioProvider = Provider<Dio>((ref) {
       onRequest: (options, handler) async {
         // Ambil token dari sessionProvider atau fallback tokenStorage
         final sessionToken = ref.read(sessionProvider)?.token;
-        final token = sessionToken ?? await ref.read(tokenStorageProvider).read();
+        final token =
+            sessionToken ?? await ref.read(tokenStorageProvider).read();
 
         if (token != null && token.isNotEmpty) {
           options.headers['Authorization'] = 'Bearer $token';

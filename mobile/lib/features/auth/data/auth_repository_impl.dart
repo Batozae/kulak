@@ -94,9 +94,7 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<String> resendOtp({
-    required String email,
-  }) async {
+  Future<String> resendOtp({required String email}) async {
     try {
       return await _api.resendOtp(email: email);
     } catch (e) {

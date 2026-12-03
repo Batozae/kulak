@@ -153,12 +153,7 @@ class ReportApi {
   }) async {
     final res = await _dio.get<List<int>>(
       '/reports/products-sold/export',
-      queryParameters: {
-        'format': format,
-        'from': from,
-        'to': to,
-        'sort': sort,
-      },
+      queryParameters: {'format': format, 'from': from, 'to': to, 'sort': sort},
       options: Options(responseType: ResponseType.bytes),
     );
     return (

@@ -19,10 +19,7 @@ class PredictionProductModel extends PredictionProduct {
 }
 
 class PredictionSupplierModel extends PredictionSupplier {
-  const PredictionSupplierModel({
-    required super.id,
-    required super.name,
-  });
+  const PredictionSupplierModel({required super.id, required super.name});
 
   factory PredictionSupplierModel.fromJson(Map<String, dynamic> json) {
     return PredictionSupplierModel(
@@ -132,9 +129,8 @@ class PredictionDetailModel extends PredictionDetail {
           .toList(),
       history: rawHistory
           .map(
-            (e) => PredictionHistoryPointModel.fromJson(
-              e as Map<String, dynamic>,
-            ),
+            (e) =>
+                PredictionHistoryPointModel.fromJson(e as Map<String, dynamic>),
           )
           .toList(),
     );

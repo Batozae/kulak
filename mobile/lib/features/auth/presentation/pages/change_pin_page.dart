@@ -87,11 +87,13 @@ class _ChangePinPageState extends ConsumerState<ChangePinPage> {
       return;
     }
 
-    await ref.read(authControllerProvider.notifier).updatePin(
-      currentPin: currentPin,
-      pin: pin,
-      pinConfirmation: confirmPin,
-    );
+    await ref
+        .read(authControllerProvider.notifier)
+        .updatePin(
+          currentPin: currentPin,
+          pin: pin,
+          pinConfirmation: confirmPin,
+        );
 
     final state = ref.read(authControllerProvider);
     if (state.hasError) {
@@ -167,7 +169,11 @@ class _ChangePinPageState extends ConsumerState<ChangePinPage> {
                   padding: const EdgeInsets.all(AppSpacing.md),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_outline, color: AppColors.danger, size: 20),
+                      const Icon(
+                        Icons.error_outline,
+                        color: AppColors.danger,
+                        size: 20,
+                      ),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
@@ -220,7 +226,8 @@ class _ChangePinPageState extends ConsumerState<ChangePinPage> {
                 child: TextButton(
                   onPressed: isLoading
                       ? null
-                      : () => ref.read(authControllerProvider.notifier).logout(),
+                      : () =>
+                            ref.read(authControllerProvider.notifier).logout(),
                   child: const Text('Batal & Keluar'),
                 ),
               ),

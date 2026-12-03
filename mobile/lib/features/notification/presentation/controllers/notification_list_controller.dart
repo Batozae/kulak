@@ -115,9 +115,7 @@ class NotificationListController extends AsyncNotifier<NotificationListState> {
     if (current != null) {
       final nextItems = current.unreadOnly
           ? current.items.where((n) => n.id != item.id).toList()
-          : current.items
-                .map((n) => n.id == item.id ? updated : n)
-                .toList();
+          : current.items.map((n) => n.id == item.id ? updated : n).toList();
       state = AsyncData(current.copyWith(items: nextItems));
     }
   }

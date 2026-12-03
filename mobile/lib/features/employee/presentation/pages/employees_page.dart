@@ -92,116 +92,115 @@ class _CashiersTab extends ConsumerWidget {
     final employeesAsync = ref.watch(employeeListControllerProvider);
 
     return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
-              AppSpacing.sm,
-            ),
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: KButton(
-                text: 'Tambah kasir',
-                icon: Icons.person_add_outlined,
-                variant: KButtonVariant.primary,
-                fullWidth: false,
-                onPressed: () => _addCashier(context, ref),
-              ),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            AppSpacing.sm,
+          ),
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: KButton(
+              text: 'Tambah kasir',
+              icon: Icons.person_add_outlined,
+              variant: KButtonVariant.primary,
+              fullWidth: false,
+              onPressed: () => _addCashier(context, ref),
             ),
           ),
-          Expanded(
-            child: employeesAsync.when(
-              loading: () =>
-                  const StateView.loading(message: 'Memuat daftar kasir...'),
-              error: (err, _) => StateView.error(
-                message: err is ApiException
-                    ? err.message
-                    : 'Gagal memuat daftar kasir.',
-                onRetry: () =>
-                    ref.read(employeeListControllerProvider.notifier).refresh(),
-              ),
-              data: (data) {
-                if (data.cashiers.isEmpty) {
-                  return StateView.empty(
-                    icon: Icons.people_outline,
-                    message: 'Belum ada kasir terdaftar.',
-                    action: KButton(
-                      text: 'Muat Ulang',
-                      variant: KButtonVariant.secondary,
-                      fullWidth: false,
-                      onPressed: () => ref
-                          .read(employeeListControllerProvider.notifier)
-                          .refresh(),
-                    ),
-                  );
-                }
-
-                return RefreshIndicator(
-                  onRefresh: () => ref
-                      .read(employeeListControllerProvider.notifier)
-                      .refresh(),
-                  child: ListView.separated(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    itemCount: data.cashiers.length,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(height: AppSpacing.sm),
-                    itemBuilder: (context, index) {
-                      final cashier = data.cashiers[index];
-                      return KCard(
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                CashierDetailPage(cashierId: cashier.id),
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            const CircleAvatar(
-                              radius: 20,
-                              backgroundColor: AppColors.secondaryTint,
-                              child: Icon(
-                                Icons.person_outline,
-                                color: AppColors.secondary,
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.md),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    cashier.name,
-                                    style: AppTextStyles.bodyBold,
-                                  ),
-                                  Text(
-                                    '@${cashier.username}',
-                                    style: AppTextStyles.caption,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            cashier.isActive
-                                ? KBadge.success('Aktif')
-                                : KBadge.danger('Nonaktif'),
-                            const SizedBox(width: AppSpacing.xs),
-                            const Icon(
-                              Icons.chevron_right,
-                              color: AppColors.textMuted,
-                            ),
-                          ],
-                        ),
-                      );
-                    },
+        ),
+        Expanded(
+          child: employeesAsync.when(
+            loading: () =>
+                const StateView.loading(message: 'Memuat daftar kasir...'),
+            error: (err, _) => StateView.error(
+              message: err is ApiException
+                  ? err.message
+                  : 'Gagal memuat daftar kasir.',
+              onRetry: () =>
+                  ref.read(employeeListControllerProvider.notifier).refresh(),
+            ),
+            data: (data) {
+              if (data.cashiers.isEmpty) {
+                return StateView.empty(
+                  icon: Icons.people_outline,
+                  message: 'Belum ada kasir terdaftar.',
+                  action: KButton(
+                    text: 'Muat Ulang',
+                    variant: KButtonVariant.secondary,
+                    fullWidth: false,
+                    onPressed: () => ref
+                        .read(employeeListControllerProvider.notifier)
+                        .refresh(),
                   ),
                 );
-              },
-            ),
+              }
+
+              return RefreshIndicator(
+                onRefresh: () =>
+                    ref.read(employeeListControllerProvider.notifier).refresh(),
+                child: ListView.separated(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  itemCount: data.cashiers.length,
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: AppSpacing.sm),
+                  itemBuilder: (context, index) {
+                    final cashier = data.cashiers[index];
+                    return KCard(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              CashierDetailPage(cashierId: cashier.id),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          const CircleAvatar(
+                            radius: 20,
+                            backgroundColor: AppColors.secondaryTint,
+                            child: Icon(
+                              Icons.person_outline,
+                              color: AppColors.secondary,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  cashier.name,
+                                  style: AppTextStyles.bodyBold,
+                                ),
+                                Text(
+                                  '@${cashier.username}',
+                                  style: AppTextStyles.caption,
+                                ),
+                              ],
+                            ),
+                          ),
+                          cashier.isActive
+                              ? KBadge.success('Aktif')
+                              : KBadge.danger('Nonaktif'),
+                          const SizedBox(width: AppSpacing.xs),
+                          const Icon(
+                            Icons.chevron_right,
+                            color: AppColors.textMuted,
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
           ),
-        ],
-      );
+        ),
+      ],
+    );
   }
 }

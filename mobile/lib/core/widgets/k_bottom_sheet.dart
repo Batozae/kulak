@@ -34,11 +34,7 @@ class KBottomSheet extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: AppColors.transparent,
       elevation: 0,
-      builder: (_) => KBottomSheet(
-        title: title,
-        blur: blur,
-        child: child,
-      ),
+      builder: (_) => KBottomSheet(title: title, blur: blur, child: child),
     );
   }
 
@@ -80,10 +76,7 @@ class KBottomSheet extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(
-                      child: Text(
-                        title!,
-                        style: AppTextStyles.sectionTitle,
-                      ),
+                      child: Text(title!, style: AppTextStyles.sectionTitle),
                     ),
                     IconButton(
                       icon: const Icon(Icons.close, color: AppColors.textMuted),

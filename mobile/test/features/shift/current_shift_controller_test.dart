@@ -59,7 +59,8 @@ class FakeShiftRepository extends ShiftRepositoryImpl {
       );
     }
 
-    final expected = activeShift!.openingCash +
+    final expected =
+        activeShift!.openingCash +
         (activeShift!.summary?.cashSales ?? 0) +
         (activeShift!.summary?.cashIn ?? 0) -
         (activeShift!.summary?.cashOut ?? 0);
@@ -135,39 +136,43 @@ void main() {
   setUp(() {
     fakeRepo = FakeShiftRepository();
     container = ProviderContainer(
-      overrides: [
-        shiftRepositoryProvider.overrideWithValue(fakeRepo),
-      ],
+      overrides: [shiftRepositoryProvider.overrideWithValue(fakeRepo)],
     );
   });
 
   tearDown(() => container?.dispose());
 
   group('CurrentShiftController & currentShiftProvider', () {
-    test('1. Inisialisasi awal saat belum ada shift terbuka menghasilkan null', () async {
-      final c = container!;
-      final shift = await c.read(currentShiftControllerProvider.future);
+    test(
+      '1. Inisialisasi awal saat belum ada shift terbuka menghasilkan null',
+      () async {
+        final c = container!;
+        final shift = await c.read(currentShiftControllerProvider.future);
 
-      expect(shift, isNull);
-      expect(c.read(currentShiftProvider), isNull);
-    });
+        expect(shift, isNull);
+        expect(c.read(currentShiftProvider), isNull);
+      },
+    );
 
-    test('2. openShift berhasil membuka shift dan mengisi currentShiftProvider', () async {
-      final c = container!;
-      final controller = c.read(currentShiftControllerProvider.notifier);
-      await c.read(currentShiftControllerProvider.future);
+    test(
+      '2. openShift berhasil membuka shift dan mengisi currentShiftProvider',
+      () async {
+        final c = container!;
+        final controller = c.read(currentShiftControllerProvider.notifier);
+        await c.read(currentShiftControllerProvider.future);
 
-      final opened = await controller.openShift(150000);
+        final opened = await controller.openShift(150000);
 
-      expect(opened.id, 101);
-      expect(opened.openingCash, 150000);
-      expect(opened.isOpen, isTrue);
+        expect(opened.id, 101);
+        expect(opened.openingCash, 150000);
+        expect(opened.isOpen, isTrue);
 
-      final state = c.read(currentShiftControllerProvider).value;
-      expect(state, isNotNull);
-      expect(state!.openingCash, 150000);
-      expect(c.read(currentShiftProvider)?.id, 101);
-    });
+        final state = c.read(currentShiftControllerProvider).value;
+        expect(state, isNotNull);
+        expect(state!.openingCash, 150000);
+        expect(c.read(currentShiftProvider)?.id, 101);
+      },
+    );
 
     test('3. Buka shift ganda memicu ConflictException 409', () async {
       final c = container!;

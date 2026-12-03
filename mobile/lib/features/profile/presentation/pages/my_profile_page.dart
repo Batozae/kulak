@@ -125,7 +125,10 @@ class _MyProfilePageState extends ConsumerState<MyProfilePage> {
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       if (me.email != null)
-                        Text('Email: ${me.email}', style: AppTextStyles.caption),
+                        Text(
+                          'Email: ${me.email}',
+                          style: AppTextStyles.caption,
+                        ),
                       if (me.username != null)
                         Text(
                           'Username: @${me.username}',
@@ -193,10 +196,7 @@ class _MyProfilePageState extends ConsumerState<MyProfilePage> {
                             ],
                           ),
                         ),
-                        Icon(
-                          Icons.chevron_right,
-                          color: AppColors.textMuted,
-                        ),
+                        Icon(Icons.chevron_right, color: AppColors.textMuted),
                       ],
                     ),
                   ),

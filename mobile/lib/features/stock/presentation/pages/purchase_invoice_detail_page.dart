@@ -20,10 +20,7 @@ import 'purchase_invoice_form_page.dart';
 /// Halaman detail faktur pembelian.
 /// Draft memiliki aksi Ubah, Hapus, dan Terima Barang; Received hanya baca.
 class PurchaseInvoiceDetailPage extends ConsumerStatefulWidget {
-  const PurchaseInvoiceDetailPage({
-    super.key,
-    required this.invoiceId,
-  });
+  const PurchaseInvoiceDetailPage({super.key, required this.invoiceId});
 
   final int invoiceId;
 
@@ -91,8 +88,7 @@ class _PurchaseInvoiceDetailPageState
     final confirmed = await KConfirmDialog.show(
       context: context,
       title: 'Terima Barang?',
-      message:
-          'Stok produk dan harga modal rata-rata akan diperbarui. Faktur yang sudah diterima tidak dapat diubah atau dibatalkan.',
+      message: 'Stok produk dan harga modal rata-rata akan diperbarui. Faktur yang sudah diterima tidak dapat diubah atau dibatalkan.',
       confirmLabel: 'Terima Barang',
       cancelLabel: 'Batal',
     );
@@ -106,7 +102,9 @@ class _PurchaseInvoiceDetailPageState
       if (!mounted) return;
       setState(() => _isActionLoading = false);
       ref.invalidate(purchaseInvoiceDetailProvider(widget.invoiceId));
-      _showSnackBar('Barang berhasil diterima. Stok dan modal telah diperbarui.');
+      _showSnackBar(
+        'Barang berhasil diterima. Stok dan modal telah diperbarui.',
+      );
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() => _isActionLoading = false);
@@ -127,7 +125,8 @@ class _PurchaseInvoiceDetailPageState
     return AppScaffold(
       appBar: AppBar(title: const Text('Detail Faktur Pembelian')),
       body: detailAsync.when(
-        loading: () => const StateView.loading(message: 'Memuat detail faktur...'),
+        loading: () =>
+            const StateView.loading(message: 'Memuat detail faktur...'),
         error: (err, _) => StateView.error(
           message: err is ApiException
               ? err.message
@@ -203,7 +202,10 @@ class _PurchaseInvoiceDetailPageState
                       ),
 
                       const SizedBox(height: AppSpacing.lg),
-                      const Text('Item Pembelian', style: AppTextStyles.sectionTitle),
+                      const Text(
+                        'Item Pembelian',
+                        style: AppTextStyles.sectionTitle,
+                      ),
                       const SizedBox(height: AppSpacing.sm),
 
                       KCard(
@@ -243,7 +245,10 @@ class _PurchaseInvoiceDetailPageState
                               padding: EdgeInsets.symmetric(
                                 vertical: AppSpacing.sm,
                               ),
-                              child: Divider(height: 1, color: AppColors.outline),
+                              child: Divider(
+                                height: 1,
+                                color: AppColors.outline,
+                              ),
                             ),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,

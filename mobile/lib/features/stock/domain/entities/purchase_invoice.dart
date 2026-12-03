@@ -3,10 +3,7 @@ class PurchaseInvoiceSupplier {
   final int id;
   final String name;
 
-  const PurchaseInvoiceSupplier({
-    required this.id,
-    required this.name,
-  });
+  const PurchaseInvoiceSupplier({required this.id, required this.name});
 }
 
 /// Item baris pada faktur pembelian.

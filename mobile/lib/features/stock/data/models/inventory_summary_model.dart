@@ -51,7 +51,8 @@ class InventorySummaryModel extends InventorySummary {
   });
 
   factory InventorySummaryModel.fromJson(Map<String, dynamic> json) {
-    final rawCategories = json['value_by_category'] as List<dynamic>? ?? const [];
+    final rawCategories =
+        json['value_by_category'] as List<dynamic>? ?? const [];
     final rawLow = json['low_stock_products'] as List<dynamic>? ?? const [];
 
     return InventorySummaryModel(
@@ -60,7 +61,9 @@ class InventorySummaryModel extends InventorySummary {
       outOfStockCount: (json['out_of_stock_count'] as num?)?.toInt() ?? 0,
       lowStockCount: (json['low_stock_count'] as num?)?.toInt() ?? 0,
       valueByCategory: rawCategories
-          .map((e) => CategoryStockValueModel.fromJson(e as Map<String, dynamic>))
+          .map(
+            (e) => CategoryStockValueModel.fromJson(e as Map<String, dynamic>),
+          )
           .toList(),
       lowStockProducts: rawLow
           .map((e) => LowStockProductModel.fromJson(e as Map<String, dynamic>))

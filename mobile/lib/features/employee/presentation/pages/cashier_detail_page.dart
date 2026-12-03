@@ -21,10 +21,7 @@ import '../widgets/temp_pin_dialog.dart';
 
 /// Halaman detail kasir: edit data, reset PIN, nonaktifkan, dan tarif upah.
 class CashierDetailPage extends ConsumerStatefulWidget {
-  const CashierDetailPage({
-    super.key,
-    required this.cashierId,
-  });
+  const CashierDetailPage({super.key, required this.cashierId});
 
   final int cashierId;
 

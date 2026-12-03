@@ -83,7 +83,9 @@ class _BusinessProfilePageState extends ConsumerState<BusinessProfilePage> {
         _nameError = e.firstErrorFor('name');
         _addressError = e.firstErrorFor('address');
         _phoneError = e.firstErrorFor('phone');
-        if (_nameError == null && _addressError == null && _phoneError == null) {
+        if (_nameError == null &&
+            _addressError == null &&
+            _phoneError == null) {
           _generalError = e.message;
         }
       });
@@ -115,7 +117,8 @@ class _BusinessProfilePageState extends ConsumerState<BusinessProfilePage> {
           message: err is ApiException
               ? err.message
               : 'Gagal memuat profil usaha.',
-          onRetry: () => ref.read(businessControllerProvider.notifier).refresh(),
+          onRetry: () =>
+              ref.read(businessControllerProvider.notifier).refresh(),
         ),
         data: (business) {
           _hydrate(business);

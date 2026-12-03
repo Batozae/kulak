@@ -19,17 +19,23 @@ void main() {
 
     test('3. Menggabungkan path relatif dengan base URL', () {
       // Path relatif berawalan /api/
-      final resolvedApi = ProductImage.resolveUrl('/api/media/products/1/test.jpg');
+      final resolvedApi = ProductImage.resolveUrl(
+        '/api/media/products/1/test.jpg',
+      );
       expect(resolvedApi, contains('/api/media/products/1/test.jpg'));
       expect(resolvedApi, startsWith('http'));
 
       // Path relatif berawalan /media/
-      final resolvedMedia = ProductImage.resolveUrl('/media/products/1/test.jpg');
+      final resolvedMedia = ProductImage.resolveUrl(
+        '/media/products/1/test.jpg',
+      );
       expect(resolvedMedia, contains('/api/media/products/1/test.jpg'));
       expect(resolvedMedia, startsWith('http'));
 
       // Path relatif tanpa leading slash
-      final resolvedNoSlash = ProductImage.resolveUrl('media/products/1/test.jpg');
+      final resolvedNoSlash = ProductImage.resolveUrl(
+        'media/products/1/test.jpg',
+      );
       expect(resolvedNoSlash, contains('media/products/1/test.jpg'));
       expect(resolvedNoSlash, startsWith('http'));
     });

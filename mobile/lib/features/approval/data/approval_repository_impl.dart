@@ -50,12 +50,7 @@ class ApprovalRepositoryImpl implements ApprovalRepository {
 
   @override
   Future<
-    ({
-      List<ApprovalRequest> items,
-      int currentPage,
-      int lastPage,
-      int total,
-    })
+    ({List<ApprovalRequest> items, int currentPage, int lastPage, int total})
   >
   getApprovals({String? status, int page = 1}) async {
     try {

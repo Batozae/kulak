@@ -23,7 +23,9 @@ class CashReportTab extends ConsumerWidget {
     return cashAsync.when(
       loading: () => const StateView.loading(message: 'Memuat laporan kas...'),
       error: (err, _) => StateView.error(
-        message: err is ApiException ? err.message : 'Gagal memuat laporan kas.',
+        message: err is ApiException
+            ? err.message
+            : 'Gagal memuat laporan kas.',
         onRetry: () => ref.invalidate(cashReportProvider),
       ),
       data: (data) {
@@ -106,7 +108,10 @@ class CashReportTab extends ConsumerWidget {
                       _Row('Penjualan Tunai', s.cashSales),
                       _Row('Kas Masuk / Keluar', s.cashIn - s.cashOut),
                       _Row('Refund Tunai', -s.refund),
-                      const Divider(height: AppSpacing.sm, color: AppColors.outline),
+                      const Divider(
+                        height: AppSpacing.sm,
+                        color: AppColors.outline,
+                      ),
                       _Row('Kas Seharusnya', s.expectedCash),
                       if (s.countedCash != null)
                         _Row('Kas Fisik', s.countedCash!),

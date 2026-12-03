@@ -105,31 +105,34 @@ void main() {
     expect(audit.after?['sell_price'], 12000);
   });
 
-  test('filter rentang tanggal memicu muat ulang dan menolak >366 hari', () async {
-    final repo = FakeReportRepository();
-    final container = ProviderContainer(
-      overrides: [reportRepositoryProvider.overrideWithValue(repo)],
-    );
-    addTearDown(container.dispose);
+  test(
+    'filter rentang tanggal memicu muat ulang dan menolak >366 hari',
+    () async {
+      final repo = FakeReportRepository();
+      final container = ProviderContainer(
+        overrides: [reportRepositoryProvider.overrideWithValue(repo)],
+      );
+      addTearDown(container.dispose);
 
-    // Muat awal (default 30 hari)
-    await container.read(salesOverviewProvider.future);
-    expect(repo.summaryCalls.length, 1);
+      // Muat awal (default 30 hari)
+      await container.read(salesOverviewProvider.future);
+      expect(repo.summaryCalls.length, 1);
 
-    // Ubah ke 7 hari -> memicu muat ulang otomatis
-    container.read(reportDateRangeProvider.notifier).selectSevenDays();
-    await container.read(salesOverviewProvider.future);
-    expect(repo.summaryCalls.length, 2);
+      // Ubah ke 7 hari -> memicu muat ulang otomatis
+      container.read(reportDateRangeProvider.notifier).selectSevenDays();
+      await container.read(salesOverviewProvider.future);
+      expect(repo.summaryCalls.length, 2);
 
-    // Tolak rentang > 366 hari
-    final err = container
-        .read(reportDateRangeProvider.notifier)
-        .selectCustomRange(DateTime(2025, 1, 1), DateTime(2026, 2, 1));
-    expect(err, isNotNull);
-    expect(err, contains('366'));
-    expect(
-      container.read(reportDateRangeProvider).preset,
-      ReportDatePreset.sevenDays,
-    );
-  });
+      // Tolak rentang > 366 hari
+      final err = container
+          .read(reportDateRangeProvider.notifier)
+          .selectCustomRange(DateTime(2025, 1, 1), DateTime(2026, 2, 1));
+      expect(err, isNotNull);
+      expect(err, contains('366'));
+      expect(
+        container.read(reportDateRangeProvider).preset,
+        ReportDatePreset.sevenDays,
+      );
+    },
+  );
 }

@@ -39,10 +39,7 @@ class ApprovalApi {
       int total,
     })
   >
-  getApprovals({
-    String? status,
-    int page = 1,
-  }) async {
+  getApprovals({String? status, int page = 1}) async {
     final queryParams = <String, dynamic>{
       'page': page,
       if (status != null && status.isNotEmpty) 'status': status,
@@ -68,9 +65,7 @@ class ApprovalApi {
     final trimmed = note?.trim();
     final response = await _dio.post(
       '/approvals/$id/approve',
-      data: {
-        'note': (trimmed != null && trimmed.isNotEmpty) ? trimmed : null,
-      },
+      data: {'note': (trimmed != null && trimmed.isNotEmpty) ? trimmed : null},
     );
     final body = response.data as Map<String, dynamic>;
     return ApprovalRequestModel.fromJson(body['data'] as Map<String, dynamic>);

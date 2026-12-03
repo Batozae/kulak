@@ -15,10 +15,7 @@ import '../controllers/customer_controller.dart';
 
 /// Bottom sheet pemilih dan pembuat pelanggan opsional untuk transaksi kasir.
 class CustomerPickerSheet extends ConsumerStatefulWidget {
-  const CustomerPickerSheet({
-    super.key,
-    this.selectedCustomer,
-  });
+  const CustomerPickerSheet({super.key, this.selectedCustomer});
 
   final Customer? selectedCustomer;
 
@@ -146,11 +143,11 @@ class _CustomerPickerSheetState extends ConsumerState<CustomerPickerSheet> {
                   onPressed: _isSubmitting
                       ? null
                       : () => setState(() {
-                            _isCreating = false;
-                            _nameError = null;
-                            _phoneError = null;
-                            _generalError = null;
-                          }),
+                          _isCreating = false;
+                          _nameError = null;
+                          _phoneError = null;
+                          _generalError = null;
+                        }),
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
@@ -230,12 +227,12 @@ class _CustomerPickerSheetState extends ConsumerState<CustomerPickerSheet> {
                 final filtered = q.isEmpty
                     ? customers
                     : customers
-                        .where(
-                          (c) =>
-                              c.name.toLowerCase().contains(q) ||
-                              c.phone.toLowerCase().contains(q),
-                        )
-                        .toList();
+                          .where(
+                            (c) =>
+                                c.name.toLowerCase().contains(q) ||
+                                c.phone.toLowerCase().contains(q),
+                          )
+                          .toList();
 
                 if (filtered.isEmpty) {
                   return StateView.empty(
@@ -259,8 +256,9 @@ class _CustomerPickerSheetState extends ConsumerState<CustomerPickerSheet> {
                         horizontal: AppSpacing.md,
                         vertical: AppSpacing.sm,
                       ),
-                      onTap: () => Navigator.of(context)
-                          .pop((changed: true, customer: customer)),
+                      onTap: () =>
+                          Navigator.of(context)
+                              .pop((changed: true, customer: customer)),
                       child: Row(
                         children: [
                           const Icon(

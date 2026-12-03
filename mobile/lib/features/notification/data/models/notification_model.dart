@@ -44,9 +44,7 @@ class NotificationModel {
       type: json['type'] as String? ?? '',
       title: json['title'] as String? ?? '',
       body: json['body'] as String? ?? '',
-      data: rawData is Map
-          ? Map<String, dynamic>.from(rawData)
-          : const {},
+      data: rawData is Map ? Map<String, dynamic>.from(rawData) : const {},
       readAt: json['read_at'] != null
           ? DateTime.tryParse(json['read_at'] as String)
           : null,

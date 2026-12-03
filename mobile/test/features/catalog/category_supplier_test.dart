@@ -13,13 +13,35 @@ class FakeCategorySupplierRepository extends CatalogRepository {
   FakeCategorySupplierRepository() : super(CatalogApi(Dio()));
 
   final List<CategoryModel> categories = [
-    const CategoryModel(id: 1, businessId: 1, name: 'Minuman', productsCount: 5),
-    const CategoryModel(id: 2, businessId: 1, name: 'Makanan', productsCount: 0),
+    const CategoryModel(
+      id: 1,
+      businessId: 1,
+      name: 'Minuman',
+      productsCount: 5,
+    ),
+    const CategoryModel(
+      id: 2,
+      businessId: 1,
+      name: 'Makanan',
+      productsCount: 0,
+    ),
   ];
 
   final List<SupplierModel> suppliers = [
-    const SupplierModel(id: 1, businessId: 1, name: 'PT ABC', phone: '08123', leadTimeDays: 2),
-    const SupplierModel(id: 2, businessId: 1, name: 'CV XYZ', phone: null, leadTimeDays: 3),
+    const SupplierModel(
+      id: 1,
+      businessId: 1,
+      name: 'PT ABC',
+      phone: '08123',
+      leadTimeDays: 2,
+    ),
+    const SupplierModel(
+      id: 2,
+      businessId: 1,
+      name: 'CV XYZ',
+      phone: null,
+      leadTimeDays: 3,
+    ),
   ];
 
   @override
@@ -27,7 +49,11 @@ class FakeCategorySupplierRepository extends CatalogRepository {
 
   @override
   Future<CategoryModel> createCategory(String name) async {
-    final cat = CategoryModel(id: categories.length + 1, businessId: 1, name: name);
+    final cat = CategoryModel(
+      id: categories.length + 1,
+      businessId: 1,
+      name: name,
+    );
     categories.add(cat);
     return cat;
   }
@@ -45,7 +71,8 @@ class FakeCategorySupplierRepository extends CatalogRepository {
     final cat = categories.firstWhere((c) => c.id == id);
     if (cat.productsCount > 0) {
       throw const ConflictException(
-        message: 'Kategori tidak dapat dihapus karena masih digunakan oleh produk.',
+        message:
+            'Kategori tidak dapat dihapus karena masih digunakan oleh produk.',
       );
     }
     categories.removeWhere((c) => c.id == id);
@@ -92,7 +119,8 @@ class FakeCategorySupplierRepository extends CatalogRepository {
   Future<void> deleteSupplier(int id) async {
     if (id == 1) {
       throw const ConflictException(
-        message: 'Supplier tidak dapat dihapus karena masih digunakan oleh produk.',
+        message:
+            'Supplier tidak dapat dihapus karena masih digunakan oleh produk.',
       );
     }
     suppliers.removeWhere((s) => s.id == id);
@@ -129,11 +157,17 @@ void main() {
       expect(c.read(categoryControllerProvider).value?.length, 3);
 
       await controller.updateCategory(2, 'Makanan Berat');
-      final updated = c.read(categoryControllerProvider).value?.firstWhere((x) => x.id == 2);
+      final updated = c
+          .read(categoryControllerProvider)
+          .value
+          ?.firstWhere((x) => x.id == 2);
       expect(updated?.name, 'Makanan Berat');
 
       await controller.deleteCategory(2);
-      expect(c.read(categoryControllerProvider).value?.any((x) => x.id == 2), isFalse);
+      expect(
+        c.read(categoryControllerProvider).value?.any((x) => x.id == 2),
+        isFalse,
+      );
     });
 
     test('3. Hapus kategori berelasi memicu ConflictException 409', () async {
@@ -161,16 +195,26 @@ void main() {
       final controller = c.read(supplierControllerProvider.notifier);
       await c.read(supplierControllerProvider.future);
 
-      await controller.createSupplier(name: 'PT Baru', phone: '08999', leadTimeDays: 5);
+      await controller.createSupplier(
+        name: 'PT Baru',
+        phone: '08999',
+        leadTimeDays: 5,
+      );
       expect(c.read(supplierControllerProvider).value?.length, 3);
 
       await controller.updateSupplier(2, name: 'CV XYZ Baru', leadTimeDays: 4);
-      final updated = c.read(supplierControllerProvider).value?.firstWhere((x) => x.id == 2);
+      final updated = c
+          .read(supplierControllerProvider)
+          .value
+          ?.firstWhere((x) => x.id == 2);
       expect(updated?.name, 'CV XYZ Baru');
       expect(updated?.leadTimeDays, 4);
 
       await controller.deleteSupplier(2);
-      expect(c.read(supplierControllerProvider).value?.any((x) => x.id == 2), isFalse);
+      expect(
+        c.read(supplierControllerProvider).value?.any((x) => x.id == 2),
+        isFalse,
+      );
     });
 
     test('6. Hapus supplier berelasi memicu ConflictException 409', () async {

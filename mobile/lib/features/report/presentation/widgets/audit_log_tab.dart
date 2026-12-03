@@ -196,7 +196,8 @@ class _AuditLogTabState extends ConsumerState<AuditLogTab> {
               return ListView.separated(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 itemCount: data.items.length + (data.hasMore ? 1 : 0),
-                separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+                separatorBuilder: (_, _) =>
+                    const SizedBox(height: AppSpacing.sm),
                 itemBuilder: (context, index) {
                   if (index >= data.items.length) {
                     return Center(

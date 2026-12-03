@@ -38,16 +38,15 @@ class _StockTabState extends ConsumerState<StockTab> {
   Future<void> _openAdjustment() async {
     final ok = await StockAdjustmentSheet.show(context);
     if (ok == true && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Stok berhasil dikurangi.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Stok berhasil dikurangi.')));
     }
   }
 
   Future<void> _openCreateOpname() async {
-    final created = await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const OpnameFormPage()),
-    );
+    final created = await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const OpnameFormPage()));
     if (created != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Stock opname berhasil disimpan.')),
@@ -244,7 +243,10 @@ class _SummaryContent extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             const Divider(height: 1, color: AppColors.outline),
             const SizedBox(height: AppSpacing.sm),
-            const Text('Perlu Perhatian (Stok <= Min)', style: AppTextStyles.captionBold),
+            const Text(
+              'Perlu Perhatian (Stok <= Min)',
+              style: AppTextStyles.captionBold,
+            ),
             const SizedBox(height: AppSpacing.xs),
             for (final p in summary.lowStockProducts.take(5))
               Padding(
@@ -381,7 +383,10 @@ class _MovementsSliverSection extends ConsumerWidget {
               ),
               if (current?.productIdFilter != null)
                 ActionChip(
-                  label: const Text('Reset Produk', style: AppTextStyles.caption),
+                  label: const Text(
+                    'Reset Produk',
+                    style: AppTextStyles.caption,
+                  ),
                   onPressed: () => ref
                       .read(stockMovementsControllerProvider.notifier)
                       .setFilters(clearProduct: true),
@@ -404,19 +409,15 @@ class _MovementsSliverSection extends ConsumerWidget {
                   ),
                   onSelected: (_) => ref
                       .read(stockMovementsControllerProvider.notifier)
-                      .setFilters(
-                        type: t.value,
-                        clearType: t.value == null,
-                      ),
+                      .setFilters(type: t.value, clearType: t.value == null),
                 ),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
 
           movementsAsync.when(
-            loading: () => const StateView.loading(
-              message: 'Memuat pergerakan stok...',
-            ),
+            loading: () =>
+                const StateView.loading(message: 'Memuat pergerakan stok...'),
             error: (err, _) => StateView.error(
               message: err is ApiException
                   ? err.message
@@ -476,7 +477,10 @@ class _MovementsSliverSection extends ConsumerWidget {
                           ),
                           if (m.reason != null && m.reason!.isNotEmpty) ...[
                             const SizedBox(height: 2),
-                            Text('Alasan: ${m.reason}', style: AppTextStyles.caption),
+                            Text(
+                              'Alasan: ${m.reason}',
+                              style: AppTextStyles.caption,
+                            ),
                           ],
                           if (m.createdAt != null) ...[
                             const SizedBox(height: 2),
@@ -674,7 +678,8 @@ class _MovementProductFilterPickerState
                     message: 'Ketik nama produk untuk memfilter.',
                   )
                 : searchAsync.when(
-                    loading: () => const StateView.loading(message: 'Mencari...'),
+                    loading: () =>
+                        const StateView.loading(message: 'Mencari...'),
                     error: (err, _) => StateView.error(
                       message: err is ApiException
                           ? err.message

@@ -66,7 +66,10 @@ class PosCartPanel extends ConsumerWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Keranjang', style: AppTextStyles.sectionTitle),
+                      const Text(
+                        'Keranjang',
+                        style: AppTextStyles.sectionTitle,
+                      ),
                       if (!cart.isEmpty)
                         Text(
                           '${cart.totalQty} item',
@@ -143,8 +146,7 @@ class PosCartPanel extends ConsumerWidget {
           Expanded(
             child: cart.isEmpty
                 ? const StateView.empty(
-                    message:
-                        'Keranjang masih kosong. Pilih produk untuk mulai transaksi.',
+                    message: 'Keranjang masih kosong. Pilih produk untuk mulai transaksi.',
                     icon: Icons.shopping_cart_outlined,
                   )
                 : ListView.separated(
@@ -308,18 +310,12 @@ class _CartItemTile extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _QtyButton(
-                    icon: Icons.remove,
-                    onPressed: onDecrement,
-                  ),
+                  _QtyButton(icon: Icons.remove, onPressed: onDecrement),
                   Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.md,
                     ),
-                    child: Text(
-                      '${item.qty}',
-                      style: AppTextStyles.bodyBold,
-                    ),
+                    child: Text('${item.qty}', style: AppTextStyles.bodyBold),
                   ),
                   _QtyButton(
                     icon: Icons.add,
@@ -340,10 +336,7 @@ class _CartItemTile extends StatelessWidget {
 }
 
 class _QtyButton extends StatelessWidget {
-  const _QtyButton({
-    required this.icon,
-    required this.onPressed,
-  });
+  const _QtyButton({required this.icon, required this.onPressed});
 
   final IconData icon;
   final VoidCallback? onPressed;

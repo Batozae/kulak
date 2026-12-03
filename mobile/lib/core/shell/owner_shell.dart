@@ -13,10 +13,7 @@ import '../widgets/glass_container.dart';
 /// Memiliki maksimal 5 tab: Dasbor, Inventori, Prediksi, Laporan, Lainnya.
 /// Responsif: Bottom navigation berbingkai Glass untuk layar <= 900 px, NavigationRail untuk layar > 900 px.
 class OwnerShell extends ConsumerWidget {
-  const OwnerShell({
-    super.key,
-    required this.navigationShell,
-  });
+  const OwnerShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
@@ -58,10 +55,7 @@ class OwnerShell extends ConsumerWidget {
 
     Widget wrapMoreIcon(Widget icon, int index) {
       if (index != 4 || pendingApprovals <= 0) return icon;
-      return Badge(
-        backgroundColor: AppColors.danger,
-        child: icon,
-      );
+      return Badge(backgroundColor: AppColors.danger, child: icon);
     }
 
     if (isDesktop) {
@@ -73,10 +67,15 @@ class OwnerShell extends ConsumerWidget {
               NavigationRail(
                 backgroundColor: AppColors.surface,
                 selectedIndex: navigationShell.currentIndex,
-                onDestinationSelected: (index) => navigationShell.goBranch(index),
+                onDestinationSelected: (index) =>
+                    navigationShell.goBranch(index),
                 labelType: NavigationRailLabelType.all,
-                selectedIconTheme: const IconThemeData(color: AppColors.secondary),
-                unselectedIconTheme: const IconThemeData(color: AppColors.textMuted),
+                selectedIconTheme: const IconThemeData(
+                  color: AppColors.secondary,
+                ),
+                unselectedIconTheme: const IconThemeData(
+                  color: AppColors.textMuted,
+                ),
                 selectedLabelTextStyle: AppTextStyles.captionBold.copyWith(
                   color: AppColors.secondary,
                 ),
@@ -104,7 +103,11 @@ class OwnerShell extends ConsumerWidget {
                     ),
                 ],
               ),
-              const VerticalDivider(width: 1, thickness: 1, color: AppColors.outline),
+              const VerticalDivider(
+                width: 1,
+                thickness: 1,
+                color: AppColors.outline,
+              ),
               Expanded(child: navigationShell),
             ],
           ),

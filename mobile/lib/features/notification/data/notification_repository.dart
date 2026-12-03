@@ -25,17 +25,9 @@ class NotificationRepository {
   }
 
   Future<
-    ({
-      List<NotificationModel> items,
-      int currentPage,
-      int lastPage,
-      int total,
-    })
+    ({List<NotificationModel> items, int currentPage, int lastPage, int total})
   >
-  getNotifications({
-    bool unreadOnly = false,
-    int page = 1,
-  }) async {
+  getNotifications({bool unreadOnly = false, int page = 1}) async {
     try {
       return await _api.getNotifications(unreadOnly: unreadOnly, page: page);
     } catch (e) {
