@@ -28,6 +28,21 @@ class CustomerController extends AsyncNotifier<List<Customer>> {
     state = AsyncData([created, ...current]);
     return created;
   }
+
+  Future<Customer> updateCustomer(
+    int id, {
+    required String name,
+    required String phone,
+  }) async {
+    final updated = await ref
+        .read(transactionRepositoryProvider)
+        .updateCustomer(id, name: name, phone: phone);
+    final current = state.value ?? const [];
+    state = AsyncData(
+      current.map((c) => c.id == updated.id ? updated : c).toList(),
+    );
+    return updated;
+  }
 }
 
 final customerControllerProvider =

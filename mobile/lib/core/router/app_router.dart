@@ -7,7 +7,9 @@ import '../../features/auth/presentation/auth_controller.dart';
 import '../../features/auth/presentation/login_page.dart';
 import '../../features/auth/presentation/pages/change_pin_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
+import '../../features/catalog/presentation/pages/customers_page.dart';
 import '../../features/catalog/presentation/pages/inventory_page.dart';
+import '../../features/catalog/presentation/pages/promos_page.dart';
 import '../../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../../features/employee/presentation/pages/cashier_attendance_page.dart';
 import '../../features/employee/presentation/pages/employees_page.dart';
@@ -41,6 +43,8 @@ const Set<String> ownerRoutes = {
   '/approvals',
   '/employees',
   '/business-profile',
+  '/promos',
+  '/customers',
 };
 
 /// Kumpulan rute khusus kasir
@@ -281,6 +285,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/business-profile',
         builder: (_, _) => const BusinessProfilePage(),
+      ),
+      GoRoute(
+        path: '/promos',
+        builder: (_, _) => const PromosPage(),
+      ),
+      GoRoute(
+        path: '/customers',
+        builder: (_, _) => const CustomersPage(),
       ),
 
       // Rute Khusus Pemilik: Prediksi & Detail Prediksi

@@ -1,8 +1,10 @@
 import 'package:dio/dio.dart';
 
 import 'models/category_model.dart';
+import 'models/customer_report_model.dart';
 import 'models/pagination_meta.dart';
 import 'models/product_model.dart';
+import 'models/promo_model.dart';
 import 'models/supplier_model.dart';
 
 /// Lapisan pemanggilan HTTP API langsung untuk fitur katalog (Dokumen 02 Bagian 4).
@@ -152,5 +154,53 @@ class CatalogApi {
 
   Future<void> deleteSupplier(int id) async {
     await _dio.delete('/suppliers/$id');
+  }
+
+  // ─── Promo ─────────────────────────────────────────────────────────────────
+  Future<List<PromoModel>> getPromos() async {
+    final response = await _dio.get('/promos');
+    final body = response.data as Map<String, dynamic>;
+    final rawList = body['data'] as List<dynamic>? ?? const [];
+    return rawList
+        .map((e) => PromoModel.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<PromoModel> createPromo(Map<String, dynamic> data) async {
+    final response = await _dio.post('/promos', data: data);
+    final body = response.data as Map<String, dynamic>;
+    return PromoModel.fromJson(body['data'] as Map<String, dynamic>);
+  }
+
+  Future<PromoModel> updatePromo(int id, Map<String, dynamic> data) async {
+    final response = await _dio.put('/promos/$id', data: data);
+    final body = response.data as Map<String, dynamic>;
+    return PromoModel.fromJson(body['data'] as Map<String, dynamic>);
+  }
+
+  Future<PromoModel> deletePromo(int id) async {
+    final response = await _dio.delete('/promos/$id');
+    final body = response.data as Map<String, dynamic>;
+    return PromoModel.fromJson(body['data'] as Map<String, dynamic>);
+  }
+
+  // ─── Laporan Pelanggan ─────────────────────────────────────────────────────
+  Future<CustomersReportModel> getCustomersReport({
+    String? from,
+    String? to,
+    String sort = 'spend',
+    int limit = 50,
+  }) async {
+    final query = <String, dynamic>{
+      'sort': sort,
+      'limit': limit,
+      if (from != null && from.trim().isNotEmpty) 'from': from.trim(),
+      if (to != null && to.trim().isNotEmpty) 'to': to.trim(),
+    };
+    final response = await _dio.get(
+      '/reports/customers',
+      queryParameters: query,
+    );
+    return CustomersReportModel.fromJson(response.data as Map<String, dynamic>);
   }
 }

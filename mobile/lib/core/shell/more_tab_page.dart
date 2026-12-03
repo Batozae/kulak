@@ -236,6 +236,82 @@ class MoreTabPage extends ConsumerWidget {
                   horizontal: AppSpacing.md,
                   vertical: AppSpacing.sm,
                 ),
+                onTap: () => context.push('/promos'),
+                child: const Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 20,
+                      backgroundColor: AppColors.secondaryTint,
+                      child: Icon(
+                        Icons.local_offer_outlined,
+                        color: AppColors.secondary,
+                        size: 20,
+                      ),
+                    ),
+                    SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Promo', style: AppTextStyles.bodyBold),
+                          Text(
+                            'Kelola promo diskon produk dan transaksi',
+                            style: AppTextStyles.caption,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right,
+                      color: AppColors.textMuted,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              KCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
+                onTap: () => context.push('/customers'),
+                child: const Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 20,
+                      backgroundColor: AppColors.secondaryTint,
+                      child: Icon(
+                        Icons.people_outline,
+                        color: AppColors.secondary,
+                        size: 20,
+                      ),
+                    ),
+                    SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Pelanggan', style: AppTextStyles.bodyBold),
+                          Text(
+                            'Daftar pelanggan dan laporan belanja pelanggan',
+                            style: AppTextStyles.caption,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right,
+                      color: AppColors.textMuted,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              KCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
                 onTap: () => context.push('/employees'),
                 child: const Row(
                   children: [

@@ -80,6 +80,19 @@ class TransactionApi {
     return CustomerModel.fromJson(body['data'] as Map<String, dynamic>);
   }
 
+  Future<CustomerModel> updateCustomer(
+    int id, {
+    required String name,
+    required String phone,
+  }) async {
+    final response = await _dio.put(
+      '/customers/$id',
+      data: {'name': name.trim(), 'phone': phone.trim()},
+    );
+    final body = response.data as Map<String, dynamic>;
+    return CustomerModel.fromJson(body['data'] as Map<String, dynamic>);
+  }
+
   Future<SaleModel> createSale({
     required String idempotencyKey,
     required String status,

@@ -64,12 +64,7 @@ class FakeHistoryTransactionRepository implements TransactionRepository {
       );
     }
 
-    return (
-      items: [_makeSale(page)],
-      currentPage: page,
-      lastPage: 2,
-      total: 2,
-    );
+    return (items: [_makeSale(page)], currentPage: page, lastPage: 2, total: 2);
   }
 
   @override
@@ -116,20 +111,32 @@ class FakeHistoryTransactionRepository implements TransactionRepository {
   }
 
   @override
+  Future<Customer> updateCustomer(
+    int id, {
+    required String name,
+    required String phone,
+  }) {
+    throw UnimplementedError();
+  }
+
+  @override
   Future<List<PosCategory>> getCategories() async => const [];
 
   @override
   Future<List<Customer>> getCustomers() async => const [];
 
   @override
-  Future<({int currentPage, List<CashierProduct> items, int lastPage, int total})>
+  Future<
+    ({int currentPage, List<CashierProduct> items, int lastPage, int total})
+  >
   getProducts({
     String? q,
     int? categoryId,
     String? barcode,
     int page = 1,
     int perPage = 30,
-  }) async => (items: const <CashierProduct>[], currentPage: 1, lastPage: 1, total: 0);
+  }) async =>
+      (items: const <CashierProduct>[], currentPage: 1, lastPage: 1, total: 0);
 
   @override
   Future<List<int>> getReceiptPdf(int saleId) async => const [];
@@ -160,8 +167,7 @@ void main() {
     expect(repo.lastTo, '2026-11-22');
 
     await container.read(salesHistoryControllerProvider.notifier).loadMore();
-    final afterLoadMore =
-        container.read(salesHistoryControllerProvider).value!;
+    final afterLoadMore = container.read(salesHistoryControllerProvider).value!;
     expect(afterLoadMore.sales.length, 2);
     expect(afterLoadMore.currentPage, 2);
     expect(afterLoadMore.hasMore, isFalse);
@@ -176,17 +182,21 @@ void main() {
     addTearDown(container.dispose);
 
     // Isi keranjang POS terpisah
-    container.read(cartControllerProvider.notifier).addProduct(
-      const CashierProduct(
-        id: 2,
-        name: 'Kopi',
-        sellPrice: 12000,
-        stockQty: 5,
-        unit: 'cup',
-      ),
-    );
+    container
+        .read(cartControllerProvider.notifier)
+        .addProduct(
+          const CashierProduct(
+            id: 2,
+            name: 'Kopi',
+            sellPrice: 12000,
+            stockQty: 5,
+            unit: 'cup',
+          ),
+        );
 
-    final pendingList = await container.read(pendingSalesControllerProvider.future);
+    final pendingList = await container.read(
+      pendingSalesControllerProvider.future,
+    );
     final pendingSale = pendingList.single;
 
     final payRes = await container
@@ -202,7 +212,9 @@ void main() {
     expect(payRes.sale?.status, 'completed');
     expect(container.read(cartControllerProvider).isEmpty, isFalse);
 
-    container.read(pendingSalesControllerProvider.notifier).markPaid(pendingSale.id);
+    container
+        .read(pendingSalesControllerProvider.notifier)
+        .markPaid(pendingSale.id);
     expect(container.read(pendingSalesControllerProvider).value, isEmpty);
   });
 
@@ -213,7 +225,9 @@ void main() {
     );
     addTearDown(container.dispose);
 
-    final pendingList = await container.read(pendingSalesControllerProvider.future);
+    final pendingList = await container.read(
+      pendingSalesControllerProvider.future,
+    );
     final pendingSale = pendingList.single;
 
     final payRes = await container

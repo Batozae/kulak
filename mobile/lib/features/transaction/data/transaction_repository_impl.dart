@@ -93,6 +93,19 @@ class TransactionRepositoryImpl implements TransactionRepository {
   }
 
   @override
+  Future<Customer> updateCustomer(
+    int id, {
+    required String name,
+    required String phone,
+  }) async {
+    try {
+      return await _api.updateCustomer(id, name: name, phone: phone);
+    } catch (e) {
+      _handleError(e);
+    }
+  }
+
+  @override
   Future<Sale> createSale({
     required String idempotencyKey,
     required String status,

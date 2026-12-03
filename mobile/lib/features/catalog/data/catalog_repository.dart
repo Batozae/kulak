@@ -5,8 +5,10 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/network/dio_client.dart';
 import 'catalog_api.dart';
 import 'models/category_model.dart';
+import 'models/customer_report_model.dart';
 import 'models/pagination_meta.dart';
 import 'models/product_model.dart';
+import 'models/promo_model.dart';
 import 'models/supplier_model.dart';
 
 /// Repository konkret untuk modul katalog (Dokumen 05 Bagian 2: modul ringkas tanpa interface terpisah).
@@ -175,6 +177,58 @@ class CatalogRepository {
   Future<void> deleteSupplier(int id) async {
     try {
       await _api.deleteSupplier(id);
+    } catch (e) {
+      _handleError(e);
+    }
+  }
+
+  // ─── Promo ─────────────────────────────────────────────────────────────────
+  Future<List<PromoModel>> getPromos() async {
+    try {
+      return await _api.getPromos();
+    } catch (e) {
+      _handleError(e);
+    }
+  }
+
+  Future<PromoModel> createPromo(Map<String, dynamic> data) async {
+    try {
+      return await _api.createPromo(data);
+    } catch (e) {
+      _handleError(e);
+    }
+  }
+
+  Future<PromoModel> updatePromo(int id, Map<String, dynamic> data) async {
+    try {
+      return await _api.updatePromo(id, data);
+    } catch (e) {
+      _handleError(e);
+    }
+  }
+
+  Future<PromoModel> deletePromo(int id) async {
+    try {
+      return await _api.deletePromo(id);
+    } catch (e) {
+      _handleError(e);
+    }
+  }
+
+  // ─── Laporan Pelanggan ─────────────────────────────────────────────────────
+  Future<CustomersReportModel> getCustomersReport({
+    String? from,
+    String? to,
+    String sort = 'spend',
+    int limit = 50,
+  }) async {
+    try {
+      return await _api.getCustomersReport(
+        from: from,
+        to: to,
+        sort: sort,
+        limit: limit,
+      );
     } catch (e) {
       _handleError(e);
     }

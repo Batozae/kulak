@@ -23,6 +23,12 @@ abstract class TransactionRepository {
     required String phone,
   });
 
+  Future<Customer> updateCustomer(
+    int id, {
+    required String name,
+    required String phone,
+  });
+
   Future<Sale> createSale({
     required String idempotencyKey,
     required String status,
