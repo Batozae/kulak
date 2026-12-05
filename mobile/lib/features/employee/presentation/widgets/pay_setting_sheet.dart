@@ -61,7 +61,7 @@ class _PaySettingSheetState extends ConsumerState<PaySettingSheet> {
     super.initState();
     final cur = widget.currentSetting;
     if (cur != null) {
-      _hourlyController.text = cur.hourlyRate.toString();
+      _hourlyController.text = formatRupiahInput(cur.hourlyRate);
       _commissionController.text = cur.commissionPct.toString();
     } else {
       _hourlyController.text = '0';
@@ -94,7 +94,7 @@ class _PaySettingSheetState extends ConsumerState<PaySettingSheet> {
   Future<void> _submit() async {
     if (_isSubmitting) return;
 
-    final hourly = int.tryParse(_hourlyController.text.trim());
+    final hourly = parseRupiahInput(_hourlyController.text);
     final commission = double.tryParse(
       _commissionController.text.trim().replaceAll(',', '.'),
     );

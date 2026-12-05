@@ -37,10 +37,12 @@ class _DraftItemRow {
     required int qty,
     required int unitCost,
   }) : qtyController = TextEditingController(text: qty.toString()),
-       unitCostController = TextEditingController(text: unitCost.toString());
+       unitCostController = TextEditingController(
+         text: formatRupiahInput(unitCost),
+       );
 
   int get qty => int.tryParse(qtyController.text.trim()) ?? 0;
-  int get unitCost => int.tryParse(unitCostController.text.trim()) ?? 0;
+  int get unitCost => parseRupiahInput(unitCostController.text) ?? 0;
   int get subtotal => qty * unitCost;
 
   void dispose() {

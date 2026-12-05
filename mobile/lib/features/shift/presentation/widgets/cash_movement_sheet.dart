@@ -5,6 +5,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/k_bottom_sheet.dart';
 import '../../../../core/widgets/k_button.dart';
 import '../../../../core/widgets/k_filter_chip.dart';
@@ -57,7 +58,7 @@ class _CashMovementSheetState extends ConsumerState<CashMovementSheet> {
     final amountText = _amountController.text.trim();
     final reason = _reasonController.text.trim();
 
-    final amount = int.tryParse(amountText);
+    final amount = parseRupiahInput(amountText);
     bool hasError = false;
 
     if (amountText.isEmpty || amount == null || amount <= 0) {
@@ -210,7 +211,7 @@ class _CashMovementSheetState extends ConsumerState<CashMovementSheet> {
               : 'Simpan Kas Keluar',
           variant: _selectedType == 'in'
               ? KButtonVariant.primary
-              : KButtonVariant.secondary,
+              : KButtonVariant.primary,
           isLoading: _isLoading,
           onPressed: _isLoading ? null : _submit,
         ),

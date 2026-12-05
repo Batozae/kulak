@@ -52,7 +52,7 @@ class PromosPage extends ConsumerWidget {
               child: KButton(
                 text: 'Tambah promo',
                 icon: Icons.add,
-                variant: KButtonVariant.primary,
+                variant: KButtonVariant.secondary,
                 fullWidth: false,
                 onPressed: () => PromoFormSheet.show(context),
               ),
@@ -76,7 +76,7 @@ class PromosPage extends ConsumerWidget {
                     message: 'Belum ada promo terdaftar.',
                     action: KButton(
                       text: 'Muat Ulang',
-                      variant: KButtonVariant.secondary,
+                      variant: KButtonVariant.primary,
                       fullWidth: false,
                       onPressed: () =>
                           ref.read(promoControllerProvider.notifier).refresh(),

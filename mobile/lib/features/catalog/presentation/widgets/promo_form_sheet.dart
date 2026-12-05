@@ -14,6 +14,7 @@ import '../../../../core/widgets/k_bottom_sheet.dart';
 import '../../../../core/widgets/k_button.dart';
 import '../../../../core/widgets/k_card.dart';
 import '../../../../core/widgets/k_confirm_dialog.dart';
+import '../../../../core/widgets/k_text_field.dart';
 import '../../../../core/widgets/state_view.dart';
 import '../../data/models/product_model.dart';
 import '../../data/models/promo_model.dart';
@@ -65,14 +66,16 @@ class _PromoFormSheetState extends ConsumerState<PromoFormSheet> {
     super.initState();
     final p = widget.promo;
     _nameController = TextEditingController(text: p?.name ?? '');
-    _valueController = TextEditingController(
-      text: p != null ? '${p.value}' : '',
-    );
-    _minPurchaseController = TextEditingController(
-      text: p?.minPurchase != null ? '${p!.minPurchase}' : '',
-    );
     _type = p?.type ?? 'percent';
     _scope = p?.scope ?? 'transaction';
+    _valueController = TextEditingController(
+      text: p != null
+          ? (p.isPercent ? '${p.value}' : formatRupiahInput(p.value))
+          : '',
+    );
+    _minPurchaseController = TextEditingController(
+      text: p?.minPurchase != null ? formatRupiahInput(p!.minPurchase!) : '',
+    );
     _productId = p?.productId;
     _productName = widget.initialProductName;
     _startsAt = p?.startsAt?.toLocal();
@@ -130,9 +133,10 @@ class _PromoFormSheetState extends ConsumerState<PromoFormSheet> {
   }
 
   Future<void> _submit() async {
-    final value = int.tryParse(_valueController.text.trim()) ?? 0;
-    final minText = _minPurchaseController.text.trim();
-    final minPurchase = minText.isEmpty ? null : int.tryParse(minText);
+    final value = _type == 'nominal'
+        ? (parseRupiahInput(_valueController.text) ?? 0)
+        : (int.tryParse(_valueController.text.trim()) ?? 0);
+    final minPurchase = parseRupiahInput(_minPurchaseController.text);
 
     final ok = await ref
         .read(promoFormControllerProvider.notifier)
@@ -239,7 +243,12 @@ class _PromoFormSheetState extends ConsumerState<PromoFormSheet> {
                 selected: _type == 'percent',
                 onSelected: busy
                     ? null
-                    : (_) => setState(() => _type = 'percent'),
+                    : (_) => setState(() {
+                        _type = 'percent';
+                        final parsed = parseRupiahInput(_valueController.text);
+                        _valueController.text =
+                            parsed != null ? '$parsed' : '';
+                      }),
               ),
               ChoiceChip(
                 label: const Text('Nominal (Rp)'),
@@ -249,7 +258,13 @@ class _PromoFormSheetState extends ConsumerState<PromoFormSheet> {
                 selected: _type == 'nominal',
                 onSelected: busy
                     ? null
-                    : (_) => setState(() => _type = 'nominal'),
+                    : (_) => setState(() {
+                        _type = 'nominal';
+                        final parsed = parseRupiahInput(_valueController.text);
+                        _valueController.text = parsed != null
+                            ? formatRupiahInput(parsed)
+                            : '';
+                      }),
               ),
             ],
           ),
@@ -342,27 +357,25 @@ class _PromoFormSheetState extends ConsumerState<PromoFormSheet> {
               ),
           ],
           const SizedBox(height: AppSpacing.md),
-          TextField(
+          KTextField(
             controller: _valueController,
+            label: _type == 'percent' ? 'Nilai (%)' : 'Nilai (Rp)',
+            hint: _type == 'percent'
+                ? 'Masukkan angka 1 sampai 100'
+                : 'Nominal potongan dalam rupiah',
+            isRupiah: _type == 'nominal',
             keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(
-              labelText: _type == 'percent' ? 'Nilai (%)' : 'Nilai (Rp)',
-              helperText: _type == 'percent'
-                  ? 'Masukkan angka 1 sampai 100'
-                  : 'Nominal potongan dalam rupiah',
-              errorText: errors['value'],
-            ),
+            inputFormatters: _type == 'percent'
+                ? [FilteringTextInputFormatter.digitsOnly]
+                : null,
+            errorText: errors['value'],
           ),
           const SizedBox(height: AppSpacing.md),
-          TextField(
+          KTextField(
             controller: _minPurchaseController,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(
-              labelText: 'Minimum belanja (Rp, opsional)',
-              errorText: errors['min_purchase'],
-            ),
+            label: 'Minimum belanja (opsional)',
+            isRupiah: true,
+            errorText: errors['min_purchase'],
           ),
           const SizedBox(height: AppSpacing.md),
           Row(

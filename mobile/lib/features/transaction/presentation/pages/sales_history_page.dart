@@ -233,7 +233,7 @@ class _HistoryTab extends ConsumerWidget {
                   message: 'Belum ada transaksi pada rentang ini.',
                   action: KButton(
                     text: 'Muat Ulang',
-                    variant: KButtonVariant.secondary,
+                    variant: KButtonVariant.primary,
                     fullWidth: false,
                     onPressed: () => ref
                         .read(salesHistoryControllerProvider.notifier)
@@ -461,7 +461,7 @@ class _PendingTab extends ConsumerWidget {
             message: 'Tidak ada transaksi tertunda saat ini.',
             action: KButton(
               text: 'Muat Ulang',
-              variant: KButtonVariant.secondary,
+              variant: KButtonVariant.primary,
               fullWidth: false,
               onPressed: () =>
                   ref.read(pendingSalesControllerProvider.notifier).refresh(),

@@ -1,8 +1,8 @@
 # MASTER CONTEXT: Kulak (UAS Individu Mobile)
 
-Versi: 2.2 | Diperbarui: 2026-12-01 | Posisi: Fase 4 selesai; Fase 5 berlangsung (modul 0-8 selesai termasuk ekspor laporan; rincian di 05_FRONTEND bagian 6)
+Versi: 2.3 | Diperbarui: 2026-12-05 | Posisi: Fase 0-5 selesai; Fase 6 (pengujian sederhana) berikutnya; rincian front-end di 05_FRONTEND bagian 6
 Bahasa kerja: Bahasa Indonesia.
-Set dokumen: 00_MASTER_CONTEXT, STATUS, 01_FOUNDATION, 02_SYSTEM_DESIGN, 03_BACKEND. DECISIONS_LOG tidak dipakai lagi: keputusan hidup di dokumen ini dan 01-03; bila keputusan berubah, ubah teks di dokumen terkait (tanpa log).
+Set dokumen: 00_MASTER_CONTEXT, STATUS, 01_FOUNDATION, 02_SYSTEM_DESIGN, 03_BACKEND, 04_PREDICTION_EVAL, 05_FRONTEND (06_TESTING menyusul). DECISIONS_LOG tidak dipakai lagi: keputusan hidup di dokumen ini dan 01-03; bila keputusan berubah, ubah teks di dokumen terkait (tanpa log).
 Legenda: [FINAL] sudah diputuskan | [PERLU VERIFIKASI] belum terbukti.
 
 ## 1. Identitas proyek
@@ -32,7 +32,7 @@ Legenda: [FINAL] sudah diputuskan | [PERLU VERIFIKASI] belum terbukti.
 Judul artikel: Perancangan dan Implementasi Aplikasi Point of Sale Mobile dengan Prediksi Kebutuhan Restok Adaptif pada UMKM Ritel (Studi Simulasi). [FINAL]
 Aktor: Pemilik dan Kasir. Pemilik tidak membuka shift dan tidak bertransaksi.
 
-Fitur (seluruh back-end sudah selesai; detail di 02 dan 03):
+Fitur (seluruh back-end dan front-end sudah selesai; detail di 02, 03, 05):
 
 1. Akun: registrasi pemilik + OTP email; pemilik login email+password (PIN opsional hanya untuk kunci layar); kasir dibuat pemilik, login username+PIN 6 digit (wajib ganti PIN pertama); profil usaha/pengguna; kelola kasir dan tarif upah.
 2. Produk: produk, kategori, supplier, harga jual/beli, stok minimum, satuan (label), foto, pencarian/filter, pindai barcode (pemindai USB aman di web; kamera web perlu verifikasi).
@@ -44,9 +44,11 @@ Fitur (seluruh back-end sudah selesai; detail di 02 dan 03):
 8. Notifikasi dalam aplikasi (polling).
 9. Prediksi (inti pembeda): laju harian, sisa hari stok, reorder point dan stok pengaman dinamis, saran belanja, estimasi biaya, seleksi model per produk lewat uji mundur (moving average, exponential smoothing, naif musiman), tingkat keyakinan, produk baru (aturan sederhana), ABC, prediksi vs realisasi, papan akurasi, draf faktur otomatis per supplier, peringatan prediksi.
 
+Tidak dibangun/ditunda di front-end: PIN kunci layar pemilik (ditunda), kamera barcode di web (pemindai USB didukung).
+
 Di luar scope: katalog/pesanan online, meja, multi-outlet, mode offline, printer fisik, payment gateway (QRIS manual), utang-piutang, PPOB/e-wallet/pendanaan, slip gaji/potongan/pajak/pembayaran gaji, pembayaran campuran, push/FCM, terima barang sebagian, stok mati/margin per produk, stok desimal.
 
-Urutan pemotongan bila jadwal mepet (dipotong dari atas): ekspor laporan PDF/CSV, data/laporan pelanggan, absensi + laporan, komisi, pindai barcode, kunci layar PIN, transaksi tertunda. Inti yang dipertahankan: akun, produk, transaksi, shift/kas, stok, prediksi, faktur pembelian, void/refund, notifikasi, dashboard. Feature freeze paling lambat awal minggu ke-5. [FINAL]
+Urutan pemotongan Fase 5 (ekspor laporan, data/laporan pelanggan, absensi + laporan, komisi, pindai barcode, kunci layar PIN, transaksi tertunda) tidak berlaku lagi: seluruh fitur sudah dibangun kecuali dua butir di atas. Fase 5 ditutup; mulai Fase 6 tidak ada fitur baru, hanya perbaikan bug [USULAN]. Fitur inti: akun, produk, transaksi, shift/kas, stok, prediksi, faktur pembelian, void/refund, notifikasi, dashboard. Tanggal feature freeze dan deadline diurus pengguna.
 
 ## 5. Pembeda dan klaim yang boleh dibuat
 
@@ -84,11 +86,11 @@ Catatan desain: Majoo menampilkan PIN bawaan di layar login (praktik lemah), mak
 - Akurasi: MAE/WAPE model adaptif vs baseline naif dan rata-rata sederhana (hanya hari non-stockout).
 - Kebijakan stok: ambang tetap (min_stock) vs adaptif (reorder point) yang hanya berbeda pada pemicu pesan, dibandingkan lewat hari/kejadian stok habis, jumlah pesanan, dan selisih waktu peringatan. Bukan MAE/WAPE.
 - Hasil dilaporkan apa adanya; parameter tidak disetel agar model menang.
-- Validasi tambahan: dataset ritel publik (perlu dicari dan diverifikasi), black box, SUS 5-10 responden.
+- Validasi tambahan (opsional): dataset ritel publik (perlu dicari dan diverifikasi). Black box dan SUS tidak dilakukan (tidak diinstruksikan dosen). Pengujian Fase 6 sederhana tetapi bermakna untuk artikel: rekap test otomatis (PHPUnit, flutter test), skenario uji inti lintas peran, dan catatan bug yang ditemukan lalu diperbaiki; semuanya dilaporkan apa adanya. [FINAL]
 
 ## 8. Arsitektur dan keputusan teknis kunci
 
-- Flutter: Riverpod, dio, go_router, shared_preferences (token; flutter_secure_storage untuk web belum diverifikasi, keterbatasan dicatat di artikel). Clean Architecture penuh (data/domain/presentation) hanya di modul inti (auth, transaksi, shift, stok, prediksi, faktur, approval); CRUD sederhana memakai versi ringkas (data + presentation) dengan penamaan sama. Base URL lewat `--dart-define`. Paket harus mendukung Web.
+- Flutter: Riverpod, dio, go_router, shared_preferences (token; flutter_secure_storage untuk web belum diverifikasi, keterbatasan dicatat di artikel). Clean Architecture penuh (data/domain/presentation) hanya di modul inti (auth, transaksi, shift, stok, prediksi, faktur, approval); CRUD sederhana memakai versi ringkas (data + presentation) dengan penamaan sama. Base URL lewat `--dart-define`. Paket harus mendukung Web. Controller modul penuh mengimpor provider repository dari `data/` (injeksi dependensi di lapisan data; domain tetap Dart murni); dinyatakan apa adanya di artikel. [FINAL]
 - Laravel: REST API, Controller -> Service -> Repository -> Eloquent, Form Request, API Resource, Sanctum (token 24 jam), Policy/Gate, Scheduler, PHPUnit di MySQL `kulak_test`. APP_TIMEZONE=Asia/Jakarta.
 - business_id selalu dari user terautentikasi (tidak dari klien); akses lintas bisnis dibalas 404. Uang integer rupiah, stok integer.
 - Kasir tidak menerima field modal/laba (avg_cost, cost_snapshot, unit_cost, cost_total, laba) dan tidak mengakses prediksi/laporan/faktur/stok.
@@ -98,19 +100,19 @@ Catatan desain: Majoo menampilkan PIN bawaan di layar login (praktik lemah), mak
 
 ## 9. Peta fase
 
-| Fase | Isi                                                              | Status / berkas                                   |
-| ---- | ---------------------------------------------------------------- | ------------------------------------------------- |
-| 0    | Perencanaan                                                      | Selesai (00, STATUS)                              |
-| 1    | Fondasi                                                          | Selesai (01_FOUNDATION)                           |
-| 2    | Perancangan sistem                                               | Selesai (02_SYSTEM_DESIGN)                        |
-| 3    | Back-end                                                         | Selesai (03_BACKEND)                              |
-| 4    | Prediksi, data simulasi, evaluasi                                | Selesai (04_PREDICTION_EVAL)                      |
-| 5    | Front-end Flutter                                                | Berlangsung (modul 0-8 selesai) -> 05_FRONTEND.md |
-| 6    | Pengujian dan perbaikan                                          | 06_TESTING.md                                     |
-| 7    | Artikel ilmiah (tahap A bisa lebih awal; B setelah Fase 4 dan 6) | 07_ARTICLE.md                                     |
-| 8    | Finalisasi: video, README, deploy opsional, audit commit         | 08_FINALIZATION.md                                |
+| Fase | Isi                                                              | Status / berkas                      |
+| ---- | ---------------------------------------------------------------- | ------------------------------------ |
+| 0    | Perencanaan                                                      | Selesai (00, STATUS)                 |
+| 1    | Fondasi                                                          | Selesai (01_FOUNDATION)              |
+| 2    | Perancangan sistem                                               | Selesai (02_SYSTEM_DESIGN)           |
+| 3    | Back-end                                                         | Selesai (03_BACKEND)                 |
+| 4    | Prediksi, data simulasi, evaluasi                                | Selesai (04_PREDICTION_EVAL)         |
+| 5    | Front-end Flutter                                                | Selesai (05_FRONTEND.md; modul 0-12) |
+| 6    | Pengujian sederhana yang bermakna untuk artikel                  | 06_TESTING.md (belum dibuat)         |
+| 7    | Artikel ilmiah (tahap A bisa lebih awal; B setelah Fase 4 dan 6) | 07_ARTICLE.md                        |
+| 8    | Finalisasi: video, README, deploy opsional, audit commit         | 08_FINALIZATION.md                   |
 
-Lampiran per sesi: 00_MASTER_CONTEXT + STATUS + dokumen fase yang relevan (Fase 5: 05_FRONTEND + 02, 03 hanya bila perlu perilaku back-end, kode mobile hanya untuk debug; analisis evaluasi: 03 + JSON hasil) + berkas kode yang dikerjakan. Template artikel .docx hanya di Fase 7.
+Lampiran per sesi: 00_MASTER_CONTEXT + STATUS + dokumen fase yang relevan (Fase 5: 05_FRONTEND + 02, 03 hanya bila perlu perilaku back-end, kode mobile hanya untuk debug; analisis evaluasi: 03 + JSON hasil; Fase 6: 06_TESTING + 02 + 03 + ringkasan keluaran test) + berkas kode yang dikerjakan. Template artikel .docx hanya di Fase 7.
 
 ## 10. Aturan sesi (untuk Claude)
 
@@ -124,7 +126,7 @@ Lampiran per sesi: 00_MASTER_CONTEXT + STATUS + dokumen fase yang relevan (Fase 
 
 ## 11. Risiko utama
 
-1. Front-end (Fase 5) belum lengkap: sisa Notifikasi, Pegawai/profil, Promo/pelanggan; pemotongan mengikuti urutan di bagian 4.
+1. Fase 6-8 (pengujian, artikel, video/README/deploy) belum dikerjakan; tanggal pasti diurus pengguna.
 2. Evaluasi pada data simulasi buatan sendiri: wajib dinyatakan sebagai keterbatasan.
 3. Keterbatasan Flutter web (paket, penyimpanan token, gambar lintas origin, kamera barcode, PDF).
 4. Dokumen konteks usang bila tidak diperbarui di akhir sesi.

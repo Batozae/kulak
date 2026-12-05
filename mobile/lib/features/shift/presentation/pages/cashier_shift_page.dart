@@ -50,7 +50,7 @@ class _CashierShiftPageState extends ConsumerState<CashierShiftPage> {
     });
 
     final text = _openingCashController.text.trim();
-    final amount = int.tryParse(text);
+    final amount = parseRupiahInput(text);
 
     if (text.isEmpty || amount == null || amount < 0) {
       setState(
@@ -350,7 +350,7 @@ class _CashierShiftPageState extends ConsumerState<CashierShiftPage> {
                 flex: 3,
                 child: KButton(
                   text: 'Kas Masuk/Keluar',
-                  variant: KButtonVariant.secondary,
+                  variant: KButtonVariant.primary,
                   icon: Icons.payments_outlined,
                   onPressed: () => CashMovementSheet.show(context),
                 ),

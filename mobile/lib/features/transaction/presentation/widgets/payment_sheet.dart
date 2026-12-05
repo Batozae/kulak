@@ -65,7 +65,7 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
   @override
   void initState() {
     super.initState();
-    _cashController.text = widget.pendingSale.total.toString();
+    _cashController.text = formatRupiahInput(widget.pendingSale.total);
   }
 
   @override
@@ -75,7 +75,7 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
     super.dispose();
   }
 
-  int get _enteredCash => int.tryParse(_cashController.text.trim()) ?? 0;
+  int get _enteredCash => parseRupiahInput(_cashController.text) ?? 0;
 
   List<int> _quickAmounts(int total) {
     final candidates = <int>{
@@ -270,7 +270,9 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
                       ? null
                       : () {
                           setState(() {
-                            _cashController.text = chipAmount.toString();
+                            _cashController.text = formatRupiahInput(
+                              chipAmount,
+                            );
                             _amountError = null;
                           });
                         },

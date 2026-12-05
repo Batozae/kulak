@@ -1,4 +1,45 @@
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+
+/// Memformat angka rupiah tanpa prefix "Rp " untuk nilai awal input (contoh: 10000 -> "10.000").
+String formatRupiahInput(int amount) {
+  return NumberFormat('#,##0', 'id_ID').format(amount < 0 ? 0 : amount);
+}
+
+/// Mengurai teks input rupiah terformat ("1.000.000") menjadi integer polos (`1000000`).
+/// Mengembalikan `null` bila kosong atau tidak mengandung digit.
+int? parseRupiahInput(String text) {
+  final digits = text.replaceAll(RegExp(r'[^0-9]'), '');
+  if (digits.isEmpty) return null;
+  return int.tryParse(digits);
+}
+
+/// TextInputFormatter untuk kolom uang rupiah:
+/// hanya digit, pemisah ribuan titik, kursor tetap di akhir, kosong tetap kosong.
+class RupiahInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final digits = newValue.text.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.isEmpty) {
+      return const TextEditingValue(
+        text: '',
+        selection: TextSelection.collapsed(offset: 0),
+      );
+    }
+
+    final parsed = int.tryParse(digits);
+    if (parsed == null) return oldValue;
+
+    final formatted = formatRupiahInput(parsed);
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
+  }
+}
 
 /// Memformat nilai integer mata uang rupiah menjadi string dengan format standar Indonesia.
 /// Contoh: 12500 -> "Rp 12.500", 0 -> "Rp 0", -12500 -> "-Rp 12.500".

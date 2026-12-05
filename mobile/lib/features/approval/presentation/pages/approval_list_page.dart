@@ -90,7 +90,7 @@ class ApprovalListPage extends ConsumerWidget {
                     message: 'Tidak ada pengajuan persetujuan.',
                     action: KButton(
                       text: 'Muat Ulang',
-                      variant: KButtonVariant.secondary,
+                      variant: KButtonVariant.primary,
                       fullWidth: false,
                       onPressed: () => ref
                           .read(approvalListControllerProvider.notifier)

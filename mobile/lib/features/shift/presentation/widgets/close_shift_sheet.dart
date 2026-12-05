@@ -5,6 +5,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/k_bottom_sheet.dart';
 import '../../../../core/widgets/k_button.dart';
 import '../../../../core/widgets/k_card.dart';
@@ -57,7 +58,7 @@ class _CloseShiftSheetState extends ConsumerState<CloseShiftSheet> {
     final countedText = _countedCashController.text.trim();
     final closeNote = _closeNoteController.text.trim();
 
-    final countedCash = int.tryParse(countedText);
+    final countedCash = parseRupiahInput(countedText);
     if (countedText.isEmpty || countedCash == null || countedCash < 0) {
       setState(
         () => _countedCashError =

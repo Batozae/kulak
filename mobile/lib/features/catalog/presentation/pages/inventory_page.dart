@@ -146,7 +146,7 @@ class _InventoryPageState extends ConsumerState<InventoryPage>
               KButton(
                 text: 'Tambah',
                 icon: Icons.add,
-                variant: KButtonVariant.primary,
+                variant: KButtonVariant.secondary,
                 fullWidth: false,
                 onPressed: () {
                   Navigator.of(context).push(

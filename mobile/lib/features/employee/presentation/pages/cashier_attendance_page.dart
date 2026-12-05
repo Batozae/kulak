@@ -202,7 +202,7 @@ class _StatusCard extends StatelessWidget {
                 text: isWorking ? 'Sedang bekerja' : 'Belum absen',
                 variant: isWorking
                     ? KBadgeVariant.success
-                    : KBadgeVariant.neutral,
+                    : KBadgeVariant.danger,
                 icon: isWorking
                     ? Icons.check_circle_outline
                     : Icons.schedule_outlined,

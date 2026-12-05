@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
+import '../utils/formatters.dart';
 
 /// Input teks terpadu Kulak (Dokumen 05_FRONTEND Bagian 5.5).
 /// Mendukung label, tampilan galat validasi per-field, varian PIN, dan varian nominal Rupiah.
@@ -69,7 +70,7 @@ class KTextField extends StatelessWidget {
       effectiveKeyboardType = TextInputType.number;
       effectiveTextAlign = TextAlign.right;
       effectiveFormatters = [
-        FilteringTextInputFormatter.digitsOnly,
+        RupiahInputFormatter(),
         ...effectiveFormatters,
       ];
     }

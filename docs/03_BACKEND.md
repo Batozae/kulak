@@ -1,6 +1,6 @@
 # 03_BACKEND
 
-Diperbarui: 2026-11-28 | Fase 3 selesai (seluruh modul back-end) + kode Fase 4. Kontrak, skema, dan aturan bisnis ada di 02_SYSTEM_DESIGN; dokumen ini memuat status implementasi, pola kode, perintah, dan keterbatasan.
+Diperbarui: 2026-12-05 | Fase 3 selesai (seluruh modul back-end) + kode Fase 4 + ekspor laporan (Fase 5, modul 8C). Kontrak, skema, dan aturan bisnis ada di 02_SYSTEM_DESIGN; dokumen ini memuat status implementasi, pola kode, perintah, dan keterbatasan.
 
 ## 1. Status modul
 
@@ -17,6 +17,7 @@ Diperbarui: 2026-11-28 | Fase 3 selesai (seluruh modul back-end) + kode Fase 4. 
 | Evaluasi (`kulak:evaluate`)                                                                | Selesai, hasil dianalisis (lihat 04) |
 | Laporan + audit-logs                                                                       | Selesai, lolos test + cek manual     |
 | Pegawai (absensi, laporan absensi, upah/komisi)                                            | Selesai, lolos test + cek manual     |
+| Ekspor laporan PDF/CSV (Fase 5, modul 8C)                                                  | Selesai, lolos test + cek manual     |
 
 - Ekspor laporan (Fase 5, modul 8C): endpoint `reports/summary/export` dan `reports/products-sold/export` (pdf|csv), memakai ulang Service laporan JSON; PDF via dompdf, CSV streamed (BOM, `;`). Kontrak di 02 §4 dan §8. Keterbatasan: tidak ada Excel (.xlsx); Produk terjual di PDF maks 500 baris.
 
@@ -59,6 +60,7 @@ Test: seluruh test hijau saat Fase 3 ditutup (angka pasti: `php artisan test`). 
 2. Tiga request Thunder Client untuk alur inti modul. Body harus di tab **Body -> JSON** (bila field seperti `note` tidak terkirim, nilainya NULL tanpa error). Token per peran di variabel environment (`owner_token`, `kasir_token`).
 3. Satu query HeidiSQL (database `kulak`) untuk memastikan data tersimpan.
    Kerusakan umum: respons kosong hampir selalu berarti data dev kosong atau di luar rentang tanggal, bukan bug; cek tabel sumbernya dulu.
+4. Setelah menarik modul back-end baru, jalankan `php artisan migrate` pada database dev `kulak` (bukan `migrate:fresh`, yang menghapus data). Test memakai `kulak_test` yang dimigrasi sendiri, jadi test bisa hijau sementara aplikasi mengembalikan 500 "Table ... doesn't exist" di dev.
 
 ## 6. Keterbatasan dan utang teknis (masuk artikel/batasan)
 
@@ -70,5 +72,6 @@ Test: seluruh test hijau saat Fase 3 ditutup (angka pasti: `php artisan test`). 
 - Tidak ada uji konkurensi otomatis untuk checkout (pencegahan: lockForUpdate, unique idempotency_key/invoice_no). Test khusus struk PDF tidak ada.
 - Seluruh prediksi, vs-actual, dan evaluasi memakai data simulasi (bukan penjualan toko sungguhan). vs-actual membandingkan agregat 7 hari karena skema tidak menyimpan ramalan harian. Evaluasi kebijakan stok mengimputasi hari stockout dan hanya membedakan pemicu pesan.
 - Notifikasi memakai polling, bukan push.
+- Upah/komisi dihitung dari shift (bukan dari absensi) dan merupakan estimasi, bukan slip gaji; absensi dicatat terpisah.
 - Dua perbaikan yang pernah terjadi: `ProductDailySaleRepository::actualsBetween` tidak boleh memfilter `is_simulated=false` (membuat vs-actual kosong); resource sale harus mempertahankan percabangan pemilik/kasir untuk `cost_total`/`cost_snapshot`.
 - Parameter prediksi aktual (alpha 0,3, z 1,65, jendela latih 56 hari, ambang keyakinan) dicatat di 04 bagian 1 dan sesuai 02 bagian 7; bawaan lead time dan cover (3 dan 7 hari) ada di config.

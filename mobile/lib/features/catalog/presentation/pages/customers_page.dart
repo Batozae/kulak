@@ -114,7 +114,7 @@ class _CustomerListTabState extends ConsumerState<_CustomerListTab> {
               KButton(
                 text: 'Tambah pelanggan',
                 icon: Icons.person_add_outlined,
-                variant: KButtonVariant.primary,
+                variant: KButtonVariant.secondary,
                 fullWidth: false,
                 onPressed: () => CustomerFormSheet.show(context),
               ),
@@ -151,7 +151,7 @@ class _CustomerListTabState extends ConsumerState<_CustomerListTab> {
                       : 'Pelanggan tidak ditemukan.',
                   action: KButton(
                     text: 'Muat Ulang',
-                    variant: KButtonVariant.secondary,
+                    variant: KButtonVariant.primary,
                     fullWidth: false,
                     onPressed: () =>
                         ref.read(customerControllerProvider.notifier).refresh(),

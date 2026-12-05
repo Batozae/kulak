@@ -70,7 +70,7 @@ class PurchaseInvoiceTab extends ConsumerWidget {
               KButton(
                 text: 'Buat',
                 icon: Icons.add,
-                variant: KButtonVariant.primary,
+                variant: KButtonVariant.secondary,
                 fullWidth: false,
                 onPressed: () => _openCreateForm(context),
               ),

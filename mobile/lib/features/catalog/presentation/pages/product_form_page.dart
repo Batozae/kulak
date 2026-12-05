@@ -8,6 +8,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_scaffold.dart';
 import '../../../../core/widgets/k_button.dart';
 import '../../../../core/widgets/k_card.dart';
@@ -64,10 +65,10 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
     _nameController = TextEditingController(text: p?.name ?? '');
     _barcodeController = TextEditingController(text: p?.barcode ?? '');
     _sellPriceController = TextEditingController(
-      text: p != null ? p.sellPrice.toString() : '',
+      text: p != null ? formatRupiahInput(p.sellPrice) : '',
     );
     _avgCostController = TextEditingController(
-      text: p?.avgCost != null ? p!.avgCost.toString() : '',
+      text: p?.avgCost != null ? formatRupiahInput(p!.avgCost!) : '',
     );
     _minStockController = TextEditingController(
       text: p?.minStock != null ? p!.minStock.toString() : '',
@@ -150,7 +151,7 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
       hasError = true;
     }
 
-    final sellPrice = int.tryParse(sellPriceText);
+    final sellPrice = parseRupiahInput(sellPriceText);
     if (sellPriceText.isEmpty || sellPrice == null || sellPrice < 0) {
       _sellPriceError = 'Harga jual wajib diisi angka valid.';
       hasError = true;
@@ -158,7 +159,7 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
 
     int? avgCost;
     if (avgCostText.isNotEmpty) {
-      avgCost = int.tryParse(avgCostText);
+      avgCost = parseRupiahInput(avgCostText);
       if (avgCost == null || avgCost < 0) {
         _avgCostError = 'Harga modal harus berupa angka positif.';
         hasError = true;

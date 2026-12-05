@@ -2,6 +2,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/dio_client.dart';
 import '../../../core/session/session_provider.dart';
+import '../../approval/presentation/controllers/approval_controller.dart';
+import '../../catalog/presentation/controllers/category_controller.dart';
+import '../../catalog/presentation/controllers/customer_report_controller.dart';
+import '../../catalog/presentation/controllers/product_controller.dart';
+import '../../catalog/presentation/controllers/promo_controller.dart';
+import '../../catalog/presentation/controllers/supplier_controller.dart';
+import '../../employee/presentation/controllers/attendance_controller.dart';
+import '../../employee/presentation/controllers/employee_controller.dart';
+import '../../notification/presentation/controllers/notification_list_controller.dart';
+import '../../prediction/presentation/controllers/prediction_controller.dart';
+import '../../profile/presentation/controllers/profile_controller.dart';
+import '../../report/presentation/controllers/report_controller.dart';
+import '../../shift/presentation/controllers/current_shift_controller.dart';
+import '../../shift/presentation/controllers/owner_shift_controller.dart';
+import '../../stock/presentation/controllers/purchase_invoice_controller.dart';
+import '../../stock/presentation/controllers/stock_controller.dart';
+import '../../transaction/presentation/controllers/cart_controller.dart';
+import '../../transaction/presentation/controllers/customer_controller.dart';
+import '../../transaction/presentation/controllers/pos_catalog_controller.dart';
+import '../../transaction/presentation/controllers/sales_history_controller.dart';
 import '../data/auth_repository_impl.dart';
 import '../domain/user.dart';
 
@@ -150,12 +170,45 @@ class AuthController extends AsyncNotifier<User?> {
     });
   }
 
-  /// Mengeluarkan sesi dan mencabut token aktif.
+  /// Mengeluarkan sesi, mencabut token aktif, dan mereset seluruh state per-pengguna.
   Future<void> logout() async {
     state = const AsyncLoading();
     await ref.read(authRepositoryProvider).logout();
     ref.read(sessionProvider.notifier).clearSession();
+    _invalidateUserProviders();
     state = const AsyncData(null);
+  }
+
+  void _invalidateUserProviders() {
+    ref.invalidate(myProfileControllerProvider);
+    ref.invalidate(businessControllerProvider);
+    ref.invalidate(approvalListControllerProvider);
+    ref.invalidate(categoryControllerProvider);
+    ref.invalidate(supplierControllerProvider);
+    ref.invalidate(productControllerProvider);
+    ref.invalidate(promoControllerProvider);
+    ref.invalidate(customerReportProvider);
+    ref.invalidate(employeeListControllerProvider);
+    ref.invalidate(cashierAttendanceControllerProvider);
+    ref.invalidate(ownerAttendanceControllerProvider);
+    ref.invalidate(ownerCommissionsProvider);
+    ref.invalidate(notificationListControllerProvider);
+    ref.invalidate(restockPredictionListControllerProvider);
+    ref.invalidate(allPredictionListControllerProvider);
+    ref.invalidate(predictionSelectionProvider);
+    ref.invalidate(vsActualControllerProvider);
+    ref.invalidate(voidsReportControllerProvider);
+    ref.invalidate(auditLogControllerProvider);
+    ref.invalidate(currentShiftControllerProvider);
+    ref.invalidate(ownerShiftControllerProvider);
+    ref.invalidate(purchaseInvoiceListControllerProvider);
+    ref.invalidate(stockMovementsControllerProvider);
+    ref.invalidate(stockOpnamesControllerProvider);
+    ref.invalidate(cartControllerProvider);
+    ref.invalidate(customerControllerProvider);
+    ref.invalidate(posCatalogControllerProvider);
+    ref.invalidate(salesHistoryControllerProvider);
+    ref.invalidate(pendingSalesControllerProvider);
   }
 }
 

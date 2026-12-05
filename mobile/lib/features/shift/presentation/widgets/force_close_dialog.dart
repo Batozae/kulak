@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/k_button.dart';
 import '../../../../core/widgets/k_text_field.dart';
 
@@ -50,10 +51,9 @@ class _ForceCloseDialogState extends State<ForceCloseDialog> {
     }
 
     final countedText = _countedCashController.text.trim();
-    int? countedCash;
-    if (countedText.isNotEmpty) {
-      countedCash = int.tryParse(countedText);
-    }
+    final countedCash = countedText.isEmpty
+        ? null
+        : parseRupiahInput(countedText);
 
     Navigator.of(context).pop((closeNote: note, countedCash: countedCash));
   }

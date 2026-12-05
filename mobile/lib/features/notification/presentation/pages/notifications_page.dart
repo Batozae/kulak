@@ -175,7 +175,7 @@ class NotificationsPage extends ConsumerWidget {
                         : 'Belum ada notifikasi.',
                     action: KButton(
                       text: 'Muat Ulang',
-                      variant: KButtonVariant.secondary,
+                      variant: KButtonVariant.primary,
                       fullWidth: false,
                       onPressed: () => ref
                           .read(notificationListControllerProvider.notifier)
