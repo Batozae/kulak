@@ -146,3 +146,4 @@ Fase 5 ditutup; mulai Fase 6 tidak ada fitur baru, hanya perbaikan bug (tanggal 
 - Ganti PIN wajib: setelah sukses, state session harus diperbarui (instance baru) dan router mengevaluasi ulang redirect agar kasir masuk shell dan tidak menetap di `/change-pin`.
 - Provider berstatus per-pengguna (profil, notifikasi, dan sejenisnya) harus di-reset saat logout; profil kasir pernah menampilkan data pemilik pada browser yang sama.
 - Galat 500 "Table ... doesn't exist" di Laravel log: migrasi belum dijalankan di database dev `kulak` (test memakai `kulak_test` terpisah). Jalankan `php artisan migrate` (bukan `migrate:fresh`) setelah menarik modul back-end baru.
+- Android: aplikasi berhasil dijalankan lewat Debug USB tetapi tidak diuji sistematis. Struk PDF dan ekspor laporan tidak berfungsi di Android (diduga karena mekanisme khusus web, belum dianalisis). Kamera untuk pindai barcode dan foto tidak dibangun. Target demo: Chrome.

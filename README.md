@@ -4,4 +4,4 @@ Aplikasi Point of Sale mobile untuk UMKM ritel dengan prediksi restok.
 
 Stack: Flutter (Riverpod) · Laravel · MySQL
 
-Status: Fase 4
+Status: Fase 7
