@@ -1,8 +1,12 @@
-   .env
-   .env.*
-   !.env.example
-   .DS_Store
-   Thumbs.db
-   .idea/
-   *.log
-   .kilo
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+.idea/
+*.log
+.kilo
+docs/*
+!docs/02_SYSTEM_DESIGN.md
+!docs/03_BACKEND.md
+!docs/05_FRONTEND.md
