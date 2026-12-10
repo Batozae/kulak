@@ -7,6 +7,7 @@ Thumbs.db
 *.log
 .kilo
 docs/*
-!docs/02_SYSTEM_DESIGN.md
-!docs/03_BACKEND.md
-!docs/05_FRONTEND.md
+!docs/SYSTEM_DESIGN.md
+!docs/BACKEND.md
+!docs/FRONTEND.md
+/AGENTS.md

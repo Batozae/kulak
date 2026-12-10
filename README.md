@@ -84,6 +84,6 @@ cd mobile && flutter test
 
 ## Dokumentasi
 
-- [Perancangan sistem](docs/02_SYSTEM_DESIGN.md)
-- [Back-end](docs/03_BACKEND.md)
-- [Front-end](docs/05_FRONTEND.md)
+- [Perancangan sistem](docs/SYSTEM_DESIGN.md)
+- [Back-end](docs/BACKEND.md)
+- [Front-end](docs/FRONTEND.md)
